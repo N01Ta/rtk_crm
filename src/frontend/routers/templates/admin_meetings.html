@@ -1,0 +1,924 @@
+<!-- START OF FILE templates/admin_meetings.html -->
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление мероприятиями</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <!-- Select2 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <style>
+        /* --- Base Styles (Adapted from admin_acc_multi_management) --- */
+        :root { /* Dark Theme Variables */
+            --bg-primary: #212529; --bg-secondary: #343a40; --bg-tertiary: #495057;
+            --text-primary: #f8f9fa; --text-secondary: #adb5bd; --text-placeholder: #6c757d;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #495057;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.3); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.3); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.3); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.3); --muted-color: #6c757d;
+            --card-header-bg: rgba(73, 80, 87, 0.5); --card-hover-bg: rgba(73, 80, 87, 0.3);
+            --modal-footer-bg: var(--bg-tertiary);
+            --status-mandatory-bg: rgba(220, 53, 69, 0.15); --status-mandatory-text: var(--danger-color); --status-mandatory-border: var(--danger-color);
+            --status-optional-bg: rgba(25, 135, 84, 0.15); --status-optional-text: var(--success-color); --status-optional-border: var(--success-color);
+            --participant-list-bg: rgba(255,255,255,0.05);
+            --participant-item-hover: rgba(255,255,255,0.1);
+            --finish-color: #6f42c1; --finish-hover: #5a32a1; --finish-glow: rgba(111, 66, 193, 0.3); /* Purple for Finish button */
+
+        }
+        [data-theme="light"] { /* Light Theme Variables */
+            --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #e9ecef;
+            --text-primary: #212529; --text-secondary: #6c757d; --text-placeholder: #adb5bd;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #dee2e6;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.2); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.2); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.2); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.2); --muted-color: #6c757d;
+            --card-header-bg: rgba(233, 236, 239, 0.7); --card-hover-bg: rgba(233, 236, 239, 0.4);
+            --modal-footer-bg: #f1f3f5;
+            --status-mandatory-bg: rgba(220, 53, 69, 0.1); --status-mandatory-text: var(--danger-color); --status-mandatory-border: var(--danger-color);
+            --status-optional-bg: rgba(25, 135, 84, 0.1); --status-optional-text: var(--success-color); --status-optional-border: var(--success-color);
+            --participant-list-bg: rgba(0,0,0,0.03);
+            --participant-item-hover: rgba(0,0,0,0.06);
+             --finish-color: #6f42c1; --finish-hover: #5a32a1; --finish-glow: rgba(111, 66, 193, 0.2);
+        }
+        /* --- Base Element Styling --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 80uv; margin: 20px auto; padding: 0 15px; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; margin-right: 6px;}
+        h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+        /* Стилизация для неактивных элементов */
+        [disabled], .disabled { opacity: 0.6; cursor: not-allowed !important; }
+
+
+        /* --- Header & Actions --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 22px; margin: 0; flex-shrink: 0;}
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); text-decoration: none; }
+        .action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 3px 8px var(--accent-glow); }
+        .action-button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+        .back-btn { background: var(--muted-color); } .back-btn:hover { background: #5a6268; }
+        .create-btn { background: var(--success-color); } .create-btn:hover:not(:disabled) { background: var(--success-hover); box-shadow: 0 3px 8px var(--success-glow); }
+        .delete-all-btn { background: var(--danger-color); } .delete-all-btn:hover:not(:disabled) { background: var(--danger-hover); box-shadow: 0 3px 8px var(--danger-glow); }
+
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* --- Controls --- */
+        .controls { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+
+        /* --- Meetings Container & Cards --- */
+        #meetings-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(450px, 1fr)); gap: 20px; }
+        .meeting-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 2px 5px var(--shadow-color); transition: all 0.3s ease; overflow: hidden; display: flex; flex-direction: column; }
+        .meeting-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--shadow-color); border-color: var(--accent-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 15px; background: var(--card-header-bg); border-bottom: 1px solid var(--border-color); gap: 10px; }
+        .card-title { font-weight: 600; color: var(--text-primary); font-size: 16px; word-break: break-word; flex-grow: 1; }
+        .card-status-badge { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 12px; white-space: nowrap; border: 1px solid; flex-shrink: 0; align-self: flex-start; }
+        .status-mandatory { background-color: var(--status-mandatory-bg); color: var(--status-mandatory-text); border-color: var(--status-mandatory-border); }
+        .status-optional { background-color: var(--status-optional-bg); color: var(--status-optional-text); border-color: var(--status-optional-border); }
+        .card-body { padding: 15px; flex-grow: 1; font-size: 13px; line-height: 1.6; }
+        .card-body p { margin-bottom: 10px; color: var(--text-secondary); display: flex; align-items: flex-start; } /* Use flex for alignment */
+        .card-body p strong { color: var(--text-primary); font-weight: 500; margin-right: 8px; display: inline-flex; /* Use inline-flex */ align-items: center; min-width: 110px; flex-shrink: 0; } /* Adjust min-width */
+        .card-body p strong i { margin-right: 5px; width: 14px; text-align: center; } /* Ensure icons align */
+        .card-body p span { word-break: break-word; } /* Allow text to wrap */
+        .card-body .description { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color); white-space: pre-wrap; word-break: break-word; max-height: 100px; overflow-y: auto; font-size: 12px; }
+        .card-body .meeting-link a { color: var(--accent-color); text-decoration: none; word-break: break-all; }
+        .card-body .meeting-link a:hover { text-decoration: underline; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 15px; border-top: 1px solid var(--border-color); background: var(--bg-tertiary); }
+        [data-theme="light"] .card-footer { background: var(--modal-footer-bg); }
+        .card-attendance-info { font-size: 12px; color: var(--text-secondary); flex-grow: 1; text-align: left; line-height: 1.5; }
+        .card-attendance-info span { display: inline-block; margin-right: 12px; white-space: nowrap; } /* Statistics in a row */
+        .card-attendance-info span:last-child { margin-right: 0; }
+        .card-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: nowrap; justify-content: flex-end; }
+        .card-action-btn { background: var(--info-color); color: white; border: none; border-radius: 5px; padding: 6px 10px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .card-action-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+        .edit-btn { background: var(--warning-color); color: #333; } .edit-btn:hover:not(:disabled) { background: var(--warning-hover); box-shadow: 0 2px 6px var(--warning-glow); }
+        .participants-btn { background: var(--info-color); } .participants-btn:hover:not(:disabled) { background: var(--info-hover); box-shadow: 0 2px 6px var(--info-glow); }
+        .delete-btn { background: var(--danger-color); } .delete-btn:hover:not(:disabled) { background: var(--danger-hover); box-shadow: 0 2px 6px var(--danger-glow); }
+        .finish-btn { background: var(--finish-color); } .finish-btn:hover:not(:disabled) { background: var(--finish-hover); box-shadow: 0 2px 6px var(--finish-glow);}
+        .finish-btn:disabled { background: var(--muted-color) !important; opacity: 0.5 !important; cursor: not-allowed !important; transform: none !important; box-shadow: none !important; }
+        .edit-btn:disabled { background: var(--muted-color) !important; opacity: 0.5 !important; cursor: not-allowed !important; transform: none !important; box-shadow: none !important; } /* Style for disabled edit button */
+
+        .loading-state, .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-secondary); font-style: italic; }
+        .loading-state i, .empty-state i { margin-right: 8px; }
+        .loading-state i { animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Modal Styles --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { width: 100%; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color); transform: scale(0.98); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; position: relative; display: flex; flex-direction: column; max-height: 90vh; overflow: hidden; }
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .modal-title { font-size: 16px; font-weight: 600; margin: 0;}
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); }
+        .modal-body { padding: 20px; flex-grow: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted-color) var(--bg-tertiary); }
+        .modal-body::-webkit-scrollbar { width: 8px; } .modal-body::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: 4px;} .modal-body::-webkit-scrollbar-thumb { background-color: var(--muted-color); border-radius: 4px; border: 2px solid var(--bg-tertiary); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--border-color); background: var(--modal-footer-bg); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; flex-shrink: 0; }
+        .form-group { margin-bottom: 15px; } .form-group:last-child { margin-bottom: 0; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 13px; font-weight: 500;}
+        .form-group label .required-star { color: var(--danger-color); margin-left: 2px;}
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 10px; padding-right: 30px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .modal-action-button { padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; }
+        .modal-submit-button { background: var(--accent-color); color: white; } .modal-submit-button:hover:not(:disabled) { background: var(--accent-hover); }
+        .modal-cancel-button { background: var(--muted-color); color: white;} .modal-cancel-button:hover:not(:disabled) { background: #5a6268; }
+        .confirm-delete-btn { background: var(--danger-color); } .confirm-delete-btn:hover { background: var(--danger-hover); }
+
+        /* Specific Modal Sizes & Styles */
+        #meeting-modal .modal { max-width: 650px; } /* Increased width slightly */
+        #participants-modal .modal { max-width: 750px; }
+        #delete-confirm-modal .modal { max-width: 450px; }
+        #delete-all-confirm-modal .modal { max-width: 500px; }
+
+        /* Participants Modal List */
+        .participants-list { list-style: none; padding: 0; margin: 0; }
+        .participant-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 5px; border-bottom: 1px solid var(--border-color); transition: background-color 0.2s ease; }
+        .participant-item:last-child { border-bottom: none; }
+        .participant-item:hover { background-color: var(--participant-item-hover); }
+        .participant-name { flex-grow: 1; margin-right: 15px; font-weight: 500; }
+        .participant-controls { display: flex; gap: 15px; align-items: center; flex-shrink: 0; }
+        .participant-controls label { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+        .participant-controls input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent-color); cursor: pointer; }
+        .participant-controls input[type="checkbox"]:disabled { opacity: 0.5; cursor: not-allowed; }
+        .participants-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-color); flex-wrap: wrap; gap: 10px; }
+        .participants-actions button { padding: 5px 10px; font-size: 12px; background: var(--bg-tertiary); }
+        .participants-actions button:hover { background: var(--bg-secondary); }
+
+        /* Select2 Styles */
+        .select2-container--bootstrap-5 .select2-selection { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 4px !important; padding: 4px 8px !important; font-size: 14px !important; min-height: 38px !important; } /* Adjusted padding/height */
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-selection { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important;}
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection, .select2-container--bootstrap-5.select2-container--open .select2-selection { border-color: var(--border-focus-color) !important; box-shadow: 0 0 0 2px var(--accent-glow) !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple { min-height: 38px !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice { background-color: var(--accent-color) !important; border: 1px solid var(--accent-hover) !important; color: white !important; padding: 3px 8px !important; margin: 2px !important; border-radius: 4px; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove { color: rgba(255, 255, 255, 0.7) !important; margin-left: 5px !important; font-size: 1.1em; line-height: 1;}
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove:hover { color: white !important; }
+        .select2-dropdown { background-color: var(--bg-secondary) !important; border: 1px solid var(--border-color) !important; border-radius: 6px !important; color: var(--text-primary) !important; z-index: 1060 !important; } /* Adjusted radius */
+        [data-theme="light"] .select2-dropdown { background-color: #fff !important; color: var(--text-primary) !important; }
+        .select2-container--bootstrap-5 .select2-results__option { padding: 8px 12px !important; }
+        .select2-container--bootstrap-5 .select2-results__option--highlighted { background-color: var(--accent-color) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-results__option[aria-selected=true] { background-color: var(--accent-hover) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 4px !important; }
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important; }
+        /* Style for the target users select */
+        #target-users-group .select2-container { width: 100% !important; }
+
+
+        /* Flatpickr adjustments */
+        .flatpickr-input { background: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 4px !important; width: 100%; }
+        body .flatpickr-calendar { background: var(--bg-secondary) !important; border-color: var(--border-color) !important; box-shadow: 0 5px 15px var(--shadow-color) !important; }
+        body .flatpickr-day { color: var(--text-primary) !important; }
+        body .flatpickr-day:hover { background: var(--bg-tertiary) !important; }
+        body .flatpickr-day.selected, body .flatpickr-day.startRange, body .flatpickr-day.endRange { background: var(--accent-color) !important; border-color: var(--accent-color) !important; color: white !important; }
+        body .flatpickr-time input.flatpickr-hour, body .flatpickr-time input.flatpickr-minute { color: var(--text-primary) !important; }
+        body .flatpickr-time .numInputWrapper span.arrowUp:after { border-bottom-color: var(--text-primary) !important; }
+        body .flatpickr-time .numInputWrapper span.arrowDown:after { border-top-color: var(--text-primary) !important; }
+        body span.flatpickr-weekday { color: var(--text-secondary) !important; }
+        body .flatpickr-current-month .flatpickr-monthDropdown-months, body .numInput.flatpickr-hour, body .numInput.flatpickr-minute, body .flatpickr-current-month input.cur-year { color: var(--text-primary) !important; background: var(--bg-tertiary) !important; }
+        body .flatpickr-months .flatpickr-prev-month, body .flatpickr-months .flatpickr-next-month { fill: var(--text-primary) !important; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .header-actions { margin-left: 0; justify-content: flex-end; width: 100%; margin-top: 10px; }
+            .controls { justify-content: flex-start; gap: 10px;}
+            #meetings-container { grid-template-columns: 1fr; }
+            .modal { max-width: 95vw !important; }
+            .participant-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .participant-controls { width: 100%; justify-content: space-around; }
+            .participants-actions { flex-direction: column; align-items: stretch; }
+            .card-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+            .card-attendance-info { width: 100%; text-align: left; margin-bottom: 5px;}
+            .card-actions { width: 100%; justify-content: flex-end; }
+        }
+         @media (max-width: 450px) {
+             .card-actions { flex-wrap: wrap; justify-content: flex-start; }
+             .card-action-btn { flex-grow: 1; text-align: center; justify-content: center; }
+         }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Управление мероприятиями</h1>
+            <div class="header-actions">
+                 <a href="/admin/dashboard" class="action-button back-btn"><i class="fas fa-arrow-left"></i> Назад</a>
+                 <div class="theme-toggle-button" id="theme-toggle">
+                     <div class="theme-toggle-icon sun"></div>
+                     <div class="theme-toggle-icon moon"></div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+             <button class="action-button create-btn" id="create-meeting-btn"><i class="fas fa-plus"></i> Создать мероприятие</button>
+             <button class="action-button delete-all-btn" id="delete-all-meetings-btn"><i class="fas fa-trash-alt"></i> Удалить Все</button>
+             <!-- Filter elements can go here -->
+        </div>
+
+        <!-- Meetings Container -->
+        <div id="meetings-container">
+             <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Загрузка мероприятий...</div>
+            <!-- Meeting cards will be loaded here by JS -->
+        </div>
+    </div>
+
+    <!-- Templates (Hidden) -->
+    <template id="meeting-card-template">
+        <div class="meeting-card" data-id="">
+            <div class="card-header">
+                <span class="card-title">Название мероприятия</span>
+                <span class="card-status-badge">Статус</span>
+            </div>
+            <div class="card-body">
+                <p><strong><i class="fas fa-calendar-alt"></i> Начало:</strong> <span><span class="meeting-time-start">ДД.ММ.ГГГГ ЧЧ:ММ</span></span></p>
+                <p><strong><i class="fas fa-calendar-check"></i> Окончание:</strong> <span><span class="meeting-time-end">ДД.ММ.ГГГГ ЧЧ:ММ</span></span></p>
+                <p><strong><i class="fas fa-user-tie"></i> Создал:</strong> <span><span class="creator-name">Имя Админа</span></span></p>
+                <p class="meeting-link" style="display: none;"><strong><i class="fas fa-link"></i> Ссылка:</strong> <span><a href="#" target="_blank" rel="noopener noreferrer">Перейти</a></span></p>
+                <div class="description" style="display: none;">
+                     <strong><i class="fas fa-info-circle"></i> Описание:</strong><br>
+                     <span class="description-text"></span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <span class="card-attendance-info">
+                    <span><i class="fas fa-users"></i><span class="total-count">0</span></span>
+                    <span><i class="fas fa-user-check"></i><span class="attended-count">0</span></span>
+                    <span><i class="fas fa-user-clock"></i><span class="left-on-time-count">0</span></span>
+                </span>
+                <div class="card-actions">
+                    <button class="card-action-btn finish-btn" title="Завершить Мероприятие"><i class="fas fa-stopwatch"></i> Завершить</button>
+                    <button class="card-action-btn participants-btn" title="Участники"><i class="fas fa-user-edit"></i> Участники</button>
+                    <button class="card-action-btn edit-btn" title="Редактировать"><i class="fas fa-pencil-alt"></i> Ред.</button>
+                    <button class="card-action-btn delete-btn" title="Удалить"><i class="fas fa-trash-alt"></i> Удалить</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Modals -->
+    <!-- Create/Edit Meeting Modal -->
+    <div class="modal-overlay" id="meeting-modal">
+        <div class="modal">
+            <form id="meeting-form">
+                <input type="hidden" id="meeting-id">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="meeting-modal-title">Создать Мероприятие</h3>
+                    <button type="button" class="close-button" data-modal-id="meeting-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="meeting_name">Название <span class="required-star">*</span></label>
+                        <input type="text" id="meeting_name" name="name" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting_description">Описание</label>
+                        <textarea id="meeting_description" name="description" class="form-textarea" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting_status">Статус <span class="required-star">*</span></label>
+                        <select id="meeting_status" name="status" class="form-select" required>
+                            <option value="" disabled selected>Выберите статус...</option>
+                            {% for status in meeting_statuses %}
+                            <option value="{{ status.value }}">{{ status.text }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting_start_time">Время Начала <span class="required-star">*</span></label>
+                        <input type="text" id="meeting_start_time" name="start_time" class="form-input flatpickr-datetime" required placeholder="Выберите дату и время">
+                    </div>
+                    <div class="form-group">
+                        <label for="meeting_link">Ссылка на Встречу</label>
+                        <input type="url" id="meeting_link" name="meeting_link" class="form-input" placeholder="https://telemost.yandex.ru/...">
+                    </div>
+                    <!-- NEW: Target Users Selection (only for Create) -->
+                    <div class="form-group" id="target-users-group">
+                        <label for="target_users">Участники (оставьте пустым для всех активных)</label>
+                        <select id="target_users" name="target_user_ids" class="form-select select2-multiple" multiple="multiple" style="width: 100%;">
+                            <!-- Options populated by JS -->
+                             {% if team_users %}
+                                {% for user in team_users %}
+                                    {% if not user.is_intern %} {# Предварительная фильтрация стажеров #}
+                                        <option value="{{ user.id }}">{{ user.fio }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                             {% else %}
+                                 <option value="" disabled>Нет пользователей в команде</option>
+                             {% endif %}
+                        </select>
+                         <small style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">Будут добавлены только активные агенты из выбранных.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-button modal-cancel-button" data-modal-id="meeting-modal">Отмена</button>
+                    <button type="submit" class="action-button modal-submit-button">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Participants Modal -->
+    <div class="modal-overlay" id="participants-modal">
+        <div class="modal">
+             <input type="hidden" id="participants-meeting-id">
+             <div class="modal-header">
+                 <h3 class="modal-title" id="participants-modal-title">Участники Мероприятия:</h3>
+                 <button type="button" class="close-button" data-modal-id="participants-modal">×</button>
+             </div>
+             <div class="modal-body">
+                  <div class="participants-actions">
+                      <button id="mark-all-attended" class="action-button"><i class="fas fa-check-double"></i> Отметить всех</button>
+                      <button id="unmark-all-attended" class="action-button"><i class="fas fa-times"></i> Снять у всех</button>
+                  </div>
+                  <ul class="participants-list" id="participants-list-container">
+                      <li class="loading-state" style="padding: 20px 0;"><i class="fas fa-spinner fa-spin"></i> Загрузка участников...</li>
+                  </ul>
+             </div>
+             <div class="modal-footer">
+                 <button type="button" class="action-button modal-cancel-button" data-modal-id="participants-modal">Закрыть</button>
+                 <button type="button" class="action-button modal-submit-button" id="save-attendance-btn">Сохранить Изменения</button>
+             </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-confirm-modal">
+         <div class="modal">
+             <input type="hidden" id="delete-meeting-id">
+             <div class="modal-header">
+                 <h3 class="modal-title">Подтверждение Удаления</h3>
+                 <button type="button" class="close-button" data-modal-id="delete-confirm-modal">×</button>
+             </div>
+             <div class="modal-body" style="text-align: center;">
+                 <p style="font-size: 16px;">Вы уверены, что хотите удалить мероприятие <strong id="delete-meeting-name"></strong>?</p>
+                 <p style="font-size: 13px; color: var(--warning-color); margin-top: 10px;"> <i class="fas fa-exclamation-triangle"></i> Это действие удалит Мероприятие и всю информацию о посещаемости. </p>
+             </div>
+             <div class="modal-footer" style="justify-content: center;">
+                 <button type="button" class="action-button modal-cancel-button" data-modal-id="delete-confirm-modal">Отмена</button>
+                 <button type="button" class="action-button confirm-delete-btn" id="delete-confirm-button">Удалить</button>
+             </div>
+         </div>
+     </div>
+
+    <!-- Delete ALL Confirmation Modal -->
+    <div class="modal-overlay" id="delete-all-confirm-modal">
+         <div class="modal">
+             <div class="modal-header">
+                 <h3 class="modal-title">Подтверждение Массового Удаления</h3>
+                 <button type="button" class="close-button" data-modal-id="delete-all-confirm-modal">×</button>
+             </div>
+             <div class="modal-body" style="text-align: center;">
+                 <p style="font-size: 16px;">Вы уверены, что хотите удалить <strong>ВСЕ</strong> мероприятия вашей команды?</p>
+                 <p style="font-size: 13px; color: var(--danger-color); margin-top: 10px;"> <i class="fas fa-skull-crossbones"></i> Это действие НЕОБРАТИМО и удалит все данные о мероприятиях и посещаемости! </p>
+             </div>
+             <div class="modal-footer" style="justify-content: center;">
+                 <button type="button" class="action-button modal-cancel-button" data-modal-id="delete-all-confirm-modal">Отмена</button>
+                 <button type="button" class="action-button confirm-delete-btn" id="delete-all-confirm-button">Удалить Все</button>
+             </div>
+         </div>
+     </div>
+
+
+    <!-- JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery for Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> <!-- Select2 JS -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Theme Toggle ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', () => {
+                const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+                // Update Select2 theme if needed
+                if ($.fn.select2) { $('.select2-dropdown').attr('data-theme', newTheme); }
+            });
+
+            // --- DOM Elements ---
+            const meetingsContainer = document.getElementById('meetings-container');
+            const createMeetingBtn = document.getElementById('create-meeting-btn');
+            const deleteAllMeetingsBtn = document.getElementById('delete-all-meetings-btn');
+            const meetingCardTemplate = document.getElementById('meeting-card-template');
+            // Modals & Forms
+            const meetingModal = document.getElementById('meeting-modal');
+            const meetingForm = document.getElementById('meeting-form');
+            const meetingModalTitle = document.getElementById('meeting-modal-title');
+            const meetingIdInput = document.getElementById('meeting-id');
+            const meetingNameInput = document.getElementById('meeting_name');
+            const meetingDescTextarea = document.getElementById('meeting_description');
+            const meetingStatusSelect = document.getElementById('meeting_status');
+            const meetingStartTimeInput = document.getElementById('meeting_start_time');
+            const meetingLinkInput = document.getElementById('meeting_link');
+            const targetUsersGroup = document.getElementById('target-users-group'); // NEW
+            const targetUsersSelect = document.getElementById('target_users'); // NEW
+
+            const participantsModal = document.getElementById('participants-modal');
+            const participantsModalTitle = document.getElementById('participants-modal-title');
+            const participantsMeetingIdInput = document.getElementById('participants-meeting-id');
+            const participantsListContainer = document.getElementById('participants-list-container');
+            const markAllAttendedBtn = document.getElementById('mark-all-attended');
+            const unmarkAllAttendedBtn = document.getElementById('unmark-all-attended');
+            const saveAttendanceBtn = document.getElementById('save-attendance-btn');
+
+            const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+            const deleteMeetingIdInput = document.getElementById('delete-meeting-id');
+            const deleteMeetingNameSpan = document.getElementById('delete-meeting-name');
+            const deleteConfirmButton = document.getElementById('delete-confirm-button');
+
+            const deleteAllConfirmModal = document.getElementById('delete-all-confirm-modal');
+            const deleteAllConfirmButton = document.getElementById('delete-all-confirm-button');
+
+            // --- State ---
+            let currentMeetings = [];
+            let isLoading = false;
+            let flatpickrInstances = {};
+
+            // --- Utility Functions ---
+            const openModal = (modalId) => document.getElementById(modalId)?.classList.add('active');
+            const closeModal = (modalId) => {
+                const modal = document.getElementById(modalId);
+                if(modal) modal.classList.remove('active');
+                if (modalId === 'meeting-modal') {
+                    meetingForm.reset();
+                    if ($.fn.select2 && $(targetUsersSelect).data('select2')) { // Reset Select2
+                         $(targetUsersSelect).val(null).trigger('change');
+                     }
+                     targetUsersGroup.style.display = 'block'; // Показываем выбор пользователей по умолч. для создания
+                }
+                if (modalId === 'participants-modal') participantsListContainer.innerHTML = '<li class="loading-state"><i class="fas fa-spinner fa-spin"></i></li>';
+            }
+            const showToast = (message, isError = false) => {
+                 console.log(`Toast (${isError ? 'Error' : 'Success'}): ${message}`);
+                 alert(message);
+            };
+             const escapeHTML = (str) => { const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; };
+             const formatMeetingDateTime = (dtStr, fmt={}) => {
+                 if (!dtStr) return '---';
+                 const defaultOptions = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Moscow' };
+                 const mergedOptions = {...defaultOptions, ...fmt };
+                 try { return new Date(dtStr).toLocaleString('ru-RU', mergedOptions); }
+                 catch (e) { console.error("Date format error", e); return 'Неверная дата'; }
+             };
+
+            // --- API Helper ---
+             async function apiRequest(url, method = 'GET', body = null) {
+                 const options = { method, headers: { 'Content-Type': 'application/json' } };
+                 if (body && method !== 'GET' && method !== 'DELETE') { options.body = JSON.stringify(body); }
+                 console.log(`API Request: ${method} ${url}`, body);
+                 try {
+                     const response = await fetch(url, options);
+                     if (response.status === 204 && method === 'DELETE') { return { success: true }; }
+                     const contentType = response.headers.get("content-type");
+                     let data;
+                     if (contentType?.includes("application/json")) { data = await response.json(); }
+                     else { if (!response.ok) throw new Error(`Server returned status ${response.status}`); console.log(`API Response (Non-JSON): ${method} ${url} -> Status ${response.status}`); return { success: true }; }
+                     console.log(`API Response: ${method} ${url} -> Status ${response.status}`, data);
+                     if (!response.ok) { throw new Error(data.detail || JSON.stringify(data) || `Ошибка ${response.status}`); }
+                     return data;
+                 } catch (error) { console.error(`API Error (${method} ${url}):`, error); showToast(`Ошибка сети: ${error.message}`, true); throw error; }
+             }
+
+            // --- Rendering ---
+            function renderMeetings(meetings) {
+                meetingsContainer.innerHTML = ''; // Clear previous content
+                if (!meetings || meetings.length === 0) {
+                    meetingsContainer.innerHTML = `<div class="empty-state"><i class="fas fa-calendar-times"></i> Мероприятий не найдено.</div>`;
+                    return;
+                }
+                meetings.forEach(meeting => {
+                    const cardClone = meetingCardTemplate.content.cloneNode(true);
+                    const cardElement = cardClone.querySelector('.meeting-card');
+                    updateCardUI(cardElement, meeting); // Use updateCardUI for initial render and updates
+                    meetingsContainer.appendChild(cardElement);
+                });
+            }
+
+             function updateCardUI(cardElement, meetingData) {
+                 cardElement.dataset.id = meetingData.id;
+                 cardElement.dataset.ended = meetingData.end_time ? 'true' : 'false';
+
+                 cardElement.querySelector('.card-title').textContent = meetingData.name;
+                 const statusBadge = cardElement.querySelector('.card-status-badge');
+                 statusBadge.textContent = meetingData.status === 'mandatory' ? 'Обязательная' : 'Не обязательная';
+                 statusBadge.className = `card-status-badge status-${meetingData.status}`;
+
+                 cardElement.querySelector('.meeting-time-start').textContent = formatMeetingDateTime(meetingData.start_time);
+                 cardElement.querySelector('.meeting-time-end').textContent = meetingData.end_time ? formatMeetingDateTime(meetingData.end_time) : 'Не завершена';
+                 cardElement.querySelector('.creator-name').textContent = meetingData.creator_admin?.fio || 'Неизвестно';
+
+                 const linkP = cardElement.querySelector('.meeting-link');
+                 const linkA = linkP.querySelector('a');
+                 if (meetingData.meeting_link) { linkA.href = meetingData.meeting_link; linkP.style.display = 'block'; }
+                 else { linkP.style.display = 'none'; }
+
+                 const descDiv = cardElement.querySelector('.description');
+                 const descTextSpan = descDiv.querySelector('.description-text');
+                 if (meetingData.description) { descTextSpan.textContent = meetingData.description; descDiv.style.display = 'block'; }
+                 else { descDiv.style.display = 'none'; }
+
+                 cardElement.querySelector('.total-count').textContent = meetingData.attendees_count ?? 0;
+                 cardElement.querySelector('.attended-count').textContent = meetingData.attended_count ?? 0;
+                 cardElement.querySelector('.left-on-time-count').textContent = meetingData.left_on_time_count ?? 0;
+
+                 // --- Buttons ---
+                 const finishBtn = cardElement.querySelector('.finish-btn');
+                 const editBtn = cardElement.querySelector('.edit-btn');
+                 const participantsBtn = cardElement.querySelector('.participants-btn');
+                 const deleteBtn = cardElement.querySelector('.delete-btn');
+
+                 // Remove old listeners (important if called multiple times for update)
+                 const buttons = [finishBtn, editBtn, participantsBtn, deleteBtn];
+                 buttons.forEach(btn => {
+                      if (btn) {
+                         const newBtn = btn.cloneNode(true);
+                         btn.parentNode.replaceChild(newBtn, btn);
+                      }
+                 });
+                 // Find buttons again after replacing
+                 const newFinishBtn = cardElement.querySelector('.finish-btn');
+                 const newEditBtn = cardElement.querySelector('.edit-btn');
+                 const newParticipantsBtn = cardElement.querySelector('.participants-btn');
+                 const newDeleteBtn = cardElement.querySelector('.delete-btn');
+
+                 // Add new listeners
+                 if(newFinishBtn) newFinishBtn.addEventListener('click', () => handleFinishMeetingClick(meetingData.id));
+                 if(newEditBtn) newEditBtn.addEventListener('click', () => openEditMeetingModal(meetingData.id));
+                 if(newParticipantsBtn) newParticipantsBtn.addEventListener('click', () => openParticipantsModal(meetingData.id, meetingData.name));
+                 if(newDeleteBtn) newDeleteBtn.addEventListener('click', () => openDeleteMeetingModal(meetingData.id, meetingData.name));
+
+
+                 // Show/Hide Finish button and manage Edit button state
+                 if (meetingData.end_time) {
+                     if(newFinishBtn) newFinishBtn.style.display = 'none';
+                     if(newEditBtn) {
+                         newEditBtn.disabled = true;
+                         newEditBtn.title = "Мероприятие завершено";
+                         newEditBtn.style.opacity = "0.5";
+                         newEditBtn.style.cursor = "not-allowed";
+                     }
+                 } else {
+                      if(newFinishBtn) {
+                         newFinishBtn.style.display = 'inline-flex';
+                         newFinishBtn.disabled = false;
+                         newFinishBtn.innerHTML = '<i class="fas fa-stopwatch"></i> Завершить';
+                      }
+                     if(newEditBtn) {
+                         newEditBtn.disabled = false;
+                         newEditBtn.title = "Редактировать";
+                         newEditBtn.style.opacity = "";
+                         newEditBtn.style.cursor = "";
+                     }
+                 }
+             }
+
+
+            function renderParticipants(participants) {
+                participantsListContainer.innerHTML = ''; // Clear previous
+                if (!participants || participants.length === 0) {
+                    participantsListContainer.innerHTML = '<li class="empty-state" style="padding: 15px 0;">Нет назначенных участников.</li>';
+                    return;
+                }
+                participants.forEach(p => {
+                    const li = document.createElement('li');
+                    li.className = 'participant-item';
+                    li.dataset.userId = p.user_id;
+                    li.innerHTML = `
+                        <span class="participant-name">${escapeHTML(p.user_fio)}</span>
+                        <div class="participant-controls">
+                            <label>
+                                <input type="checkbox" class="attended-checkbox" ${p.attended ? 'checked' : ''}>
+                                Был
+                            </label>
+                            <label>
+                                <input type="checkbox" class="left-on-time-checkbox" ${p.left_on_time ? 'checked' : ''} ${!p.attended ? 'disabled' : ''}>
+                                Ушел вовремя
+                            </label>
+                        </div>
+                    `;
+                    const attendedCheckbox = li.querySelector('.attended-checkbox');
+                    const leftOnTimeCheckbox = li.querySelector('.left-on-time-checkbox');
+                    attendedCheckbox.addEventListener('change', (e) => {
+                        leftOnTimeCheckbox.disabled = !e.target.checked;
+                        if (!e.target.checked) {
+                            leftOnTimeCheckbox.checked = false;
+                        }
+                    });
+                    participantsListContainer.appendChild(li);
+                });
+            }
+
+            // --- Data Fetching ---
+            async function fetchMeetings() {
+                if (isLoading) return;
+                isLoading = true;
+                meetingsContainer.innerHTML = `<div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Загрузка мероприятий...</div>`;
+                try {
+                    const data = await apiRequest('/api/admin/meetings/');
+                    currentMeetings = data;
+                    renderMeetings(currentMeetings);
+                } catch (error) {
+                    meetingsContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Ошибка загрузки мероприятий.</div>`;
+                } finally {
+                    isLoading = false;
+                }
+            }
+
+            // --- Initialize Flatpickr ---
+            function initFlatpickr(elementId) {
+                 if (flatpickrInstances[elementId]) {
+                     flatpickrInstances[elementId].destroy();
+                 }
+                 const inputElement = document.getElementById(elementId);
+                 if (!inputElement) return;
+
+                 flatpickrInstances[elementId] = flatpickr(inputElement, {
+                     enableTime: true,
+                     dateFormat: "Y-m-d H:i",
+                     time_24hr: true,
+                     locale: "ru",
+                     minuteIncrement: 15,
+                     defaultHour: new Date().getHours(),
+                     defaultMinute: Math.floor(new Date().getMinutes() / 15) * 15,
+                 });
+                 inputElement.readOnly = false;
+            }
+
+            // --- Initialize Select2 ---
+            function initSelect2(elementId, placeholderText) {
+                 if ($.fn.select2) {
+                     try {
+                         $(elementId).select2({
+                             theme: "bootstrap-5",
+                             width: '100%',
+                             placeholder: placeholderText,
+                             dropdownParent: $(elementId).closest('.modal'), // Attach dropdown to modal
+                             closeOnSelect: false, // Keep open for multi-select
+                             language: "ru"
+                         }).on('select2:opening', () => {
+                             // Ensure dropdown theme matches current theme
+                             $('.select2-dropdown').attr('data-theme', htmlElement.getAttribute('data-theme'));
+                         });
+                     } catch(e) { console.error("Select2 init error:", e); }
+                 } else { console.warn("Select2 library not loaded."); }
+             }
+
+
+            // --- Modal Handling ---
+            function openCreateMeetingModal() {
+                 meetingForm.reset();
+                 meetingIdInput.value = '';
+                 meetingModalTitle.textContent = 'Создать мероприятий';
+                 initFlatpickr('meeting_start_time');
+                 flatpickrInstances['meeting_start_time']?.setDate(new Date(), true);
+                 meetingStatusSelect.value = ""; // Reset status dropdown
+                 targetUsersGroup.style.display = 'block'; // Show user selection for create
+                 // Reset and re-initialize Select2
+                 if ($.fn.select2 && $(targetUsersSelect).data('select2')) {
+                      $(targetUsersSelect).val(null).trigger('change');
+                 } else {
+                     // Initialize if not already initialized
+                     initSelect2('#target_users', 'Выберите участников (или оставьте пустым для всех)');
+                 }
+                 openModal('meeting-modal');
+            }
+
+            async function openEditMeetingModal(meetingId) {
+                meetingForm.reset();
+                meetingIdInput.value = meetingId;
+                meetingModalTitle.textContent = 'Редактировать мероприятие';
+                initFlatpickr('meeting_start_time');
+                targetUsersGroup.style.display = 'none'; // Hide user selection for edit
+
+                try {
+                    const meeting = await apiRequest(`/api/admin/meetings/${meetingId}`);
+                    if(meeting.end_time) {
+                        showToast("Нельзя редактировать завершенное мероприятие.", true);
+                        return;
+                    }
+                    meetingNameInput.value = meeting.name;
+                    meetingDescTextarea.value = meeting.description || '';
+                    meetingStatusSelect.value = meeting.status;
+                    meetingLinkInput.value = meeting.meeting_link || '';
+                    flatpickrInstances['meeting_start_time']?.setDate(meeting.start_time, true);
+
+                    openModal('meeting-modal');
+                } catch (error) {
+                     showToast(`Не удалось загрузить данные мероприятия ${meetingId}.`, true);
+                }
+            }
+
+            async function openParticipantsModal(meetingId, meetingName) {
+                 participantsMeetingIdInput.value = meetingId;
+                 participantsModalTitle.textContent = `Участники: ${escapeHTML(meetingName)}`;
+                 participantsListContainer.innerHTML = '<li class="loading-state" style="padding: 20px 0;"><i class="fas fa-spinner fa-spin"></i> Загрузка участников...</li>';
+                 openModal('participants-modal');
+                 try {
+                     const data = await apiRequest(`/api/admin/meetings/${meetingId}`);
+                     renderParticipants(data.participants);
+                 } catch (error) {
+                     participantsListContainer.innerHTML = '<li class="empty-state" style="padding: 15px 0;">Ошибка загрузки.</li>';
+                 }
+            }
+
+            function openDeleteMeetingModal(meetingId, meetingName) {
+                 deleteMeetingIdInput.value = meetingId;
+                 deleteMeetingNameSpan.textContent = `"${escapeHTML(meetingName)}"`;
+                 openModal('delete-confirm-modal');
+            }
+
+            // --- Event Handlers ---
+            async function handleMeetingFormSubmit(event) {
+                 event.preventDefault();
+                 const id = meetingIdInput.value;
+                 const startTimeInstance = flatpickrInstances['meeting_start_time']?.selectedDates[0];
+
+                 if (!meetingNameInput.value.trim()) { showToast("Введите название мероприятия.", true); return; }
+                 if (!meetingStatusSelect.value) { showToast("Выберите статус мероприятия.", true); return; }
+                 if (!startTimeInstance && !id) { // Start time required only on create now
+                     showToast("Выберите время начала.", true);
+                     return;
+                 }
+
+                 // Get target user IDs only if creating
+                 let targetIds = null;
+                 if (!id && $(targetUsersSelect).data('select2')) { // Check if select2 is initialized
+                     targetIds = $(targetUsersSelect).val(); // Get array of selected IDs
+                     if (!Array.isArray(targetIds)) { targetIds = []; }
+                 }
+
+                 const data = {
+                     name: meetingNameInput.value.trim(),
+                     description: meetingDescTextarea.value.trim() || null,
+                     status: meetingStatusSelect.value,
+                     start_time: startTimeInstance ? startTimeInstance.toISOString() : null, // Send ISO or null if editing without changing
+                     meeting_link: meetingLinkInput.value.trim() || null
+                 };
+
+                 // Add target users only for create operations
+                 if (!id) {
+                     data.target_user_ids = targetIds && targetIds.length > 0 ? targetIds.map(Number) : null; // Send null if empty to trigger "all users" logic
+                 }
+
+                 const url = id ? `/api/admin/meetings/${id}` : '/api/admin/meetings/';
+                 const method = id ? 'PUT' : 'POST';
+                 const submitButton = meetingForm.querySelector('button[type="submit"]');
+                 submitButton.disabled = true; submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+
+                 try {
+                     const result = await apiRequest(url, method, data);
+                     showToast(id ? 'Мероприятия обновлено.' : 'Мероприятия создано.');
+                     closeModal('meeting-modal');
+                     await fetchMeetings(); // Refresh the list
+                 } catch (error) { /* Handled by apiRequest */ }
+                 finally { submitButton.disabled = false; submitButton.innerHTML = 'Сохранить'; }
+             }
+
+             async function handleSaveAttendance() {
+                const meetingId = participantsMeetingIdInput.value; if (!meetingId) return;
+                const updates = [];
+                participantsListContainer.querySelectorAll('.participant-item').forEach(item => {
+                    const userId = item.dataset.userId;
+                    const attended = item.querySelector('.attended-checkbox')?.checked || false;
+                    const leftOnTime = item.querySelector('.left-on-time-checkbox')?.checked || false;
+                    updates.push({ user_id: parseInt(userId), attended: attended, left_on_time: leftOnTime });
+                });
+                if (updates.length === 0) { closeModal('participants-modal'); return; }
+                saveAttendanceBtn.disabled = true; saveAttendanceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+                try {
+                    await apiRequest(`/api/admin/meetings/${meetingId}/attendance`, 'PUT', { updates: updates });
+                    showToast('Статус присутствия обновлен.');
+                    closeModal('participants-modal');
+                    await fetchMeetings(); // Refresh list to update counts
+                } catch (error) { /* Handled by apiRequest */ }
+                finally { saveAttendanceBtn.disabled = false; saveAttendanceBtn.innerHTML = 'Сохранить Изменения'; }
+             }
+
+            async function handleDeleteConfirm() {
+                 const meetingId = deleteMeetingIdInput.value; if (!meetingId) return;
+                 deleteConfirmButton.disabled = true; deleteConfirmButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Удаление...';
+                 try {
+                     await apiRequest(`/api/admin/meetings/${meetingId}`, 'DELETE');
+                     showToast('Мероприятие удалено.');
+                     closeModal('delete-confirm-modal');
+                     const cardToRemove = meetingsContainer.querySelector(`.meeting-card[data-id="${meetingId}"]`);
+                     if (cardToRemove) { cardToRemove.remove(); if (meetingsContainer.children.length === 0) { renderMeetings([]); } }
+                     else { await fetchMeetings(); }
+                 } catch (error) { /* Handled by apiRequest */ }
+                 finally { deleteConfirmButton.disabled = false; deleteConfirmButton.innerHTML = 'Удалить'; }
+             }
+
+             async function handleFinishMeetingClick(meetingId) {
+                 const card = meetingsContainer.querySelector(`.meeting-card[data-id="${meetingId}"]`);
+                 const button = card?.querySelector('.finish-btn');
+                 if (!meetingId || !button || button.disabled) return;
+                 if (!confirm(`Завершить мероприятие №${meetingId}? Время окончания будет установлено на текущее.`)) return;
+                 button.disabled = true; button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Завершение...';
+                 try {
+                     const result = await apiRequest(`/api/admin/meetings/${meetingId}/finish`, 'POST');
+                     showToast(`Мероприятие №${meetingId} завершена.`);
+                     if (card) { updateCardUI(card, result); }
+                     else { await fetchMeetings(); }
+                 } catch (error) {
+                     if(button) {
+                         button.disabled = false;
+                         button.innerHTML = '<i class="fas fa-stopwatch"></i> Завершить';
+                     }
+                 }
+             }
+
+            function handleDeleteAllMeetingsClick() { openModal('delete-all-confirm-modal'); }
+            async function handleDeleteAllConfirm() {
+                 deleteAllConfirmButton.disabled = true; deleteAllConfirmButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Удаление...';
+                 try {
+                     const result = await apiRequest('/api/admin/meetings/all', 'DELETE');
+                     showToast(result.message || 'Все мероприятия удалены.');
+                     closeModal('delete-all-confirm-modal');
+                     currentMeetings = []; renderMeetings([]);
+                 } catch(error) { /* Handled by apiRequest */ }
+                 finally { deleteAllConfirmButton.disabled = false; deleteAllConfirmButton.innerHTML = 'Удалить Все'; }
+             }
+
+            function handleMarkAll(markAsAttended) {
+                 participantsListContainer.querySelectorAll('.participant-item').forEach(item => {
+                    const attendedCheckbox = item.querySelector('.attended-checkbox');
+                    const leftOnTimeCheckbox = item.querySelector('.left-on-time-checkbox');
+                    if (attendedCheckbox) attendedCheckbox.checked = markAsAttended;
+                    if (leftOnTimeCheckbox) {
+                        leftOnTimeCheckbox.disabled = !markAsAttended;
+                        if (!markAsAttended) leftOnTimeCheckbox.checked = false;
+                    }
+                 });
+             }
+
+            // --- Initial Setup & Event Listeners ---
+            function initialize() {
+                createMeetingBtn.addEventListener('click', openCreateMeetingModal);
+                deleteAllMeetingsBtn.addEventListener('click', handleDeleteAllMeetingsClick);
+                meetingForm.addEventListener('submit', handleMeetingFormSubmit);
+                saveAttendanceBtn.addEventListener('click', handleSaveAttendance);
+                deleteConfirmButton.addEventListener('click', handleDeleteConfirm);
+                deleteAllConfirmButton.addEventListener('click', handleDeleteAllConfirm);
+                markAllAttendedBtn.addEventListener('click', () => handleMarkAll(true));
+                unmarkAllAttendedBtn.addEventListener('click', () => handleMarkAll(false));
+
+                 document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => {
+                     const modalOverlay = btn.closest('.modal-overlay');
+                     const modalId = modalOverlay?.id || btn.dataset.modalId;
+                     if (modalId) { btn.addEventListener('click', () => closeModal(modalId)); }
+                 });
+                 document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                     overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+                 });
+                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id)); } });
+
+                 // Initialize Select2 for Target Users
+                 initSelect2('#target_users', 'Выберите участников (или оставьте пустым для всех)');
+
+
+                 // Initial Load
+                 fetchMeetings();
+             }
+
+            try { initialize(); }
+            catch (initError) {
+                 console.error("Initialization failed:", initError);
+                 meetingsContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Ошибка инициализации страницы.</div>`;
+            }
+        });
+    </script>
+
+</body>
+</html>
+<!-- END OF FILE templates/admin_meetings.html -->

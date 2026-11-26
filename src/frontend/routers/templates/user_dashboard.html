@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель пользователя</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/> <!-- If using icons -->
+    <style>
+        :root {
+            --bg-primary: #1a1a1d; --bg-secondary: #2c2c31; --bg-tertiary: rgba(60, 60, 65, 0.6);
+            --text-primary: #e1e1e1; --text-secondary: #9fa8da; --text-placeholder: #6a6a72;
+            --accent-color: #6777ef; --accent-hover: #5062d3;
+            --border-color: rgba(255, 255, 255, 0.1); --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.2); --accent-glow: rgba(103, 119, 239, 0.3);
+            --danger-color: #fc544b; --danger-hover: #e23e35; --danger-glow: rgba(252, 84, 75, 0.3);
+            --success-color: #63ed7a; --success-hover: #4aca60;
+            --warning-color: #ffa426; /* More vibrant orange */
+            --warning-glow: rgba(255, 164, 38, 0.4);
+            --processing-gradient-start: rgba(110, 100, 200, 0.6);
+            --processing-gradient-end: rgba(80, 140, 210, 0.7);
+            --gradient-1: rgba(103, 119, 239, 0.15);
+            --gradient-2: rgba(103, 119, 239, 0.1);
+            --info-color: rgba(23, 162, 184, 0.7); /* For requests button */
+            --info-hover: rgba(23, 162, 184, 0.9);
+            --info-glow: rgba(23, 162, 184, 0.3);
+            --chat-color: #ff9800; /* Orange */
+            --chat-hover: #fb8c00; /* Darker Orange */
+            --chat-glow: rgba(255, 152, 0, 0.4);
+            --info-button-color: var(--accent-color);
+            --info-button-hover: var(--accent-hover);
+            --info-button-glow: var(--accent-glow);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f9f9f9; --bg-secondary: #ffffff; --bg-tertiary: #f0f2f5;
+            --text-primary: #333333; --text-secondary: #5a5c69; --text-placeholder: #a0a0a0;
+            --accent-color: #4e73df; --accent-hover: #3b5bd6;
+            --border-color: #e3e6f0; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.08); --accent-glow: rgba(78, 115, 223, 0.2);
+            --danger-color: #e74a3b; --danger-hover: #d03426; --danger-glow: rgba(231, 74, 59, 0.2);
+            --success-color: #1cc88a; --success-hover: #16a26e;
+            --warning-color: #f6c23e; /* Standard warning yellow */
+            --warning-glow: rgba(246, 194, 62, 0.3);
+            --processing-gradient-start: rgba(130, 120, 220, 0.5);
+            --processing-gradient-end: rgba(100, 160, 230, 0.6);
+            --gradient-1: rgba(78, 115, 223, 0.1);
+            --gradient-2: rgba(78, 115, 223, 0.05);
+            --info-color: rgba(23, 162, 184, 0.6);
+            --info-hover: rgba(23, 162, 184, 0.8);
+            --info-glow: rgba(23, 162, 184, 0.2);
+            --chat-color: #f57c00; /* Darker Orange */
+            --chat-hover: #ef6c00; /* Even Darker Orange */
+            --chat-glow: rgba(245, 124, 0, 0.3);
+            --info-button-color: var(--accent-color);
+            --info-button-hover: var(--accent-hover);
+            --info-button-glow: var(--accent-glow);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg-primary);
+            background-image: radial-gradient(circle at 90% 10%, var(--gradient-1) 0%, transparent 20%), radial-gradient(circle at 10% 90%, var(--gradient-2) 0%, transparent 20%);
+            color: var(--text-primary);
+            display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 800px;
+        }
+        .glass-card { background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); width: 100%; padding: 30px 40px; transition: all 0.3s ease; margin-bottom: 25px; text-align: center; }
+        .glass-card:hover { box-shadow: 0 8px 32px var(--accent-glow); border: 1px solid rgba(103, 119, 239, 0.2); }
+        .user-info-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 15px; color: var(--text-primary); }
+        .user-info-card p { font-size: 16px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
+        .user-info-card p strong { color: var(--text-primary); font-weight: 500; }
+
+        .navigation-card { display: flex; flex-direction: column; gap: 15px; }
+        .button-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; width: 100%; }
+        .button-grid.intern-grid { grid-template-columns: repeat(2, 1fr); }
+
+        .nav-button { background: rgba(103, 119, 239, 0.6); color: white; border: none; border-radius: 12px; padding: 25px 15px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease, box-shadow 0.5s ease, background 0.5s ease; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-shadow: 0 4px 12px rgba(103, 119, 239, 0.2); text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 80px; text-align: center; position: relative; overflow: hidden; border: 2px solid transparent; }
+        .nav-button:hover { background: var(--accent-hover); box-shadow: 0 6px 16px var(--accent-glow); transform: translateY(-3px) scale(1.02); }
+        .nav-button:active { transform: translateY(0) scale(1); }
+
+        .long-nav-button { width: 100%; padding: 22px 20px; font-size: 17px; margin-top: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .requests-button { background: var(--info-color); box-shadow: 0 4px 12px var(--info-glow); }
+        .requests-button:hover { background: var(--info-hover); box-shadow: 0 6px 16px var(--info-glow); transform: translateY(-2px) scale(1.01); }
+        .chat-button { background: var(--chat-color); box-shadow: 0 4px 12px var(--chat-glow); font-weight: bold; }
+        .chat-button:hover { background: var(--chat-hover); box-shadow: 0 6px 16px var(--chat-glow); transform: translateY(-2px) scale(1.01); }
+
+        .nav-button.gradient-processing { background-size: 200% 200%; background-image: linear-gradient(45deg, var(--processing-gradient-start), var(--processing-gradient-end), var(--processing-gradient-start)); animation: gradient-flow 4s ease infinite; }
+        @keyframes gradient-flow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .nav-button.pulse-pending { animation: subtle-pulse 2s infinite ease-in-out; }
+         @keyframes subtle-pulse { 0% { box-shadow: 0 4px 12px var(--accent-glow), 0 0 5px var(--accent-glow); transform: scale(1); } 50% { box-shadow: 0 6px 18px var(--accent-glow), 0 0 15px var(--accent-glow); transform: scale(1.01); } 100% { box-shadow: 0 4px 12px var(--accent-glow), 0 0 5px var(--accent-glow); transform: scale(1); } }
+        .nav-button.glow-and-gradient { background-size: 200% 200%; background-image: linear-gradient(45deg, var(--danger-color), var(--warning-color), var(--danger-color)); animation: gradient-flow 3s ease infinite, subtle-pulse 2s infinite ease-in-out; }
+
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); position: fixed; top: 20px; right: 20px; z-index: 1000; padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        .footer-actions { width: 100%; margin-top: 25px; text-align: center; padding-bottom: 10px; }
+        .action-button {
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            margin-left: 5px; /* Added margin for spacing between buttons */
+            margin-right: 5px;
+        }
+        .logout-button {
+            background: var(--danger-color);
+        }
+        .logout-button:hover { background: var(--danger-hover); transform: translateY(-1px); box-shadow: 0 3px 8px var(--danger-glow); }
+
+        .info-button {
+            background: var(--info-button-color);
+        }
+        .info-button:hover {
+            background: var(--info-button-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px var(--info-button-glow);
+        }
+
+        .creator-link { margin-top: 15px; font-size: 12px; color: var(--text-secondary); }
+        .creator-link a { color: var(--accent-color); text-decoration: none; transition: color 0.2s ease, text-shadow 0.2s ease; }
+        .creator-link a:hover { color: var(--accent-hover); text-shadow: 0 0 5px var(--accent-glow); }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            margin: auto;
+            padding: 25px 35px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+            animation: fadeInModal 0.3s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-close-button {
+            color: var(--text-secondary);
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .modal-close-button:hover,
+        .modal-close-button:focus {
+            color: var(--text-primary);
+        }
+
+        .modal h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: var(--accent-color);
+            text-align: center;
+            font-size: 22px;
+        }
+
+        .info-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .info-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-section h3 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex; /* For icon alignment */
+            align-items: center; /* For icon alignment */
+        }
+        .info-section h3 i {
+            margin-right: 10px; /* Space between icon and text */
+            color: var(--accent-color); /* Icon color */
+        }
+
+
+        .info-section ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .info-section li {
+            background-color: var(--bg-tertiary);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .info-section li strong {
+            color: var(--text-primary);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .info-section li a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        .info-section li a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* Responsive */
+        @media (max-width: 850px) {
+            .button-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .button-grid, .button-grid.intern-grid { grid-template-columns: 1fr; }
+            .glass-card { padding: 20px; }
+            .nav-button { font-size: 16px; }
+            .long-nav-button { font-size: 16px; padding: 20px 15px;}
+            .modal-content { padding: 20px; }
+            .footer-actions .action-button {
+                margin-bottom: 10px; /* Stack buttons on small screens if they wrap */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle-button" id="theme-toggle">
+        <div class="theme-toggle-icon sun"></div>
+        <div class="theme-toggle-icon moon"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="glass-card user-info-card">
+            <h2>Добро пожаловать!</h2>
+            <p><strong>Сотрудник:</strong> {{ user_fio }}</p>
+            <p><strong>Наставник:</strong> {{ mentor_fio }}</p>
+            <p><strong>Команда:</strong> {{ team_name }}</p>
+            {% if is_intern %}
+            <p><strong>Статус:</strong> Стажер</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-card navigation-card">
+            {% if is_intern %}
+                <div class="button-grid intern-grid">
+                    <a href="/docs" class="nav-button">База Знаний</a>
+                    <a href="/training" id="training-button" class="nav-button {% if adaptation_task_awaiting_confirmation %}gradient-processing{% elif adaptation_task_pending %}pulse-pending{% endif %}">Обучение</a>
+                </div>
+            {% else %}
+                <div class="button-grid">
+                    <a href="/txv_check" class="nav-button">Проверка ТХВ</a>
+                    <a href="/tariffs" class="nav-button">Тарифники</a>
+                    <a href="/docs" class="nav-button">База Знаний</a>
+                    <a href="/resource" id="resource-button" class="nav-button {% if resource_has_uncalled %}pulse-pending{% endif %}">Ресурс</a>
+                    <a href="/training" id="training-button" class="nav-button {% if adaptation_task_awaiting_confirmation %}gradient-processing{% elif adaptation_task_pending %}pulse-pending{% endif %}">Обучение</a>
+                    <a href="/personal" id="personal-cab-button" class="nav-button {% if general_comment_not_interacted %}glow-and-gradient{% elif daily_tasks_not_acknowledged %}pulse-pending{% elif daily_tasks_not_completed %}gradient-processing{% endif %}">Личный кабинет</a>
+                </div>
+                <a href="/requests_panel" class="nav-button long-nav-button requests-button">Панель заявок</a>
+                <a href="/chat/page" id="chat-button" class="nav-button long-nav-button chat-button">Чат Команды</a>
+            {% endif %}
+        </div>
+
+        <div class="footer-actions">
+             <button class="action-button logout-button" id="logout-button">Выйти</button>
+             <button class="action-button info-button" id="info-modal-button">Инфо</button>
+             <p class="creator-link">Связь с создателем: <a href="https://t.me/N01Ta" target="_blank" rel="noopener noreferrer">Телеграмм</a></p>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close-button" id="infoModalCloseButton">×</span>
+            <h2>
+                Командная информация:
+                {% if current_user_for_template and current_user_for_template.team and current_user_for_template.team.name %}
+                    {{ current_user_for_template.team.name }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </h2>
+
+            <div class="info-section">
+                <h3><i class="fas fa-user-shield"></i> Супервайзеры</h3>
+                <ul id="supervisors-list"></ul>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-chalkboard-teacher"></i> Наставники (Администраторы команды)</h3>
+                <ul id="admins-list"></ul>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-user-cog"></i> Эксперты</h3>
+                <ul id="experts-list"></ul>
+            </div>
+
+            <div class="info-section">
+                <h3><i class="fas fa-rocket"></i> Заводчики</h3>
+                <ul id="zavodchiki-list"></ul>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            const adaptationTaskPending = {{ adaptation_task_pending | tojson }};
+            const adaptationTaskAwaitingConfirmation = {{ adaptation_task_awaiting_confirmation | tojson }};
+            const resourceHasUncalled = {{ resource_has_uncalled | tojson }};
+            const dailyTasksNotAcknowledged = {{ daily_tasks_not_acknowledged | tojson }};
+            const dailyTasksNotCompleted = {{ daily_tasks_not_completed | tojson }};
+            const generalCommentNotInteracted = {{ general_comment_not_interacted | tojson }};
+
+            const trainingButton = document.getElementById('training-button');
+            const resourceButton = document.getElementById('resource-button');
+            const personalCabButton = document.getElementById('personal-cab-button');
+
+            if (trainingButton) {
+                if (adaptationTaskAwaitingConfirmation) trainingButton.classList.add('gradient-processing');
+                else if (adaptationTaskPending) trainingButton.classList.add('pulse-pending');
+            }
+            if (resourceButton && resourceHasUncalled) resourceButton.classList.add('pulse-pending');
+            if (personalCabButton) {
+                if (generalCommentNotInteracted) personalCabButton.classList.add('glow-and-gradient');
+                else if (dailyTasksNotAcknowledged) personalCabButton.classList.add('pulse-pending');
+                else if (dailyTasksNotCompleted) personalCabButton.classList.add('gradient-processing');
+            }
+
+            const logoutButton = document.getElementById('logout-button');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', () => {
+                    if (confirm('Вы уверены, что хотите выйти из аккаунта?')) {
+                        document.cookie = "{{ USER_ACCESS_TOKEN_COOKIE_NAME }}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                        window.location.href = "/";
+                    }
+                });
+            }
+
+            const infoModalButton = document.getElementById('info-modal-button');
+            const infoModal = document.getElementById('infoModal');
+            const infoModalCloseButton = document.getElementById('infoModalCloseButton');
+
+            const teamSupervisorsData = {{ team_supervisors_ctx | tojson }};
+            const teamAdminsData = {{ team_admins_ctx | tojson }};
+            const teamExpertsData = {{ team_experts_ctx | tojson }};
+            const teamZavodchikiData = {{ team_zavodchiki_ctx | tojson }};
+
+            function populateList(listId, dataArray, titleSingular, titlePlural) {
+                const listElement = document.getElementById(listId);
+                if (!listElement) return;
+                listElement.innerHTML = '';
+
+                if (!dataArray || dataArray.length === 0) {
+                    const listItem = document.createElement('li');
+                    listItem.textContent = `В команде нет ${titlePlural.toLowerCase()}.`;
+                    listElement.appendChild(listItem);
+                    return;
+                }
+
+                dataArray.forEach(item => {
+                    const listItem = document.createElement('li');
+                    let telegramHtml = item.telegram ? item.telegram.trim() : '';
+                    if (telegramHtml !== '') {
+                        const cleanTelegram = telegramHtml.startsWith('@') ? telegramHtml.substring(1) : telegramHtml;
+                        telegramHtml = `<a href="https://t.me/${cleanTelegram}" target="_blank" rel="noopener noreferrer">${item.telegram}</a>`;
+                    } else {
+                        telegramHtml = 'N/A';
+                    }
+
+                    let phoneHtml = item.phone ? item.phone.trim() : 'N/A';
+                    // Можно добавить форматирование или ссылку для телефона, если нужно:
+                    // if (phoneHtml !== 'N/A') {
+                    //    phoneHtml = `<a href="tel:${phoneHtml}">${phoneHtml}</a>`;
+                    // }
+
+                    listItem.innerHTML = `<strong>${item.fio || 'Имя не указано'}</strong>
+                                          Телефон: ${phoneHtml}<br>
+                                          Telegram: ${telegramHtml}`;
+                    listElement.appendChild(listItem);
+                });
+            }
+
+            if (infoModalButton && infoModal && infoModalCloseButton) {
+                infoModalButton.addEventListener('click', () => {
+                    populateList('supervisors-list', teamSupervisorsData, 'супервайзера', 'супервайзеров');
+                    populateList('admins-list', teamAdminsData, 'наставника', 'наставников');
+                    populateList('experts-list', teamExpertsData, 'эксперта', 'экспертов');
+                    populateList('zavodchiki-list', teamZavodchikiData, 'заводчика', 'заводчиков');
+                    infoModal.style.display = 'flex';
+                });
+
+                infoModalCloseButton.addEventListener('click', () => {
+                    infoModal.style.display = 'none';
+                });
+
+                window.addEventListener('click', (event) => {
+                    if (event.target === infoModal) {
+                        infoModal.style.display = 'none';
+                    }
+                });
+                window.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' || event.key === 'Esc') {
+                        if (infoModal.style.display === 'flex') {
+                            infoModal.style.display = 'none';
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База знаний</title>
+    <style>
+        /* --- (Keep previous root, light theme, *, body, container styles) --- */
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: rgba(30, 30, 30, 0.7);
+            --text-primary: #d4d4d4;
+            --text-secondary: #9cdcfe;
+            --text-muted: #808080;
+            --accent-color: #007acc;
+            --accent-hover: #569cd6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(0, 122, 204, 0.3);
+            --gradient-1: rgba(0, 122, 204, 0.15);
+            --gradient-2: rgba(0, 122, 204, 0.1);
+            --indicator-bg-initial: rgba(128, 128, 128, 0.08);
+            --indicator-bg-hover: rgba(128, 128, 128, 0.18);
+            --item-height: 32px;
+            /* Icon color inherits from text-muted by default */
+            --icon-color: var(--text-muted);
+            --icon-color-hover: var(--accent-hover);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: rgba(255, 255, 255, 0.8);
+            --text-primary: #333333;
+            --text-secondary: #0066b3;
+            --text-muted: #6c757d;
+            --accent-color: #0078d4;
+            --accent-hover: #106ebe;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(0, 120, 212, 0.2);
+            --gradient-1: rgba(0, 120, 212, 0.1);
+            --gradient-2: rgba(0, 120, 212, 0.05);
+            --indicator-bg-initial: rgba(0, 0, 0, 0.05);
+            --indicator-bg-hover: rgba(0, 0, 0, 0.1);
+            --item-height: 32px;
+            --icon-color: var(--text-muted);
+            --icon-color-hover: var(--accent-hover);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image:
+                radial-gradient(circle at 80% 20%, var(--gradient-1) 0%, transparent 25%),
+                radial-gradient(circle at 20% 80%, var(--gradient-2) 0%, transparent 25%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 40px);
+        }
+
+
+        /* --- (Keep header, actions, buttons, main-content, sidebar, content, welcome styles) --- */
+         .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .header:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 8px 15px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; text-decoration: none; display: flex; align-items: center; gap: 5px;}
+        .action-button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        .main-content { display: flex; flex-grow: 1; gap: 20px; }
+
+        .sidebar {
+            width: 320px; /* Fixed width */
+            flex-shrink: 0; /* Prevent shrinking */
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px; border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            padding: 20px; transition: all 0.3s ease;
+            height: fit-content; overflow-y: auto; max-height: calc(100vh - 150px); /* Adjust based on header height */
+            position: sticky; top: 20px; /* Make sidebar sticky */
+        }
+
+        .sidebar:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .sidebar h2 {
+            color: var(--text-primary); font-size: 20px;
+            margin-bottom: 15px; padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar h3 { /* Sub-heading for categories */
+            color: var(--text-secondary); font-size: 16px;
+            margin-top: 20px; margin-bottom: 10px; font-weight: 500;
+        }
+        .sidebar h3:first-of-type { margin-top: 0; } /* Remove top margin for first h3 */
+
+        .content {
+            flex-grow: 1; min-width: 0; /* Allow content to shrink */
+            background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px; border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            padding: 30px; transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .content:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .content h1 {
+            color: var(--text-primary); font-size: 24px; margin-bottom: 20px;
+            padding-bottom: 15px; border-bottom: 1px solid var(--border-color);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .welcome-message {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; min-height: 300px; text-align: center;
+        }
+
+        .welcome-message p {
+            font-size: 18px; color: var(--text-secondary); margin-top: 20px;
+            max-width: 600px; line-height: 1.6;
+        }
+
+        .kb-icon-large { /* Adjusted size slightly */
+            position: relative; width: 50px; height: 50px;
+            margin: 0 auto 15px; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .kb-icon-large svg { width: 40px; height: 40px; fill: currentColor; color: var(--accent-color); }
+
+
+        /* ====== MODIFIED/IMPROVED Styles for Nested & Collapsible Lists ====== */
+        .article-list {
+            list-style: none;
+            padding-left: -10px;
+            overflow: hidden;
+        }
+        .article-list .article-list {
+             padding-left: 10px;
+        }
+
+        .article-list li {
+            margin-bottom: 1px;
+            position: relative;
+        }
+
+        .article-item-container {
+            display: flex;
+            align-items: center;
+            min-height: var(--item-height);
+        }
+
+        /* *** MODIFIED: Indicator using SVG *** */
+        .toggle-indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            border-radius: 6px;
+            background-color: var(--indicator-bg-initial);
+            transition: background-color 0.2s ease, color 0.2s ease; /* Transition for icon color too */
+            min-height: calc(var(--item-height) - 4px);
+            width: 30px;
+            padding: 0; /* Remove padding, rely on SVG size and alignment */
+            margin-right: 4px;
+            color: var(--icon-color); /* Use variable for icon color */
+            border: none; /* Remove any default button border */
+            outline: none; /* Remove default focus outline */
+        }
+        .toggle-indicator:hover {
+            color: var(--icon-color-hover); /* Use hover variable */
+            background-color: var(--indicator-bg-hover);
+        }
+
+        /* Style the SVG icon inside the indicator */
+        .toggle-indicator svg {
+            width: 16px; /* Adjust size as needed */
+            height: 16px; /* Adjust size as needed */
+            fill: currentColor; /* Inherit color from parent (.toggle-indicator) */
+            transition: transform 0.25s ease-in-out; /* Keep rotation transition */
+            display: block; /* Remove potential extra space below */
+        }
+
+        /* Remove the ::before pseudo-element style */
+        /* .toggle-indicator::before { content: none; } */
+
+        .article-link {
+            display: flex; /* Use flex for vertical centering */
+            align-items: center; /* Vertical centering */
+            flex-grow: 1;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            min-height: calc(var(--item-height) - 4px); /* Match indicator height */
+            line-height: 1.4;
+            border-radius: 6px;
+            background: rgba(60, 60, 60, 0.4);
+            border: 1px solid transparent;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 14px;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        [data-theme="light"] .article-link { background: rgba(240, 240, 240, 0.6); }
+
+        .article-link:hover {
+            background: rgba(0, 122, 204, 0.15);
+            border-color: rgba(0, 122, 204, 0.25);
+            color: var(--text-primary);
+            box-shadow: 0 1px 6px var(--accent-glow);
+            transform: translateX(2px);
+        }
+
+        li:not(.has-children) .toggle-indicator {
+             opacity: 0;
+             pointer-events: none;
+             cursor: default;
+        }
+
+        li.has-children.collapsed > ul.article-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+        }
+
+        li.has-children:not(.collapsed) > ul.article-list {
+             max-height: 1000px;
+             transition: max-height 0.5s cubic-bezier(0.5, 0, 0.1, 1);
+             margin-top: 3px;
+             padding-bottom: 3px;
+        }
+
+        /* *** MODIFIED: Rotate the SVG icon *** */
+        li.has-children:not(.collapsed) .toggle-indicator svg {
+             transform: rotate(90deg);
+        }
+
+
+        .no-articles {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 14px;
+            padding: 10px 0 10px 25px;
+        }
+        /* ====== End Nested List Styles ====== */
+
+
+        /* --- (Keep fadein, mobile-menu-toggle, theme-toggle, media query styles) --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .mobile-menu-toggle {
+            display: none; background: rgba(0, 122, 204, 0.7); color: white;
+            border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s; margin-bottom: 20px;
+        }
+        .mobile-menu-toggle:hover { background: var(--accent-hover); }
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; margin-bottom: 20px; display: none; max-height: 400px; position: static; /* Remove sticky on mobile */ }
+            .sidebar.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+            .mobile-menu-toggle { display: block; }
+            .header { flex-direction: column; gap: 15px; align-items: flex-start; }
+            .header-actions { width: 100%; justify-content: flex-end; } /* Align buttons right */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+       <!-- Header remains the same -->
+       <div class="header">
+            <h1>База знаний</h1>
+            <div class="header-actions">
+                <div class="theme-toggle-button" id="theme-toggle">
+                    <div class="theme-toggle-icon sun"></div>
+                    <div class="theme-toggle-icon moon"></div>
+                </div>
+                <a href="/dashboard" class="action-button back-button">
+                    <span>Назад</span>
+                </a>
+            </div>
+        </div>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle">Показать Статьи</button>
+
+        <div class="main-content">
+            <div class="sidebar" id="sidebar">
+                <h2>Статьи</h2>
+
+                <!-- General Articles Section -->
+                <h3>Общая База Знаний</h3>
+                <div id="general-articles-container"> <!-- Event delegation target -->
+                    <ul class="article-list" id="general-articles">
+                        <li class="no-articles" id="general-placeholder">Загрузка...</li>
+                    </ul>
+                </div>
+
+                <!-- Team Articles Section -->
+                <h3>База Знаний Команды</h3>
+                 <div id="team-articles-container"> <!-- Event delegation target -->
+                     <ul class="article-list" id="team-articles">
+                         <li class="no-articles" id="team-placeholder">Загрузка...</li>
+                     </ul>
+                 </div>
+            </div>
+
+            <div class="content">
+                 <!-- Welcome message remains the same -->
+                 <h1>Добро пожаловать!</h1>
+                 <div class="welcome-message">
+                     <div class="kb-icon-large">
+                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                             <path d="M6.012 18H21V4a2 2 0 0 0-2-2H6c-1.206 0-3 .799-3 3v14c0 2.201 1.794 3 3 3h15v-2H6.012C5.55 19.988 5 19.805 5 19s.55-.988 1.012-1zM8 6h9v2H8V6z"/>
+                         </svg>
+                     </div>
+                     <p>Используйте меню слева для навигации по статьям Базы Знаний.</p>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Embed flat article data from backend -->
+    <script id="kb-data" type="application/json">
+        {{ kb_data | tojson | safe }}
+    </script>
+
+    <!-- Client-side rendering script (MODIFIED renderArticleTreeHTML) -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Theme toggle and mobile menu (Keep existing script) ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            mobileMenuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                mobileMenuToggle.textContent = sidebar.classList.contains('active')
+                    ? 'Скрыть Статьи'
+                    : 'Показать Статьи';
+            });
+
+            // --- Client-side Article Structuring and Rendering ---
+
+            function structureArticlesJS(flatArticles) {
+                // ... (Keep the existing structureArticlesJS function exactly as it was) ...
+                 if (!flatArticles || flatArticles.length === 0) {
+                    return [];
+                }
+
+                const prefixPattern = /^(\d+(?:\.\d+)*\.?)\s*(.*)/; // Regex for prefix and title
+                const processedArticles = flatArticles.map(article => {
+                    const match = article.title.match(prefixPattern);
+                    let prefix = null;
+                    let display_title = article.title.trim();
+                    let depth = 0;
+                    let parent_prefix = null;
+
+                    if (match) {
+                        prefix = match[1];
+                        if (!prefix.endsWith('.')) prefix += '.'; // Ensure trailing dot
+                        display_title = match[2].trim() || " "; // Use space if title was only prefix
+                        depth = prefix.split('.').filter(Boolean).length; // Count numeric parts
+
+                        // Determine parent prefix (e.g., "1.1." -> "1.", "1." -> null)
+                        const parts = prefix.split('.').filter(Boolean); // Get ["1", "1"] from "1.1."
+                        if (parts.length > 1) {
+                             parent_prefix = parts.slice(0, -1).join('.') + '.'; // Reconstruct parent prefix "1."
+                        }
+                    }
+
+                    return {
+                        ...article, // Keep original id, title
+                        prefix: prefix,
+                        display_title: display_title,
+                        depth: depth,
+                        parent_prefix: parent_prefix,
+                        children: [] // Initialize children array
+                    };
+                });
+
+                // Sort articles
+                 processedArticles.sort((a, b) => {
+                    if (a.prefix && b.prefix) {
+                        const partsA = a.prefix.split('.').filter(Boolean).map(Number);
+                        const partsB = b.prefix.split('.').filter(Boolean).map(Number);
+                        const len = Math.max(partsA.length, partsB.length);
+                        for (let i = 0; i < len; i++) {
+                            const numA = partsA[i] !== undefined ? partsA[i] : -Infinity; // Use -Infinity for comparison
+                            const numB = partsB[i] !== undefined ? partsB[i] : -Infinity;
+                            if (numA !== numB) return numA - numB;
+                        }
+                        return a.title.localeCompare(b.title);
+                    } else if (a.prefix) { return -1; }
+                      else if (b.prefix) { return 1; }
+                      else { return a.title.localeCompare(b.title); }
+                });
+
+
+                // Build the tree
+                const tree = [];
+                const nodes = {}; // Map: prefix -> article object
+
+                processedArticles.forEach(article => {
+                    if (article.prefix) {
+                        nodes[article.prefix] = article; // Register node by its prefix
+                    }
+
+                    if (article.parent_prefix && nodes[article.parent_prefix]) {
+                        nodes[article.parent_prefix].children.push(article);
+                    } else {
+                        tree.push(article);
+                    }
+                });
+
+                return tree;
+            }
+
+            /**
+             * MODIFIED: Generates HTML string with SVG icon inside toggle indicator.
+             */
+            function renderArticleTreeHTML(articleTree) {
+                if (!articleTree || articleTree.length === 0) {
+                    return '';
+                }
+
+                let html = '<ul class="article-list">';
+                articleTree.forEach(article => {
+                    const hasChildren = article.children && article.children.length > 0;
+                    const liClasses = hasChildren ? 'has-children collapsed' : '';
+
+                    html += `<li class="${liClasses}">`;
+                    html += `<div class="article-item-container">`; // Wrap indicator and link
+
+                    // *** ADDED SVG Icon inside the span ***
+                    // Using a simple right-pointing chevron SVG. CSS will rotate it.
+                    html += `<span class="toggle-indicator">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+                                    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
+                                </svg>
+                             </span>`;
+
+                    html += `<a href="/docs/article/${article.id}" class="article-link">${article.display_title}</a>`; // Link
+                    html += `</div>`; // End article-item-container
+
+                    if (hasChildren) {
+                        html += renderArticleTreeHTML(article.children); // Recursive call for children
+                    }
+                    html += `</li>`;
+                });
+                html += '</ul>';
+                return html;
+            }
+
+             function addToggleListeners(container) {
+                // ... (Keep the existing addToggleListeners function exactly as it was) ...
+                 if (!container) return;
+                container.addEventListener('click', function(event) {
+                    const indicator = event.target.closest('.toggle-indicator');
+                    const link = event.target.closest('.article-link');
+
+                    if (indicator && !link) { // Check if indicator clicked AND link was NOT clicked
+                        const parentLi = indicator.closest('li.has-children');
+                        if (parentLi) {
+                            parentLi.classList.toggle('collapsed');
+                            const isCollapsed = parentLi.classList.contains('collapsed');
+                            parentLi.setAttribute('aria-expanded', !isCollapsed);
+                        }
+                    }
+                 });
+             }
+
+
+            // --- Main Execution (No changes needed here) ---
+            const kbDataElement = document.getElementById('kb-data');
+            let kbData = null;
+            try {
+                kbData = JSON.parse(kbDataElement.textContent || '{}');
+            } catch (e) {
+                console.error("Error parsing KB data:", e);
+                kbData = { general: [], team: [] };
+            }
+
+            const generalArticlesContainer = document.getElementById('general-articles');
+            const teamArticlesContainer = document.getElementById('team-articles');
+            const generalPlaceholder = document.getElementById('general-placeholder');
+            const teamPlaceholder = document.getElementById('team-placeholder');
+            const generalContainerDiv = document.getElementById('general-articles-container');
+            const teamContainerDiv = document.getElementById('team-articles-container');
+
+            const structuredGeneral = structureArticlesJS(kbData.general || []);
+            if (structuredGeneral.length > 0) {
+                 generalPlaceholder?.remove();
+                 generalArticlesContainer.innerHTML = renderArticleTreeHTML(structuredGeneral);
+            } else {
+                if(generalPlaceholder) generalPlaceholder.textContent = 'Нет общих статей';
+                else generalArticlesContainer.innerHTML = '<li class="no-articles">Нет общих статей</li>';
+            }
+
+            const structuredTeam = structureArticlesJS(kbData.team || []);
+            if (structuredTeam.length > 0) {
+                teamPlaceholder?.remove();
+                teamArticlesContainer.innerHTML = renderArticleTreeHTML(structuredTeam);
+            } else {
+                 if(teamPlaceholder) teamPlaceholder.textContent = 'Нет статей для вашей команды';
+                 else teamArticlesContainer.innerHTML = '<li class="no-articles">Нет статей для вашей команды</li>';
+            }
+
+            addToggleListeners(generalContainerDiv);
+            addToggleListeners(teamContainerDiv);
+
+            console.log("KB Index page loaded. Collapsible articles with SVG icons rendered client-side.");
+        });
+    </script>
+
+</body>
+</html>

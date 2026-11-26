@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Собеседований</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <style>
+        :root {
+            --bg-primary: #1a1a1d; --bg-secondary: #2c2c31; --bg-tertiary: rgba(60, 60, 65, 0.6);
+            --text-primary: #e1e1e1; --text-secondary: #9fa8da; --text-placeholder: #6a6a72;
+            --accent-color: #6777ef; --accent-hover: #5062d3;
+            --border-color: rgba(255, 255, 255, 0.1); --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.2); --accent-glow: rgba(103, 119, 239, 0.3);
+            --danger-color: #fc544b; --danger-hover: #e23e35; --danger-glow: rgba(252, 84, 75, 0.3);
+            --success-color: #63ed7a; --success-hover: #4aca60; --success-glow: rgba(99, 237, 122, 0.3);
+            --info-color: #3abaf4; --info-hover: #219ebc; --info-glow: rgba(58, 186, 244, 0.3);
+            --warning-color: #ffa426; --warning-hover: #e69523; --warning-glow: rgba(255, 164, 38, 0.3);
+            --table-header-bg: rgba(103, 119, 239, 0.1);
+            --row-hover-bg: rgba(103, 119, 239, 0.08);
+            --tooltip-bg: rgba(0, 0, 0, 0.85);
+            --tooltip-text: white;
+        }
+        [data-theme="light"] {
+            --bg-primary: #f9f9f9; --bg-secondary: #ffffff; --bg-tertiary: #f0f2f5;
+            --text-primary: #333333; --text-secondary: #5a5c69; --text-placeholder: #a0a0a0;
+            --accent-color: #4e73df; --accent-hover: #3b5bd6;
+            --border-color: #e3e6f0; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.08); --accent-glow: rgba(78, 115, 223, 0.2);
+            --danger-color: #e74a3b; --danger-hover: #d03426; --danger-glow: rgba(231, 74, 59, 0.2);
+            --success-color: #1cc88a; --success-hover: #16a26e; --success-glow: rgba(28, 200, 138, 0.2);
+            --info-color: #36b9cc; --info-hover: #2c9faf; --info-glow: rgba(54, 185, 204, 0.2);
+            --warning-color: #f6c23e; --warning-hover: #d4ac37; --warning-glow: rgba(246, 194, 62, 0.2);
+            --table-header-bg: rgba(78, 115, 223, 0.08);
+            --row-hover-bg: rgba(78, 115, 223, 0.05);
+             --tooltip-bg: rgba(90, 92, 105, 0.9); /* Darker grey for light theme */
+             --tooltip-text: white;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 95%; margin: 20px auto; padding: 20px; }
+        h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; line-height: 1.4;}
+        input::placeholder, textarea::placeholder { color: var(--text-placeholder); }
+        button { cursor: pointer; }
+        i { line-height: 1; }
+        label.required::after { content: " *"; color: var(--danger-color); }
+
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;}
+        .header h1 { font-size: 24px; }
+        .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .action-button i { font-size: 1em; }
+        .action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 10px var(--accent-glow); }
+        .action-button:disabled { opacity: 0.6; cursor: not-allowed; background-color: #555; transform: none; box-shadow: none; }
+        .add-interview-btn { background: var(--success-color); }
+        .add-interview-btn:hover:not(:disabled) { background: var(--success-hover); box-shadow: 0 4px 12px var(--success-glow); }
+        .manage-recruiters-btn { background: var(--info-color); }
+        .manage-recruiters-btn:hover:not(:disabled) { background: var(--info-hover); box-shadow: 0 4px 10px var(--info-glow); }
+        .report-button { background-color: #ffc107; color: #333;}
+        .report-button:hover:not(:disabled) { background-color: #e0a800; box-shadow: 0 4px 10px rgba(255, 193, 7, 0.3);}
+        .excel-button { background-color: #20c997; }
+        .excel-button:hover:not(:disabled) { background-color: #1baa80; box-shadow: 0 4px 10px rgba(32, 201, 151, 0.3); }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* Controls & Filters */
+        .controls { margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; background: var(--bg-secondary); padding: 15px; border-radius: 10px; border: 1px solid var(--border-color); }
+        .control-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .control-group label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+        .filter-input, .filter-select { padding: 8px 12px; font-size: 13px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); outline: none; transition: all 0.2s; max-width: 180px; }
+        .filter-input:focus, .filter-select:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .filter-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%239fa8da' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 10px; padding-right: 25px; }
+        [data-theme="light"] .filter-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .filter-input.date-filter { width: 130px; }
+        .view-toggle-container { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+        .toggle-label { color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(60, 60, 60, 0.7); transition: .4s; border-radius: 34px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .toggle-slider { background-color: rgba(220, 220, 220, 0.7); }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 3px; background-color: var(--accent-color); transition: .4s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        input:checked + .toggle-slider:before { transform: translateX(24px); background-color: var(--accent-color); }
+
+        /* Table Styles */
+        .table-container { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-secondary); box-shadow: 0 4px 15px var(--shadow-color); display: block; }
+        table { width: 100%; border-collapse: collapse; min-width: 2800px; /* Adjusted for new columns */ }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; font-size: 13px; }
+        th { background: var(--table-header-bg); color: var(--text-primary); font-weight: 600; position: sticky; top: 0; z-index: 10; }
+        tbody tr { transition: background-color 0.2s ease; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background-color: var(--row-hover-bg); }
+        td.actions-cell { text-align: right; width: 1%; white-space: nowrap; }
+        .table-action-button { background: none; border: none; font-size: 14px; cursor: pointer; transition: all 0.2s ease; padding: 5px; margin-left: 5px; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;}
+        .edit-interview-btn { color: var(--accent-color); } .edit-interview-btn:hover { background-color: var(--accent-glow); color: var(--accent-hover); }
+        .delete-interview-btn { color: var(--danger-color); } .delete-interview-btn:hover { background-color: var(--danger-glow); color: var(--danger-hover); }
+
+        /* Card View Styles */
+        .card-view-container { display: none; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 20px;} /* Slightly wider cards */
+        .interview-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; box-shadow: 0 3px 8px var(--shadow-color); transition: all 0.3s ease; display: flex; flex-direction: column;}
+        .interview-card:hover { transform: translateY(-3px); box-shadow: 0 6px 15px var(--accent-glow); border-color: var(--accent-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+        .card-agent-fio { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-right: 10px; word-break: break-word; }
+        .card-status { font-size: 12px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; align-self: flex-start; text-transform: capitalize; background-color: var(--bg-tertiary); color: var(--text-secondary); }
+        .card-status.status-работает { background-color: var(--success-glow); color: var(--success-hover); font-weight: 500; } /* Example for new status */
+        .card-status.status-увольнение, .card-status.status-отток- { background-color: var(--danger-glow); color: var(--danger-hover); font-weight: 500;} /* Example for new status */
+        .card-body { font-size: 13px; color: var(--text-secondary); line-height: 1.5; flex-grow: 1; }
+        .card-body p { margin-bottom: 5px; }
+        .card-body strong { color: var(--text-primary); font-weight: 500; margin-right: 5px; }
+        .card-comment { font-style: italic; margin-top: 8px; border-top: 1px dashed var(--border-color); padding-top: 8px; white-space: pre-wrap; word-break: break-word; max-height: 60px; overflow: hidden; position: relative; cursor: help; }
+        .card-comment .comment-text { display: block; }
+        .card-comment .comment-tooltip { visibility: hidden; opacity: 0; position: absolute; bottom: 100%; left: 0; transform: translateX(0); background-color: var(--tooltip-bg); color: var(--tooltip-text); padding: 8px 12px; border-radius: 6px; font-size: 12px; white-space: pre-wrap; z-index: 10; transition: opacity 0.2s ease, visibility 0s linear 0.2s; min-width: 250px; max-width: 400px; text-align: left; font-style: normal; pointer-events: none; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .card-comment:hover .comment-tooltip { visibility: visible; opacity: 1; transition-delay: 0s; }
+        .card-footer { margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; justify-content: flex-end; gap: 8px; }
+        .card-action-button { background: none; border: none; font-size: 14px; cursor: pointer; transition: all 0.2s ease; padding: 5px; width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+        .card-action-button.edit-interview-btn { color: var(--accent-color); }
+        .card-action-button.edit-interview-btn:hover { background-color: var(--accent-glow); color: var(--accent-hover); }
+        .card-action-button.delete-interview-btn { color: var(--danger-color); }
+        .card-action-button.delete-interview-btn:hover { background-color: var(--danger-glow); color: var(--danger-hover); }
+
+        /* Pagination Styles */
+        .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 25px; padding: 10px; flex-wrap: wrap; }
+        .page-button { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 10px; font-size: 13px; cursor: pointer; transition: all 0.2s ease; line-height: 1; }
+        .page-button:hover:not(:disabled) { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+        .page-button.active { background: var(--accent-color); color: white; font-weight: bold; border-color: var(--accent-color); }
+        .page-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .page-button.disabled { opacity: 0.7; cursor: default; background: transparent; border: none; padding: 8px 4px; }
+
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            width: 95%; background: var(--bg-secondary); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 15px 35px var(--shadow-color);
+            padding: 0; transform: scale(0.95); opacity: 0; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative; max-height: 90vh; display: flex; flex-direction: column;
+            overflow: auto;
+        }
+        [data-theme="light"] .modal { background: var(--bg-secondary); box-shadow: 0 15px 35px var(--shadow-color);}
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
+        .modal-header { margin-bottom: 0; border-bottom: 1px solid var(--border-color); padding: 15px 25px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: all 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); transform: scale(1.1); }
+        .modal-body { overflow-y: auto; flex-grow: 1; padding: 20px 25px; min-height: 0; }
+        .modal-footer { margin-top: 0; border-top: 1px solid var(--border-color); padding: 15px 25px; flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 20px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 6px; color: var(--text-secondary); font-size: 13px; font-weight: 500;}
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 9px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-textarea { min-height: 70px; resize: vertical; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%239fa8da' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 10px; padding-right: 30px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .form-select option { background-color: var(--bg-secondary); color: var(--text-primary); }
+        [data-theme="light"] .form-select option { background-color: #fff; }
+        .modal-submit-button { background: var(--accent-color); } .modal-submit-button:hover { background: var(--accent-hover); }
+        .modal-cancel-button { background: #6c757d; } .modal-cancel-button:hover { background: #5a6268; }
+
+        #interview-modal .modal { max-width: 1100px; /* Increased for new fields */ }
+        #recruiters-modal .modal { max-width: 600px; }
+        #recruiters-list { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
+        .recruiter-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--border-color); }
+        .recruiter-item:last-child { border-bottom: none; }
+        .delete-recruiter-btn { background: none; border: none; color: var(--danger-color); cursor: pointer; font-size: 16px; padding: 5px; }
+        .delete-recruiter-btn:hover { color: var(--danger-hover); }
+        #add-recruiter-form { display: flex; gap: 10px; margin-top: 15px; }
+        #add-recruiter-fio { flex-grow: 1; }
+        #add-recruiter-btn { background: var(--success-color); flex-shrink: 0; }
+        #add-recruiter-btn:hover { background: var(--success-hover); }
+        #recruiter-delete-strategy-modal .modal { max-width: 550px; }
+        .strategy-options label { display: block; margin-bottom: 10px; cursor: pointer; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; transition: background-color 0.2s; }
+        .strategy-options label:hover { background-color: var(--row-hover-bg); }
+        .strategy-options input[type="radio"] { margin-right: 10px; }
+        #reassign-recruiter-select-group { margin-top: 15px; display: none; }
+        #confirm-strategy-button { background: var(--danger-color); } #confirm-strategy-button:hover { background: var(--danger-hover); }
+        #report-modal .modal { max-width: 700px; }
+        #report-modal .modal-body { min-height: 300px; }
+        #report-modal .select2-container { width: 100% !important; }
+        #generate-report-btn { background: var(--warning-color); color: #333; }
+        #generate-report-btn:hover { background: var(--warning-hover); }
+        #delete-confirm-modal .modal { max-width: 400px; }
+        .confirm-delete-btn { background: var(--danger-color); } .confirm-delete-btn:hover { background: var(--danger-hover); }
+
+        .select2-container--bootstrap-5 .select2-selection { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 6px !important; padding: 4px 8px !important; font-size: 14px !important; min-height: 40px !important; }
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-selection { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important;}
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection, .select2-container--bootstrap-5.select2-container--open .select2-selection { border-color: var(--border-focus-color) !important; box-shadow: 0 0 0 2px var(--accent-glow) !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice { background-color: var(--accent-color) !important; border: 1px solid var(--accent-hover) !important; color: white !important; padding: 3px 8px !important; margin: 2px !important; border-radius: 4px; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove { color: rgba(255, 255, 255, 0.7) !important; margin-left: 5px !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove:hover { color: white !important; }
+        .select2-dropdown { background-color: var(--bg-secondary) !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; color: var(--text-primary) !important; z-index: 1060 !important; }
+        [data-theme="light"] .select2-dropdown { background-color: #fff !important; color: var(--text-primary) !important; }
+        .select2-container--bootstrap-5 .select2-results__option { padding: 8px 12px !important; }
+        .select2-container--bootstrap-5 .select2-results__option--highlighted { background-color: var(--accent-color) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-results__option[aria-selected=true] { background-color: var(--accent-hover) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 4px !important; }
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple { min-height: 40px !important; }
+        #report-modal .select2-container--bootstrap-5 .select2-selection--multiple { max-height: 300px; overflow-y: auto;}
+
+        @media (max-width: 1200px) { .container { max-width: 100%; } }
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .header-actions { width: 100%; justify-content: space-between; margin-top: 10px; }
+            .controls { flex-direction: column; align-items: stretch; padding: 10px; }
+            .control-group { justify-content: space-between; width: 100%; }
+            .filter-input, .filter-select { max-width: none; width: 100%; margin-bottom: 5px; }
+            .view-toggle-container { margin-left: 0; width: 100%; justify-content: center; margin-top: 10px;}
+            #interview-modal .modal { max-width: 95%; }
+            #interview-modal .form-grid { grid-template-columns: 1fr; } /* Single column for small screens */
+        }
+        @media (max-width: 500px) {
+            .action-button { font-size: 13px; padding: 7px 12px;}
+            .header-actions { gap: 5px;}
+            .card-view-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Панель Собеседований</h1>
+            <div class="header-actions">
+                 <button class="action-button add-interview-btn" id="add-interview-btn"><i class="fas fa-plus"></i> Новое Собеседование</button>
+                 <button class="action-button manage-recruiters-btn" id="manage-recruiters-btn"><i class="fas fa-users-cog"></i> Рекрутеры</button>
+                 <button class="action-button report-button" id="report-modal-btn"><i class="fas fa-chart-pie"></i> Отчет CSV</button>
+                 <button class="action-button excel-button" id="download-excel-btn"><i class="fas fa-file-excel"></i> Скачать Excel</button>
+                 <a href="/admin/dashboard" class="action-button back-button"><i class="fas fa-arrow-left"></i> Назад</a>
+                 <div class="theme-toggle-button" id="theme-toggle">
+                     <div class="theme-toggle-icon sun"></div>
+                     <div class="theme-toggle-icon moon"></div>
+                 </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                 <label for="filter-agent-fio">ФИО:</label>
+                 <input type="text" id="filter-agent-fio" class="filter-input" placeholder="Поиск по ФИО агента...">
+            </div>
+             <div class="control-group">
+                 <label for="filter-interviewer">Кто проводил:</label>
+                 <select id="filter-interviewer" class="filter-select">
+                     <option value="">Все админы</option>
+                 </select>
+            </div>
+             <div class="control-group">
+                 <label for="filter-interview-status">Статус:</label> <!-- MODIFIED ID and Label -->
+                 <select id="filter-interview-status" class="filter-select"> <!-- MODIFIED ID -->
+                     <option value="">Все статусы</option> <!-- MODIFIED Text -->
+                 </select>
+            </div>
+            <div class="control-group">
+                <label for="filter-date-from">Дата с:</label>
+                <input type="text" id="filter-date-from" class="filter-input date-filter" placeholder="ГГГГ-ММ-ДД">
+            </div>
+            <div class="control-group">
+                 <label for="filter-date-to">по:</label>
+                 <input type="text" id="filter-date-to" class="filter-input date-filter" placeholder="ГГГГ-ММ-ДД">
+            </div>
+             <div class="control-group">
+                <button class="action-button" id="apply-filters-btn" style="padding: 7px 12px; font-size: 13px;"><i class="fas fa-filter"></i> Применить</button>
+                <button class="action-button" id="reset-filters-btn" style="padding: 7px 12px; font-size: 13px; background-color: #6c757d;"><i class="fas fa-times"></i> Сброс</button>
+            </div>
+             <div class="view-toggle-container">
+                 <span class="toggle-label">Список</span>
+                 <label class="toggle-switch">
+                     <input type="checkbox" id="view-toggle-checkbox">
+                     <span class="toggle-slider"></span>
+                 </label>
+                 <span class="toggle-label">Карточки</span>
+             </div>
+        </div>
+
+         <div class="table-container" id="table-view">
+            <table id="interviews-table">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Рекрутер</th>
+                        <th>ФИО</th>
+                        <th>КТ</th>
+                        <th>Телеграмм</th>
+                        <th>Возраст</th>
+                        <th>Вид занятости</th>
+                        <th>График</th>
+                        <th>ЗП min (руб)</th> <!-- MODIFIED Label -->
+                        <th>ЗП max (руб)</th> <!-- MODIFIED Label -->
+                        <th>Опыт (лет)</th>
+                        <th>Комментарий</th>
+                        <th>Кто проводил</th>
+                        <th>Результат собес.</th>
+                        <th>Статус</th>
+                        <th>Дата ОУ</th>
+                        <th>Дата 1 обуч.</th>
+                        <th>Дата 2 обуч.</th>
+                        <th>Дата 1 дня</th>
+                        <th>Дата 1 заявки</th>
+                        <th>Трудоустройство</th>
+                        <th>Наставник</th>
+                        <th>Супервайзер</th>
+                        <th>Эксперт</th>
+                        <th>Создано</th>
+                        <th>Обновлено</th>
+                        <th class="actions-cell">Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="interviews-tbody"></tbody>
+            </table>
+        </div>
+
+        <div class="card-view-container" id="card-view"></div>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- Recruiter Management Modal -->
+    <div class="modal-overlay" id="recruiters-modal"> <div class="modal"> <div class="modal-header"> <h3 class="modal-title">Управление Рекрутерами</h3> <button type="button" class="close-button" data-modal-id="recruiters-modal">×</button> </div> <div class="modal-body"> <h4>Текущие рекрутеры команды:</h4> <ul id="recruiters-list"><li>Загрузка...</li></ul> <hr style="border-color: var(--border-color); margin: 15px 0;"> <h4>Добавить нового рекрутера:</h4> <form id="add-recruiter-form"> <input type="text" id="add-recruiter-fio" class="form-input" placeholder="ФИО нового рекрутера" required minlength="1"> <button type="submit" id="add-recruiter-btn" class="action-button"><i class="fas fa-plus"></i> Добавить</button> </form> </div> <div class="modal-footer"> <button type="button" class="action-button modal-cancel-button" data-modal-id="recruiters-modal">Закрыть</button> </div> </div> </div>
+
+    <!-- Add/Edit Interview Modal -->
+    <div class="modal-overlay" id="interview-modal">
+        <div class="modal">
+            <form id="interview-form">
+                <input type="hidden" id="interview-id">
+                <div class="modal-header"> <h3 class="modal-title" id="interview-modal-title">Новое Собеседование</h3> <button type="button" class="close-button" data-modal-id="interview-modal">×</button> </div>
+                <div class="modal-body">
+                    <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                        <div class="form-group"><label for="interview-date">Дата:</label><input type="text" id="interview-date" class="form-input date-filter"></div>
+                        <div class="form-group"><label for="recruiter-id">Рекрутёр:</label><select id="recruiter-id" class="form-select"><option value="">-- Не выбрано --</option></select></div>
+                        <div class="form-group"><label for="agent-fio" class="required">ФИО агента:</label><input type="text" id="agent-fio" class="form-input" required minlength="1"></div>
+                        <div class="form-group"><label for="kt">КТ:</label><input type="text" id="kt" class="form-input"></div>
+                        <div class="form-group"><label for="telegram">Телеграмм:</label><input type="text" id="telegram" class="form-input" placeholder="@username"></div>
+                        <div class="form-group"><label for="age">Возраст:</label><input type="number" id="age" class="form-input" min="16"></div>
+                        <div class="form-group"><label for="employment-type">Вид занятости:</label><select id="employment-type" class="form-select"><option value="">-- Выберите тип --</option></select></div>
+                        <div class="form-group"><label for="schedule-type">График:</label><select id="schedule-type" class="form-select"><option value="">-- Выберите график --</option></select> </div>
+                        <div class="form-group"><label for="expected-salary-min">ЗП min (руб):</label><input type="number" id="expected-salary-min" class="form-input" min="0" placeholder="В рублях"></div>
+                        <div class="form-group"><label for="expected-salary-max">ЗП max (руб):</label><input type="number" id="expected-salary-max" class="form-input" min="0" placeholder="В рублях"></div>
+                        <div class="form-group"><label for="sales-experience-years">Опыт (лет):</label><input type="number" id="sales-experience-years" class="form-input" min="0" step="0.1"></div>
+                        <div class="form-group"><label for="interviewer-admin-id" class="required">Кто проводил:</label><select id="interviewer-admin-id" class="form-select" required><option value="">-- Выберите админа --</option></select></div>
+                        <div class="form-group"><label for="result">Результат собес.:</label><select id="result" class="form-select"><option value="">-- Выберите результат --</option></select></div>
+                        <div class="form-group"><label for="status">Статус:</label><select id="status" class="form-select"><option value="">-- Выберите статус --</option></select></div>
+                        <div class="form-group"><label for="online-university-date">Дата ОУ:</label><input type="text" id="online-university-date" class="form-input date-filter" placeholder="ГГГГ-ММ-ДД"></div>
+                        <div class="form-group"><label for="training-date-1">Дата 1 обуч.:</label><input type="text" id="training-date-1" class="form-input date-filter" placeholder="ГГГГ-ММ-ДД"></div>
+                        <div class="form-group"><label for="training-date-2">Дата 2 обуч.:</label><input type="text" id="training-date-2" class="form-input date-filter" placeholder="ГГГГ-ММ-ДД"></div>
+                        <div class="form-group"><label for="first-day-date">Дата 1 дня:</label><input type="text" id="first-day-date" class="form-input date-filter" placeholder="ГГГГ-ММ-ДД"></div>
+                        <div class="form-group"><label for="first-application-date">Дата 1 заявки:</label><input type="text" id="first-application-date" class="form-input date-filter" placeholder="ГГГГ-ММ-ДД"></div>
+                        <div class="form-group"><label for="docs-status">Трудоустройство:</label><select id="docs-status" class="form-select"><option value="">-- Не выбрано --</option></select></div>
+                        <div class="form-group"><label for="mentor-admin-id">Наставник:</label><select id="mentor-admin-id" class="form-select"><option value="">-- Не выбрано --</option></select></div>
+                        <div class="form-group"><label for="supervisor-id" class="required">Супервайзер:</label><select id="supervisor-id" class="form-select" required><option value="">-- Выберите СВ --</option></select></div>
+                        <div class="form-group"><label for="expert-id" class="required">Эксперт:</label><select id="expert-id" class="form-select" required><option value="">-- Выберите эксперта --</option></select></div>
+                        <div class="form-group full-width"><label for="comment">Комментарий:</label><textarea id="comment" class="form-textarea" rows="3"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer"> <button type="button" class="action-button modal-cancel-button" data-modal-id="interview-modal">Отмена</button> <button type="submit" class="action-button modal-submit-button" id="save-interview-button">Сохранить</button> </div>
+            </form>
+        </div>
+    </div>
+
+     <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-confirm-modal"> <div class="modal"> <div class="modal-header"> <h3 class="modal-title">Подтверждение Удаления</h3> <button type="button" class="close-button" data-modal-id="delete-confirm-modal">×</button> </div> <div class="modal-body" style="text-align: center;"> <p style="font-size: 16px;">Вы уверены, что хотите удалить <strong id="delete-item-type-confirm"></strong> <span id="delete-item-name-confirm" style="color: var(--text-secondary);"></span>?</p> <p style="font-size: 13px; color: var(--danger-color); margin-top: 10px;">Это действие необратимо.</p> </div> <div class="modal-footer" style="justify-content: center;"> <button type="button" class="action-button modal-cancel-button" data-modal-id="delete-confirm-modal">Отмена</button> <button type="button" class="action-button confirm-delete-btn" id="delete-confirm-button" style="background: var(--danger-color);">Удалить</button> </div> </div> </div>
+     <!-- Recruiter Delete Strategy Modal -->
+     <div class="modal-overlay" id="recruiter-delete-strategy-modal"> <div class="modal"> <form id="recruiter-delete-strategy-form"> <input type="hidden" id="delete-strategy-recruiter-id"> <div class="modal-header"> <h3 class="modal-title">Удаление Рекрутера <span id="delete-strategy-recruiter-name" style="color: var(--text-secondary);"></span></h3> <button type="button" class="close-button" data-modal-id="recruiter-delete-strategy-modal">×</button> </div> <div class="modal-body"> <p>Рекрутер связан с существующими собеседованиями. Выберите действие:</p> <div class="strategy-options" style="margin-top: 15px;"> <label> <input type="radio" name="delete_strategy" value="delete_interviews" checked> Удалить рекрутера и все связанные с ним собеседования </label> <label> <input type="radio" name="delete_strategy" value="reassign"> Переназначить собеседования на другого рекрутера и удалить этого </label> </div> <div class="form-group" id="reassign-recruiter-select-group"> <label for="reassign-recruiter-select">Выберите нового рекрутера:</label> <select id="reassign-recruiter-select" class="form-select"> <option value="">-- Выберите рекрутера --</option> </select> </div> </div> <div class="modal-footer"> <button type="button" class="action-button modal-cancel-button" data-modal-id="recruiter-delete-strategy-modal">Отмена</button> <button type="submit" class="action-button confirm-delete-btn" id="confirm-strategy-button" style="background: var(--danger-color);">Подтвердить и Удалить</button> </div> </form> </div> </div>
+    <!-- Report Modal -->
+    <div class="modal-overlay" id="report-modal"> <div class="modal"> <form id="report-form" style="display: flex; flex-direction: column; height: 100%;"> <div class="modal-header"> <h3 class="modal-title">Сформировать Отчет CSV</h3> <button type="button" class="close-button" data-modal-id="report-modal">×</button> </div> <div class="modal-body" style="flex-grow: 1; display: flex; flex-direction: column;"> <div class="form-group" style="flex-grow: 1; display: flex; flex-direction: column;"> <label for="report-fields" style="margin-bottom: 8px;">Выберите поля для отчета:</label> <select id="report-fields" name="fields" multiple="multiple" style="width: 100%; flex-grow: 1;"> {% if report_fields %} {% for field_key, field_name in report_fields.items() %} <option value="{{ field_key }}">{{ field_name }}</option> {% endfor %} {% else %} <option value="" disabled>Нет доступных полей</option> {% endif %} </select> </div> </div> <div class="modal-footer"> <button type="button" class="action-button modal-cancel-button" data-modal-id="report-modal">Отмена</button> <button type="submit" class="action-button report-button" id="generate-report-btn" style="color: #333;">Сформировать</button> </div> </form> </div> </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            function setTheme(theme) { htmlElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); if ($.fn.select2) { $('.select2-dropdown').attr('data-theme', theme); } }
+            const savedTheme = localStorage.getItem('theme') || 'dark'; setTheme(savedTheme);
+            themeToggle.addEventListener('click', () => { const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; setTheme(newTheme); });
+
+            let allInterviews = {{ interviews_data | tojson | safe }};
+            let allRecruiters = {{ recruiters_data | tojson | safe }};
+            let dropdownData = {{ dropdowns | tojson | safe }};
+            const employmentTypes = {{ employment_types | tojson | safe }};
+            const scheduleTypes = {{ schedule_types | tojson | safe }};
+            const interviewStatuses = {{ interview_statuses | tojson | safe }}; // Used for new status filter
+            const interviewResults = {{ interview_results | tojson | safe }};
+            const docsStatuses = {{ docs_statuses | tojson | safe }};
+            const reportFieldsAvailable = {{ report_fields | default({}) | tojson | safe }};
+            let currentAdminId = {{ current_admin.id }};
+            let currentFilters = { agent_fio: '', interviewer_id: '', interview_status: '', date_from: null, date_to: null }; // MODIFIED: status_old -> interview_status
+            let currentPage = 1; const itemsPerPage = 15;
+            let itemToDelete = { type: null, id: null, name: '' };
+            let currentView = 'list';
+
+            const interviewsTbody = document.getElementById('interviews-tbody');
+            const paginationContainer = document.getElementById('pagination');
+            const filterAgentFio = document.getElementById('filter-agent-fio');
+            const filterInterviewer = document.getElementById('filter-interviewer');
+            const filterInterviewStatus = document.getElementById('filter-interview-status'); // MODIFIED ID
+            const filterDateFrom = document.getElementById('filter-date-from');
+            const filterDateTo = document.getElementById('filter-date-to');
+            const applyFiltersBtn = document.getElementById('apply-filters-btn');
+            const resetFiltersBtn = document.getElementById('reset-filters-btn');
+            const manageRecruitersBtn = document.getElementById('manage-recruiters-btn');
+            const recruitersModal = document.getElementById('recruiters-modal');
+            const recruitersList = document.getElementById('recruiters-list');
+            const addRecruiterForm = document.getElementById('add-recruiter-form');
+            const addRecruiterFioInput = document.getElementById('add-recruiter-fio');
+            const addInterviewBtn = document.getElementById('add-interview-btn');
+            const interviewModal = document.getElementById('interview-modal');
+            const interviewForm = document.getElementById('interview-form');
+            const interviewModalTitle = document.getElementById('interview-modal-title');
+            const interviewIdInput = document.getElementById('interview-id');
+            const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+            const deleteConfirmButton = document.getElementById('delete-confirm-button');
+            const deleteItemTypeConfirm = document.getElementById('delete-item-type-confirm');
+            const deleteItemNameConfirm = document.getElementById('delete-item-name-confirm');
+            const recruiterDeleteStrategyModal = document.getElementById('recruiter-delete-strategy-modal');
+            const recruiterDeleteStrategyForm = document.getElementById('recruiter-delete-strategy-form');
+            const reassignRecruiterSelectGroup = document.getElementById('reassign-recruiter-select-group');
+            const reassignRecruiterSelect = document.getElementById('reassign-recruiter-select');
+            const reportModalBtn = document.getElementById('report-modal-btn');
+            const downloadExcelBtn = document.getElementById('download-excel-btn');
+            const reportModal = document.getElementById('report-modal');
+            const reportForm = document.getElementById('report-form');
+            const reportFieldsSelect = document.getElementById('report-fields');
+            const viewToggleCheckbox = document.getElementById('view-toggle-checkbox');
+            const tableViewContainer = document.getElementById('table-view');
+            const cardViewContainer = document.getElementById('card-view');
+
+            // Form fields
+            const interviewDateInput = document.getElementById('interview-date');
+            const recruiterIdSelect = document.getElementById('recruiter-id');
+            const agentFioInput = document.getElementById('agent-fio');
+            const ktInput = document.getElementById('kt');
+            const telegramInput = document.getElementById('telegram');
+            const ageInput = document.getElementById('age');
+            const employmentTypeSelect = document.getElementById('employment-type');
+            const scheduleTypeSelect = document.getElementById('schedule-type');
+            const expectedSalaryMinInput = document.getElementById('expected-salary-min');
+            const expectedSalaryMaxInput = document.getElementById('expected-salary-max');
+            const salesExpInput = document.getElementById('sales-experience-years');
+            const commentTextarea = document.getElementById('comment');
+            const interviewerAdminIdSelect = document.getElementById('interviewer-admin-id');
+            const resultSelect = document.getElementById('result');
+            const statusSelect = document.getElementById('status'); // Lifecycle status
+            const onlineUniversityDateInput = document.getElementById('online-university-date');
+            const trainingDate1Input = document.getElementById('training-date-1');
+            const trainingDate2Input = document.getElementById('training-date-2');
+            const docsStatusSelect = document.getElementById('docs-status');
+            const firstDayDateInput = document.getElementById('first-day-date');
+            const firstAppDateInput = document.getElementById('first-application-date');
+            const mentorAdminIdSelect = document.getElementById('mentor-admin-id');
+            const supervisorIdSelect = document.getElementById('supervisor-id');
+            const expertIdSelect = document.getElementById('expert-id');
+
+
+             const openModal = (modalId) => document.getElementById(modalId)?.classList.add('active');
+             const closeModal = (modalId) => { const modal = document.getElementById(modalId); if (modal) modal.classList.remove('active'); if (modalId === 'report-modal' && $.fn.select2) { $(reportFieldsSelect).val(null).trigger('change'); } };
+             const showToast = (message, isError = false) => alert(message); // Simple alert for now
+             const escapeHtml = (unsafe) => {
+                if (unsafe === null || typeof unsafe === 'undefined') return "";
+                return unsafe.toString()
+                     .replace(/&/g, "&amp;")
+                     .replace(/</g, "&lt;")
+                     .replace(/>/g, "&gt;")
+                     .replace(/"/g, "&quot;")
+                     .replace(/'/g, "&#039;");
+             };
+             const formatDate = (dateString) => { if (!dateString) return ''; try { const dt = new Date(dateString); return dt.toLocaleDateString('ru-RU'); } catch { return dateString; } };
+             const formatDateTime = (dateString) => { if (!dateString) return ''; try { const dt = new Date(dateString); return dt.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}); } catch { return dateString; } };
+             const formatIsoDate = (dateObj) => { if (!dateObj) return null; try { return dateObj.toISOString().split('T')[0]; } catch { return null; } };
+             const formatIsoDateTime = (dateObj) => { if (!dateObj) return null; try { return dateObj.toISOString(); } catch { return null; } };
+
+             async function apiRequest(url, method = 'GET', body = null, isFormData = false) {
+                 const options = { method, headers: {} };
+                 if (body) { if (isFormData) { options.body = body; } else { options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); } }
+                 try {
+                     const response = await fetch(url, options);
+                     if (method === 'DELETE' && response.status === 204) return { success: true };
+                     const contentType = response.headers.get("content-type");
+                     let data;
+                     if (response.ok && (contentType?.includes('spreadsheetml') || contentType?.includes('csv') || contentType?.includes('octet-stream'))) { return response; }
+                     if (contentType?.includes("application/json")) { data = await response.json(); }
+                     else { data = { success: response.ok, status: response.status, text: await response.text().catch(()=>'') }; }
+                     if (!response.ok) throw new Error(data.detail || data.text || `Ошибка ${response.status}`);
+                     return data;
+                 } catch (error) { console.error(`API Error (${method} ${url}):`, error); showToast(`Ошибка: ${error.message}`, true); throw error; }
+            }
+
+             function initializeApp() {
+                flatpickr(".date-filter", { dateFormat: "Y-m-d", locale: "ru", allowInput: true });
+                const fpInterviewDate = flatpickr(interviewDateInput, { enableTime: true, dateFormat: "Y-m-d H:i", time_24hr: true, locale: "ru", defaultHour: 12, minuteIncrement: 15 });
+                flatpickr(onlineUniversityDateInput, {dateFormat: "Y-m-d", locale: "ru", allowInput: true});
+                flatpickr(trainingDate1Input, {dateFormat: "Y-m-d", locale: "ru", allowInput: true});
+                flatpickr(trainingDate2Input, {dateFormat: "Y-m-d", locale: "ru", allowInput: true});
+                flatpickr(firstDayDateInput, {dateFormat: "Y-m-d", locale: "ru", allowInput: true});
+                flatpickr(firstAppDateInput, {dateFormat: "Y-m-d", locale: "ru", allowInput: true});
+
+                if ($.fn.select2) {
+                    try {
+                        $(reportFieldsSelect).select2({ theme: "bootstrap-5", placeholder: "Выберите поля для отчета", dropdownParent: $(reportModal), closeOnSelect: false, width: '100%', language: "ru" });
+                         $('.select2-dropdown').attr('data-theme', savedTheme);
+                    } catch(e) { console.error("Select2 init error:", e); }
+                } else { console.warn("Select2 library not loaded."); }
+                populateAllDropdowns(dropdownData); setupEventListeners(); applyFiltersAndRender();
+             }
+
+            function populateSelect(selectElement, options, placeholder = "-- Не выбрано --", valueField = 'id', textField = 'name') {
+                if (!selectElement) return;
+                const currentVal = selectElement.value;
+                selectElement.innerHTML = `<option value="">${placeholder}</option>`;
+                options.sort((a, b) => (a[textField] || '').localeCompare(b[textField] || '')).forEach(opt => {
+                    const option = document.createElement('option'); option.value = opt[valueField]; option.textContent = escapeHtml(opt[textField]); selectElement.appendChild(option);
+                });
+                 if (currentVal && Array.from(selectElement.options).some(opt => opt.value === currentVal)) selectElement.value = currentVal;
+            }
+            function populateStaticSelect(selectElement, values, placeholder = "-- Не выбрано --", useObjectValues = false) {
+                 if (!selectElement) return; const currentVal = selectElement.value;
+                selectElement.innerHTML = `<option value="">${placeholder}</option>`;
+                if (useObjectValues && typeof values === 'object' && values !== null) {
+                     Object.entries(values).forEach(([key, displayValue]) => {
+                        const option = document.createElement('option'); option.value = key; option.textContent = escapeHtml(displayValue); selectElement.appendChild(option);
+                     });
+                } else if (Array.isArray(values)) {
+                    values.sort((a,b) => (a || '').localeCompare(b || '')).forEach(val => { const option = document.createElement('option'); option.value = val; option.textContent = escapeHtml(val); selectElement.appendChild(option); });
+                }
+                if (currentVal && Array.from(selectElement.options).some(opt => opt.value === currentVal)) selectElement.value = currentVal;
+            }
+
+            function populateAllDropdowns(data) {
+                populateSelect(filterInterviewer, data.admins, "-- Все админы --");
+                populateSelect(recruiterIdSelect, allRecruiters, "-- Не выбрано --", 'id', 'fio'); // allRecruiters used here as it's already sorted
+                populateSelect(supervisorIdSelect, data.supervisors, "-- Выберите Супервайзера --");
+                populateSelect(expertIdSelect, data.experts, "-- Выберите эксперта --");
+                populateSelect(interviewerAdminIdSelect, data.admins, "-- Выберите админа --");
+                populateSelect(mentorAdminIdSelect, data.admins);
+
+                // MODIFIED: Populate the new status filter using interviewStatuses (from Python context)
+                populateStaticSelect(filterInterviewStatus, interviewStatuses, "-- Все статусы --");
+
+                populateStaticSelect(employmentTypeSelect, employmentTypes, "-- Выберите тип --");
+                populateStaticSelect(scheduleTypeSelect, scheduleTypes, "-- Выберите график --");
+                populateStaticSelect(statusSelect, interviewStatuses, "-- Выберите статус --"); // For form: lifecycle status
+                populateStaticSelect(resultSelect, interviewResults, "-- Выберите результат --"); // For form: interview result
+                populateStaticSelect(docsStatusSelect, docsStatuses, "-- Не выбрано --"); // For form: "Трудоустройство"
+            }
+
+             function renderRecruitersList() {
+                 recruitersList.innerHTML = ''; if (!allRecruiters || allRecruiters.length === 0) { recruitersList.innerHTML = '<li>Нет рекрутеров в вашей команде.</li>'; return; }
+                 allRecruiters.sort((a, b) => a.fio.localeCompare(b.fio)).forEach(r => { const li = document.createElement('li'); li.className = 'recruiter-item'; li.innerHTML = `<span>${escapeHtml(r.fio)}</span><button class="delete-recruiter-btn" data-id="${r.id}" data-name="${escapeHtml(r.fio)}" title="Удалить"><i class="fas fa-trash-alt"></i></button>`; recruitersList.appendChild(li); });
+             }
+            function renderView(interviewsToShow, totalItems) {
+                if (currentView === 'list') { tableViewContainer.style.display = 'block'; cardViewContainer.style.display = 'none'; renderInterviewsTable(interviewsToShow); }
+                else { tableViewContainer.style.display = 'none'; cardViewContainer.style.display = 'grid'; renderCardsView(interviewsToShow); }
+                renderPagination(totalItems);
+            }
+
+             function renderInterviewsTable(interviews) {
+                interviewsTbody.innerHTML = ''; if (!interviews || interviews.length === 0) { interviewsTbody.innerHTML = `<tr><td colspan="27" style="text-align:center; padding: 30px; color: var(--text-secondary);">Собеседований не найдено.</td></tr>`; return; }
+                interviews.forEach(i => {
+                    const row = interviewsTbody.insertRow(); row.dataset.id = i.id;
+                    const commentDisplay = (i.comment || '').substring(0, 25) + ((i.comment || '').length > 25 ? '...' : '');
+                    row.innerHTML = `
+                        <td>${formatDateTime(i.interview_date)}</td>
+                        <td>${escapeHtml(i.recruiter?.fio) || ''}</td>
+                        <td>${escapeHtml(i.agent_fio) || ''}</td>
+                        <td>${escapeHtml(i.kt) || ''}</td>
+                        <td>${escapeHtml(i.telegram) || ''}</td>
+                        <td>${i.age ?? ''}</td>
+                        <td>${escapeHtml(i.employment_type) || ''}</td>
+                        <td>${escapeHtml(i.schedule_type) || ''}</td>
+                        <td>${i.expected_salary_min != null ? i.expected_salary_min / 100 : ''}</td> <!-- MODIFIED for rubles -->
+                        <td>${i.expected_salary_max != null ? i.expected_salary_max / 100 : ''}</td> <!-- MODIFIED for rubles -->
+                        <td>${i.sales_experience_years ?? ''}</td>
+                        <td title="${escapeHtml(i.comment || '')}">${commentDisplay}</td>
+                        <td>${escapeHtml(i.interviewer_admin?.fio) || ''}</td>
+                        <td>${escapeHtml(i.result) || ''}</td>
+                        <td>${escapeHtml(i.status) || ''}</td>
+                        <td>${formatDate(i.online_university_date)}</td>
+                        <td>${formatDate(i.training_date_1)}</td>
+                        <td>${formatDate(i.training_date_2)}</td>
+                        <td>${formatDate(i.first_day_date)}</td>
+                        <td>${formatDate(i.first_application_date)}</td>
+                        <td>${escapeHtml(i.docs_status) || ''}</td>
+                        <td>${escapeHtml(i.mentor_admin?.fio) || ''}</td>
+                        <td>${escapeHtml(i.supervisor?.fio) || ''}</td>
+                        <td>${escapeHtml(i.expert?.fio) || ''}</td>
+                        <td>${formatDateTime(i.created_at)}</td>
+                        <td>${formatDateTime(i.updated_at)}</td>
+                        <td class="actions-cell">
+                            <button class="table-action-button edit-interview-btn" data-id="${i.id}" title="Редактировать"><i class="fas fa-pencil-alt"></i></button>
+                            <button class="table-action-button delete-interview-btn" data-id="${i.id}" data-name="${escapeHtml(i.agent_fio)}" title="Удалить"><i class="fas fa-trash-alt"></i></button>
+                        </td>`;
+                });
+            }
+            function renderCardsView(interviews) {
+                 cardViewContainer.innerHTML = ''; if (!interviews || interviews.length === 0) { cardViewContainer.innerHTML = `<p style="text-align:center; grid-column: 1 / -1; padding: 30px; color: var(--text-secondary);">Собеседований не найдено.</p>`; return; }
+                 interviews.forEach(i => {
+                    const card = document.createElement('div'); card.className = 'interview-card'; card.dataset.id = i.id;
+                    const statusClass = `status-${(i.status || '').toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-')}`;
+                    const commentHtml = i.comment ? `<div class="card-comment"><span class="comment-text">${escapeHtml(i.comment.substring(0, 100)) + (i.comment.length > 100 ? '...' : '')}</span><span class="comment-tooltip">${escapeHtml(i.comment)}</span></div>` : '';
+                    card.innerHTML = `
+                        <div class="card-header"> <span class="card-agent-fio">${escapeHtml(i.agent_fio)}</span> <span class="card-status ${statusClass}">${escapeHtml(i.status || 'N/A')}</span> </div>
+                        <div class="card-body">
+                            <p><strong>Дата:</strong> ${formatDateTime(i.interview_date)}</p>
+                            <p><strong>Проводил:</strong> ${escapeHtml(i.interviewer_admin?.fio) || 'N/A'}</p>
+                            <p><strong>Рекрутер:</strong> ${escapeHtml(i.recruiter?.fio) || 'N/A'} | <strong>Супервайзер:</strong> ${escapeHtml(i.supervisor?.fio) || 'N/A'}</p>
+                            <p><strong>Результат:</strong> ${escapeHtml(i.result) || 'N/A'} | <strong>Трудоустройство:</strong> ${escapeHtml(i.docs_status) || 'N/A'}</p>
+                            ${commentHtml}
+                        </div>
+                        <div class="card-footer">
+                             <button class="card-action-button edit-interview-btn" data-id="${i.id}" title="Редактировать"><i class="fas fa-pencil-alt"></i></button>
+                             <button class="card-action-button delete-interview-btn" data-id="${i.id}" data-name="${escapeHtml(i.agent_fio)}" title="Удалить"><i class="fas fa-trash-alt"></i></button>
+                        </div>`;
+                    cardViewContainer.appendChild(card);
+                 });
+             }
+            function renderPagination(totalItems) {
+                paginationContainer.innerHTML = '';
+                const totalPages = Math.ceil(totalItems / itemsPerPage);
+                if (totalPages <= 1) return;
+                const maxButtons = 5;
+                createPageButton('←', currentPage > 1 ? currentPage - 1 : 1, currentPage === 1);
+                let startPage, endPage;
+                if (totalPages <= maxButtons) {
+                    startPage = 1; endPage = totalPages;
+                } else {
+                    const halfMax = Math.floor(maxButtons / 2);
+                    if (currentPage <= halfMax + 1) {
+                        startPage = 1; endPage = maxButtons;
+                    } else if (currentPage + halfMax >= totalPages) {
+                        startPage = totalPages - maxButtons + 1; endPage = totalPages;
+                    } else {
+                        startPage = currentPage - Math.floor((maxButtons - 1) / 2);
+                        endPage = currentPage + Math.ceil((maxButtons - 1) / 2);
+                    }
+                }
+                if (startPage > 1) { createPageButton(1, 1); if (startPage > 2) createEllipsis(); } // MODIFIED
+                for (let i = startPage; i <= endPage; i++) { createPageButton(i, i); } // MODIFIED
+                if (endPage < totalPages) { if (endPage < totalPages - 1) createEllipsis(); createPageButton(totalPages, totalPages); } // MODIFIED
+                createPageButton('→', currentPage < totalPages ? currentPage + 1 : totalPages, currentPage === totalPages);
+            }
+            function createPageButton(text, page, isDisabled = false) {
+                const button = document.createElement('button');
+                button.className = 'page-button';
+                button.textContent = text;
+                button.disabled = isDisabled;
+                if (page === currentPage && typeof text === 'number') button.classList.add('active'); // MODIFIED for correct active state
+                button.addEventListener('click', () => { if (!isDisabled) { currentPage = page; applyFiltersAndRender(); } });
+                paginationContainer.appendChild(button);
+            }
+            function createEllipsis() { const span = document.createElement('span'); span.textContent = '...'; span.className = 'page-button disabled'; paginationContainer.appendChild(span); }
+
+            function applyFiltersAndRender() {
+                let filtered = [...allInterviews];
+                if (currentFilters.agent_fio) filtered = filtered.filter(i => i.agent_fio && i.agent_fio.toLowerCase().includes(currentFilters.agent_fio));
+                if (currentFilters.interviewer_id) filtered = filtered.filter(i => i.interviewer_admin?.id == currentFilters.interviewer_id);
+                // MODIFIED: Filter by new interview_status
+                if (currentFilters.interview_status) filtered = filtered.filter(i => i.status == currentFilters.interview_status);
+                if (currentFilters.date_from) { const from = new Date(currentFilters.date_from); from.setHours(0,0,0,0); filtered = filtered.filter(i => i.interview_date && new Date(i.interview_date) >= from); }
+                if (currentFilters.date_to) { const to = new Date(currentFilters.date_to); to.setHours(23,59,59,999); filtered = filtered.filter(i => i.interview_date && new Date(i.interview_date) <= to); }
+                filtered.sort((a, b) => new Date(b.interview_date) - new Date(a.interview_date));
+                const totalItems = filtered.length; const startIndex = (currentPage - 1) * itemsPerPage; const endIndex = startIndex + itemsPerPage; const itemsToShow = filtered.slice(startIndex, endIndex);
+                renderView(itemsToShow, totalItems);
+            }
+
+             function setupEventListeners() {
+                 applyFiltersBtn.addEventListener('click', () => {
+                    currentFilters.agent_fio = filterAgentFio.value.toLowerCase().trim();
+                    currentFilters.interviewer_id = filterInterviewer.value;
+                    currentFilters.interview_status = filterInterviewStatus.value; // MODIFIED
+                    currentFilters.date_from = filterDateFrom.value || null;
+                    currentFilters.date_to = filterDateTo.value || null;
+                    currentPage = 1; applyFiltersAndRender();
+                 });
+                 resetFiltersBtn.addEventListener('click', () => {
+                    filterAgentFio.value = ''; filterInterviewer.value = '';
+                    filterInterviewStatus.value = ''; // MODIFIED
+                    flatpickr(filterDateFrom).clear(); flatpickr(filterDateTo).clear();
+                    currentFilters = { agent_fio: '', interviewer_id: '', interview_status: '', date_from: null, date_to: null }; // MODIFIED
+                    currentPage = 1; applyFiltersAndRender();
+                 });
+                 manageRecruitersBtn.addEventListener('click', () => { renderRecruitersList(); openModal('recruiters-modal'); });
+                 addRecruiterForm.addEventListener('submit', handleAddRecruiter);
+                 recruitersList.addEventListener('click', handleDeleteRecruiterClick);
+                 recruiterDeleteStrategyForm.addEventListener('change', handleStrategyRadioChange);
+                 recruiterDeleteStrategyForm.addEventListener('submit', handleStrategyFormSubmit);
+                 addInterviewBtn.addEventListener('click', openAddInterviewModal);
+                 tableViewContainer.addEventListener('click', handleInterviewAction);
+                 cardViewContainer.addEventListener('click', handleInterviewAction);
+                 interviewForm.addEventListener('submit', handleSaveInterview);
+                 deleteConfirmButton.addEventListener('click', confirmDelete);
+                 reportModalBtn.addEventListener('click', openReportModal);
+                 reportForm.addEventListener('submit', handleGenerateReport);
+                 downloadExcelBtn.addEventListener('click', handleDownloadExcel);
+                 viewToggleCheckbox.addEventListener('change', handleViewToggle);
+                 document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => btn.addEventListener('click', () => closeModal(btn.closest('.modal-overlay').id)));
+                 window.addEventListener('click', (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); });
+                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const activeModal = document.querySelector('.modal-overlay.active'); if (activeModal) closeModal(activeModal.id); } });
+             }
+
+            async function handleAddRecruiter(e) { e.preventDefault(); const fio = addRecruiterFioInput.value.trim(); if (!fio) return; const btn = addRecruiterForm.querySelector('button[type="submit"]'); btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; try { const newRecruiter = await apiRequest('/admin/recruiters', 'POST', { fio }); allRecruiters.push(newRecruiter); renderRecruitersList(); dropdownData.recruiters.push({id: newRecruiter.id, name: newRecruiter.fio}); dropdownData.recruiters.sort((a,b) => a.name.localeCompare(b.name)); populateSelect(recruiterIdSelect, allRecruiters, "-- Не выбрано --", 'id', 'fio'); addRecruiterFioInput.value = ''; } catch (error) { console.warn("Add recruiter failed:", error); } finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus"></i> Добавить'; } }
+            async function handleDeleteRecruiterClick(e) { const button = e.target.closest('.delete-recruiter-btn'); if (button) { const id = button.dataset.id; const name = button.dataset.name; button.disabled = true; try { const response = await apiRequest(`/admin/recruiters/${id}`, 'DELETE'); if (response && response.has_interviews === true) { document.getElementById('delete-strategy-recruiter-id').value = response.recruiter_id; document.getElementById('delete-strategy-recruiter-name').textContent = `"${escapeHtml(response.recruiter_name)}"`; populateSelect(reassignRecruiterSelect, allRecruiters.filter(r => r.id != id), "-- Выберите для переназначения --", 'id', 'fio'); reassignRecruiterSelectGroup.style.display = 'none'; recruiterDeleteStrategyForm.delete_strategy.value = 'delete_interviews'; openModal('recruiter-delete-strategy-modal'); } else if (response.success || response.status === 204 || (response.status === undefined && response.text === '')) { allRecruiters = allRecruiters.filter(r => r.id != id); dropdownData.recruiters = dropdownData.recruiters.filter(r => r.id != id); renderRecruitersList(); populateSelect(recruiterIdSelect, allRecruiters, "-- Не выбрано --", 'id', 'fio'); showToast(`Рекрутер "${escapeHtml(name)}" удален.`); } else { showToast(response.detail || "Не удалось удалить рекрутера.", true)} } catch (error) { console.error("Recruiter delete check failed:", error); } finally { button.disabled = false; } } }
+            function handleStrategyRadioChange(e) { if (e.target.name === 'delete_strategy') { reassignRecruiterSelectGroup.style.display = (e.target.value === 'reassign') ? 'block' : 'none'; } }
+            async function handleStrategyFormSubmit(e) { e.preventDefault(); const recruiterId = document.getElementById('delete-strategy-recruiter-id').value; const strategy = recruiterDeleteStrategyForm.delete_strategy.value; let newRecruiterId = null; if (strategy === 'reassign') { newRecruiterId = reassignRecruiterSelect.value; if (!newRecruiterId) { showToast('Пожалуйста, выберите рекрутера для переназначения.', true); return; } if (newRecruiterId == recruiterId) { showToast('Нельзя переназначить на удаляемого рекрутера.', true); return; } } const payload = { strategy: strategy, new_recruiter_id: newRecruiterId ? parseInt(newRecruiterId) : null }; const btn = document.getElementById('confirm-strategy-button'); btn.disabled = true; btn.textContent = 'Выполнение...'; try { const result = await apiRequest(`/admin/recruiters/${recruiterId}/delete_strategy`, 'POST', payload); if (result.success) { allRecruiters = allRecruiters.filter(r => r.id != recruiterId); dropdownData.recruiters = dropdownData.recruiters.filter(r => r.id != recruiterId); renderRecruitersList(); populateSelect(recruiterIdSelect, allRecruiters, "-- Не выбрано --", 'id', 'fio'); showToast(result.message || "Операция выполнена, рекрутер удален."); closeModal('recruiter-delete-strategy-modal'); await fetchInterviewsAndUpdate(); } } catch (error) { console.warn("Recruiter delete strategy failed:", error); } finally { btn.disabled = false; btn.textContent = 'Подтвердить и Удалить'; } }
+            async function fetchInterviewsAndUpdate() { try { /* This function might be better if it re-fetches from a specific API endpoint that returns all interviews for the panel */ const response = await fetch(window.location.pathname); /* Re-fetch current page to get updated JSON data, or better yet, have a dedicated API */ if (!response.ok) throw new Error('Failed to fetch interviews'); const html = await response.text(); const parser = new DOMParser(); const doc = parser.parseFromString(html, "text/html"); const newDataScript = Array.from(doc.scripts).find(s => s.textContent.includes("allInterviews =")); if (newDataScript) { const match = newDataScript.textContent.match(/allInterviews\s*=\s*(\[.*\]);/); if (match && match[1]) { allInterviews = JSON.parse(match[1]); applyFiltersAndRender(); } else { showToast("Не удалось обновить данные собеседований (ошибка парсинга).", true); } } else { showToast("Не удалось обновить данные собеседований (скрипт не найден).", true); } } catch (error) { showToast("Не удалось обновить список собеседований: " + error.message, true); } }
+
+            function openAddInterviewModal() {
+                interviewForm.reset(); interviewIdInput.value = ''; interviewModalTitle.textContent = 'Новое Собеседование';
+                flatpickr(interviewDateInput).setDate(new Date(), true);
+                recruiterIdSelect.value = ''; agentFioInput.value = ''; ktInput.value = ''; telegramInput.value = ''; ageInput.value = '';
+                employmentTypeSelect.value = ''; scheduleTypeSelect.value = '';
+                expectedSalaryMinInput.value = ''; expectedSalaryMaxInput.value = ''; salesExpInput.value = ''; commentTextarea.value = '';
+                interviewerAdminIdSelect.value = currentAdminId;
+                resultSelect.value = ''; statusSelect.value = '';
+                flatpickr(onlineUniversityDateInput).clear(); flatpickr(trainingDate1Input).clear(); flatpickr(trainingDate2Input).clear();
+                docsStatusSelect.value = '';
+                flatpickr(firstDayDateInput).clear(); flatpickr(firstAppDateInput).clear();
+                mentorAdminIdSelect.value = ''; supervisorIdSelect.value = ''; expertIdSelect.value = '';
+                openModal('interview-modal');
+            }
+
+            function handleInterviewAction(e) { const editButton = e.target.closest('.edit-interview-btn'); const deleteButton = e.target.closest('.delete-interview-btn'); let id, name; if (editButton) { id = editButton.dataset.id; const interview = allInterviews.find(i => i.id == id); if (interview) openEditInterviewModal(interview); } else if (deleteButton) { id = deleteButton.dataset.id; name = deleteButton.dataset.name; itemToDelete = { type: 'interview', id: id, name: name }; deleteItemTypeConfirm.textContent = 'собеседование для'; deleteItemNameConfirm.textContent = `"${escapeHtml(name)}"`; openModal('delete-confirm-modal'); } }
+
+            function openEditInterviewModal(interview) {
+                interviewIdInput.value = interview.id; interviewModalTitle.textContent = 'Редактировать Собеседование';
+                flatpickr(interviewDateInput).setDate(interview.interview_date ? new Date(interview.interview_date) : null, true);
+                recruiterIdSelect.value = interview.recruiter_id || '';
+                agentFioInput.value = interview.agent_fio || ''; ktInput.value = interview.kt || ''; telegramInput.value = interview.telegram || '';
+                ageInput.value = interview.age ?? ''; employmentTypeSelect.value = interview.employment_type || ''; scheduleTypeSelect.value = interview.schedule_type || '';
+                // MODIFIED: Display salary in rubles
+                expectedSalaryMinInput.value = interview.expected_salary_min != null ? interview.expected_salary_min / 100 : '';
+                expectedSalaryMaxInput.value = interview.expected_salary_max != null ? interview.expected_salary_max / 100 : '';
+                salesExpInput.value = interview.sales_experience_years ?? ''; commentTextarea.value = interview.comment || '';
+                interviewerAdminIdSelect.value = interview.interviewer_admin_id || '';
+                resultSelect.value = interview.result || ''; statusSelect.value = interview.status || '';
+                flatpickr(onlineUniversityDateInput).setDate(interview.online_university_date ? new Date(interview.online_university_date) : null, true);
+                flatpickr(trainingDate1Input).setDate(interview.training_date_1 ? new Date(interview.training_date_1) : null, true);
+                flatpickr(trainingDate2Input).setDate(interview.training_date_2 ? new Date(interview.training_date_2) : null, true);
+                docsStatusSelect.value = interview.docs_status || '';
+                flatpickr(firstDayDateInput).setDate(interview.first_day_date ? new Date(interview.first_day_date) : null, true);
+                flatpickr(firstAppDateInput).setDate(interview.first_application_date ? new Date(interview.first_application_date) : null, true);
+                mentorAdminIdSelect.value = interview.mentor_admin_id || '';
+                supervisorIdSelect.value = interview.supervisor_id || '';
+                expertIdSelect.value = interview.expert_id || '';
+                openModal('interview-modal');
+            }
+
+            async function handleSaveInterview(e) {
+                e.preventDefault();
+                const requiredFields = [
+                    { el: agentFioInput, name: "ФИО агента"},
+                    { el: interviewerAdminIdSelect, name: "Кто проводил"},
+                    { el: supervisorIdSelect, name: "Супервайзер"},
+                    { el: expertIdSelect, name: "Эксперт"}
+                ];
+                let firstErrorField = null;
+                for (const field of requiredFields) {
+                    if (!field.el.value || (field.el.tagName === 'INPUT' && field.el.value.trim() === '')) {
+                        showToast(`Поле "${field.name}" обязательно для заполнения.`, true);
+                        if (!firstErrorField) firstErrorField = field.el;
+                    }
+                }
+                if (firstErrorField) { firstErrorField.focus(); return; }
+
+                const id = interviewIdInput.value;
+                const interviewDateInstance = flatpickr(interviewDateInput).selectedDates[0];
+                const ouDateInstance = flatpickr(onlineUniversityDateInput).selectedDates[0];
+                const t1DateInstance = flatpickr(trainingDate1Input).selectedDates[0];
+                const t2DateInstance = flatpickr(trainingDate2Input).selectedDates[0];
+                const firstDayDateInstance = flatpickr(firstDayDateInput).selectedDates[0];
+                const firstAppDateInstance = flatpickr(firstAppDateInput).selectedDates[0];
+
+                const data = {
+                    interview_date: interviewDateInstance ? formatIsoDateTime(interviewDateInstance) : null,
+                    recruiter_id: parseInt(recruiterIdSelect.value) || null,
+                    agent_fio: agentFioInput.value.trim(),
+                    kt: ktInput.value.trim() || null,
+                    telegram: telegramInput.value.trim() || null,
+                    age: ageInput.value ? parseInt(ageInput.value) : null,
+                    employment_type: employmentTypeSelect.value || null,
+                    schedule_type: scheduleTypeSelect.value || null,
+                    expected_salary_min: expectedSalaryMinInput.value ? Math.round(parseFloat(expectedSalaryMinInput.value) * 100) : null,
+                    expected_salary_max: expectedSalaryMaxInput.value ? Math.round(parseFloat(expectedSalaryMaxInput.value) * 100) : null,
+                    sales_experience_years: salesExpInput.value ? parseFloat(salesExpInput.value) : null,
+                    comment: commentTextarea.value.trim() || null,
+                    interviewer_admin_id: parseInt(interviewerAdminIdSelect.value),
+                    result: resultSelect.value || null,
+                    status: statusSelect.value || null,
+                    online_university_date: ouDateInstance ? formatIsoDate(ouDateInstance) : null,
+                    training_date_1: t1DateInstance ? formatIsoDate(t1DateInstance) : null,
+                    training_date_2: t2DateInstance ? formatIsoDate(t2DateInstance) : null,
+                    docs_status: docsStatusSelect.value || null,
+                    first_day_date: firstDayDateInstance ? formatIsoDate(firstDayDateInstance) : null,
+                    first_application_date: firstAppDateInstance ? formatIsoDate(firstAppDateInstance) : null,
+                    mentor_admin_id: parseInt(mentorAdminIdSelect.value) || null,
+                    supervisor_id: parseInt(supervisorIdSelect.value),
+                    expert_id: parseInt(expertIdSelect.value)
+                };
+
+                const url = id ? `/admin/interviews/${id}` : '/admin/interviews';
+                const method = id ? 'PUT' : 'POST';
+                const btn = interviewForm.querySelector('button[type="submit"]');
+                btn.disabled = true; btn.textContent = 'Сохранение...';
+                try {
+                    const savedInterview = await apiRequest(url, method, data);
+                    if (id) { const index = allInterviews.findIndex(i => i.id == id); if (index > -1) allInterviews[index] = savedInterview; }
+                    else { allInterviews.push(savedInterview); }
+                    applyFiltersAndRender(); closeModal('interview-modal'); showToast(`Собеседование ${id ? 'обновлено' : 'создано'}.`);
+                } catch (error) { console.warn("Save interview failed:", error); }
+                finally { btn.disabled = false; btn.textContent = 'Сохранить'; }
+            }
+            async function confirmDelete() { if (!itemToDelete || !itemToDelete.id || !itemToDelete.type) return; const { type, id, name } = itemToDelete; let url = ''; let successMsg = ''; let listToUpdate = null; let renderFunc = null; if (type === 'interview') { url = `/admin/interviews/${id}`; successMsg = `Собеседование для "${escapeHtml(name)}" удалено.`; listToUpdate = allInterviews; renderFunc = applyFiltersAndRender; } else { return; } const btn = deleteConfirmButton; btn.disabled = true; btn.textContent = 'Удаление...'; try { await apiRequest(url, 'DELETE'); if (listToUpdate) { listToUpdate = listToUpdate.filter(item => item.id != id); } if (type === 'interview') allInterviews = allInterviews.filter(i => i.id != id); if (renderFunc) renderFunc(); showToast(successMsg); closeModal('delete-confirm-modal'); } catch (error) { } finally { btn.disabled = false; btn.textContent = 'Удалить'; itemToDelete = { type: null, id: null, name: '' }; } }
+            function openReportModal() { if ($.fn.select2) { const selectElement = $(reportFieldsSelect); if (selectElement.find('option').length <= 1 && Object.keys(reportFieldsAvailable).length > 0) { selectElement.empty(); for (const key in reportFieldsAvailable) { const option = new Option(escapeHtml(reportFieldsAvailable[key]), key, false, false); selectElement.append(option); } } selectElement.val(null).trigger('change'); } openModal('report-modal'); }
+            async function handleGenerateReport(e) { e.preventDefault(); const selectedFields = $(reportFieldsSelect).val(); if (!selectedFields || selectedFields.length === 0) { showToast("Пожалуйста, выберите хотя бы одно поле для отчета.", true); return; } const btn = document.getElementById('generate-report-btn'); btn.disabled = true; btn.textContent = 'Формирование...'; try { const response = await apiRequest('/admin/interviews/report/csv', 'POST', { selected_fields: selectedFields }, false); const blob = await response.blob(); const url = window.URL.createObjectURL(blob); const a = document.createElement('a'); a.style.display = 'none'; a.href = url; const disposition = response.headers.get('Content-Disposition'); let filename = 'interview_report.csv'; if (disposition) { const match = /filename\*?=['"]?(?:UTF-\d['"]*)?([^;\r\n"']*)['"]?;?/i.exec(disposition); if (match?.[1]) try { filename = decodeURIComponent(match[1].replace(/['"]/g, '')); } catch { filename = match[1].replace(/['"]/g, '') || 'interview_report.csv'; } } a.download = filename; document.body.appendChild(a); a.click(); window.URL.revokeObjectURL(url); a.remove(); closeModal('report-modal'); } catch (error) { console.warn("Generate report failed:", error); } finally { btn.disabled = false; btn.textContent = 'Сформировать'; } }
+            function handleDownloadExcel() { const btn = downloadExcelBtn; btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка...'; window.location.href = '/admin/interviews/download/excel'; setTimeout(() => { btn.disabled = false; btn.innerHTML = '<i class="fas fa-file-excel"></i> Скачать Excel'; }, 3000); }
+            function handleViewToggle(e) { currentView = e.target.checked ? 'card' : 'list'; applyFiltersAndRender(); }
+
+            initializeApp();
+        });
+    </script>
+
+</body>
+</html>

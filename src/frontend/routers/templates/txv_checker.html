@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка Технической Возможности (ТХВ)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- Base Styles (from personal_cab.html / creator-panel.html) --- */
+        :root { /* Dark Theme */ --bg-primary: #1a1a1d; --bg-secondary: #2c2c31; --bg-tertiary: rgba(60, 60, 65, 0.6); --text-primary: #e1e1e1; --text-secondary: #9fa8da; --text-placeholder: #6a6a72; --accent-color: #6777ef; --accent-hover: #5062d3; --border-color: rgba(255, 255, 255, 0.1); --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.2); --accent-glow: rgba(103, 119, 239, 0.3); --danger-color: #fc544b; --success-color: #63ed7a; --warning-color: #ffa426; --info-color: #3abaf4; --gradient-1: rgba(103, 119, 239, 0.15); --gradient-2: rgba(103, 119, 239, 0.1); --input-bg: rgba(60, 60, 65, 0.7); --input-border: rgba(255, 255, 255, 0.15); --input-focus-border: var(--accent-color); }
+        [data-theme="light"] { /* Light Theme */ --bg-primary: #f9f9f9; --bg-secondary: #ffffff; --bg-tertiary: #f0f2f5; --text-primary: #333333; --text-secondary: #5a5c69; --text-placeholder: #a0a0a0; --accent-color: #4e73df; --accent-hover: #3b5bd6; --border-color: #e3e6f0; --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.08); --accent-glow: rgba(78, 115, 223, 0.2); --danger-color: #e74a3b; --success-color: #1cc88a; --warning-color: #f6c23e; --info-color: #36b9cc; --gradient-1: rgba(78, 115, 223, 0.1); --gradient-2: rgba(78, 115, 223, 0.05); --input-bg: #f8f9fc; --input-border: #d1d3e2; --input-focus-border: var(--accent-color); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); background-image: radial-gradient(circle at 90% 10%, var(--gradient-1) 0%, transparent 25%), radial-gradient(circle at 10% 90%, var(--gradient-2) 0%, transparent 25%); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; line-height: 1.4; }
+        button { cursor: pointer; } i { line-height: 1; vertical-align: middle; }
+
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); position: relative; }
+        .header h1 { font-size: 24px; font-weight: 600; color: var(--text-primary); }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .action-button { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-decoration: none; height: 38px; }
+        .action-button:hover { background: var(--bg-tertiary); border-color: var(--border-focus-color); }
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* Card */
+        .glass-card { background: rgba(44, 44, 49, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); padding: 25px 30px; transition: all 0.3s ease; overflow: hidden; margin-bottom: 25px; }
+        [data-theme="light"] .glass-card { background: rgba(255, 255, 255, 0.75); }
+
+        /* TXV Form */
+        .txv-form-container { margin-bottom: 25px; }
+        .type-selector { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .type-selector label { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px 20px; cursor: pointer; transition: all 0.2s ease; font-weight: 500; color: var(--text-secondary); display: flex; align-items: center; gap: 6px;}
+        .type-selector input[type="radio"] { display: none; }
+        .type-selector input[type="radio"]:checked + label { background: var(--accent-color); color: white; border-color: var(--accent-hover); box-shadow: 0 0 10px var(--accent-glow); }
+        .type-selector label:hover { background: var(--bg-secondary); border-color: var(--border-focus-color); }
+
+        .input-fields { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 15px; position: relative; /* For clear button */ }
+         @media (min-width: 600px) {
+             .input-fields.show-city { grid-template-columns: 1fr 2fr; } /* City + Address */
+         }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { margin-bottom: 6px; font-size: 13px; color: var(--text-secondary); }
+        .form-input { width: 100%; padding: 10px 14px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 8px; font-size: 15px; color: var(--text-primary); outline: none; transition: all 0.3s; }
+        .form-input:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .form-group.hidden { display: none; }
+
+        /* Clear Button */
+        #clear-button {
+            background: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; font-size: 13px; transition: all 0.2s; display: none; /* Initially hidden */
+            /* Position inside the input-fields container */
+            position: absolute; bottom: 10px; right: 0;
+        }
+        #clear-button:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+        /* Results Area */
+        .results-container { margin-top: 0; /* Remove top margin as it's a separate card */ min-height: 150px; position: relative; display: flex; flex-direction: column;}
+        .results-message { text-align: center; font-size: 16px; font-weight: 500; margin-bottom: 15px; padding: 12px; border-radius: 8px; border: 1px solid transparent; }
+        .results-message.possible { color: var(--success-color); background-color: rgba(99, 237, 122, 0.1); border-color: rgba(99, 237, 122, 0.3); }
+        .results-message.not-possible { color: var(--warning-color); background-color: rgba(255, 164, 38, 0.1); border-color: rgba(255, 164, 38, 0.3); }
+        .results-message.no-results { color: var(--text-secondary); background-color: transparent; border: none; font-style: italic; }
+        .results-message.error { color: var(--danger-color); background-color: rgba(252, 84, 75, 0.1); border-color: rgba(252, 84, 75, 0.3); }
+        .results-list { list-style: none; padding: 0; margin: 0; flex-grow: 1; overflow-y: auto; max-height: 450px; /* Limit height */ scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-tertiary); padding-right: 5px; } /* Add padding for scrollbar */
+         .results-list::-webkit-scrollbar { width: 6px; }
+         .results-list::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: 3px;}
+         .results-list::-webkit-scrollbar-thumb { background-color: var(--accent-color); border-radius: 3px; }
+        .match-item { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; font-size: 14px; line-height: 1.5; transition: background-color 0.2s; }
+        .match-item:hover { background-color: rgba(103, 119, 239, 0.1); }
+        .match-item p { margin: 0 0 5px 0; }
+        .match-item strong { color: var(--text-secondary); font-weight: 500; display: inline-block; min-width: 130px; } /* Adjust min-width as needed */
+        .match-item span { color: var(--text-primary); font-weight: 500; } /* Make value bold too */
+        .loading-indicator { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 16px; color: var(--text-secondary); display: none; align-items: center; gap: 8px; }
+        .loading-indicator i { animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+         /* Responsive */
+         @media (max-width: 600px) {
+             .input-fields.show-city { grid-template-columns: 1fr; }
+             .results-list { max-height: 350px; }
+             .match-item strong { min-width: 110px; }
+         }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Проверка ТХВ</h1>
+            <div class="header-actions">
+                <a href="/dashboard" class="action-button"><i class="fas fa-arrow-left"></i> Назад</a>
+                <div class="theme-toggle-button" id="theme-toggle">
+                    <div class="theme-toggle-icon sun"></div>
+                    <div class="theme-toggle-icon moon"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TXV Form Card -->
+        <div class="glass-card txv-form-container">
+            <div class="type-selector">
+                <input type="radio" id="type-moscow" name="txv_type" value="moscow" checked>
+                <label for="type-moscow"><i class="fas fa-city"></i> Москва</label>
+
+                <input type="radio" id="type-mo" name="txv_type" value="mo">
+                <label for="type-mo"><i class="fas fa-road"></i> Московская Область</label>
+
+                <input type="radio" id="type-qwerty" name="txv_type" value="qwerty">
+                <label for="type-qwerty"><i class="fas fa-network-wired"></i> Qwerty</label>
+            </div>
+
+            <div class="input-fields" id="input-fields">
+                <div class="form-group hidden" id="city-group">
+                    <label for="city-input">Город <span style="color: var(--danger-color)">*</span></label>
+                    <input type="text" id="city-input" class="form-input" placeholder="Начните вводить город..." minlength="2">
+                </div>
+                <div class="form-group" id="address-group">
+                    <label for="address-input">Адрес <span style="color: var(--danger-color)">*</span></label>
+                    <input type="text" id="address-input" class="form-input" placeholder="Начните вводить улицу, дом..." minlength="3">
+                </div>
+                <button id="clear-button" title="Очистить поиск"><i class="fas fa-times"></i> Очистить</button>
+            </div>
+        </div>
+
+        <!-- Results Card -->
+        <div class="glass-card results-container" id="results-card">
+            <div class="loading-indicator" id="loading"><i class="fas fa-spinner"></i> Поиск...</div>
+            <div id="results-message" class="results-message no-results">Введите адрес для начала поиска.</div>
+            <ul id="results-list" class="results-list">
+                <!-- Совпадения будут добавлены сюда -->
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Elements ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const typeSelectors = document.querySelectorAll('input[name="txv_type"]');
+            const cityGroup = document.getElementById('city-group');
+            const cityInput = document.getElementById('city-input');
+            const addressInput = document.getElementById('address-input');
+            const inputFieldsContainer = document.getElementById('input-fields');
+            const resultsList = document.getElementById('results-list');
+            const resultsMessage = document.getElementById('results-message');
+            const loadingIndicator = document.getElementById('loading');
+            const clearButton = document.getElementById('clear-button');
+
+            let currentType = 'moscow'; // Default
+            let searchTimeout;
+            let currentRequest = null; // To store the current fetch request
+            const DEBOUNCE_DELAY = 400; // Milliseconds
+
+            // --- Theme Toggle ---
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', () => {
+                const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- Utility ---
+            const escapeHTML = (unsafe) => {
+                if (typeof unsafe !== 'string') return unsafe === null || unsafe === undefined ? '' : String(unsafe);
+                return unsafe.replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, '"').replace(/'/g, "'");
+            };
+
+            // --- Type Selection Logic ---
+            function handleTypeChange() {
+                currentType = document.querySelector('input[name="txv_type"]:checked').value;
+                const showCity = currentType === 'mo' || currentType === 'qwerty';
+                cityGroup.classList.toggle('hidden', !showCity);
+                inputFieldsContainer.classList.toggle('show-city', showCity);
+
+                if (!showCity) { cityInput.value = ''; } // Clear city when switching to Moscow
+                // Trigger search if address is valid, otherwise clear
+                if (addressInput.value.trim().length >= 3 && (!showCity || cityInput.value.trim().length >= 2)) {
+                    debounceSearch(); // Use debounce here as well
+                } else {
+                    clearResults();
+                }
+            }
+            typeSelectors.forEach(radio => radio.addEventListener('change', handleTypeChange));
+
+            // --- Search Logic ---
+            function performSearch() {
+                const addressQuery = addressInput.value.trim();
+                const cityQuery = (currentType === 'mo' || currentType === 'qwerty') ? cityInput.value.trim() : null;
+
+                // Abort previous request if it's still running
+                if (currentRequest) {
+                    // Check if AbortController is supported (modern browsers)
+                    if (typeof AbortController !== 'undefined') {
+                         console.log("Aborting previous request");
+                         // currentRequest.abort(); // Assuming you store the controller
+                    }
+                    currentRequest = null;
+                }
+
+                clearResults(); // Clear previous results
+
+                // Basic validation
+                let validationMessage = '';
+                if (addressQuery.length < 3) { validationMessage = 'Введите минимум 3 символа адреса.'; }
+                else if ((currentType === 'mo' || currentType === 'qwerty') && (!cityQuery || cityQuery.length < 2)) { validationMessage = 'Введите минимум 2 символа города.'; }
+
+                if (validationMessage) {
+                     resultsMessage.textContent = validationMessage;
+                     resultsMessage.className = 'results-message no-results';
+                     resultsMessage.style.display = 'block';
+                     clearButton.style.display = (addressQuery || cityQuery) ? 'inline-block' : 'none';
+                     return;
+                }
+
+                loadingIndicator.style.display = 'flex';
+                clearButton.style.display = 'inline-block';
+                resultsMessage.style.display = 'none';
+
+                const params = new URLSearchParams({ type: currentType, q: addressQuery });
+                if (cityQuery) { params.append('city', cityQuery); }
+
+                // Create an AbortController for the new request
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const signal = controller ? controller.signal : null;
+                currentRequest = controller; // Store the controller
+
+
+                fetch(`/api/txv/check?${params.toString()}`, { signal }) // Pass the signal
+                    .then(response => {
+                        currentRequest = null; // Clear request on completion/error
+                        if (!response.ok) {
+                             return response.json().then(err => { throw new Error(err.detail || `Ошибка ${response.status}`) });
+                        }
+                         return response.json();
+                    })
+                    .then(data => {
+                        loadingIndicator.style.display = 'none';
+                        displayResults(data);
+                    })
+                    .catch(error => {
+                        currentRequest = null; // Clear request on error
+                        if (error.name === 'AbortError') {
+                             console.log('Fetch aborted'); // Request was cancelled by a new search
+                             return; // Don't show error for abort
+                         }
+                        console.error('Search error:', error);
+                        loadingIndicator.style.display = 'none';
+                        resultsMessage.textContent = `Ошибка поиска: ${error.message}`;
+                        resultsMessage.className = 'results-message error';
+                        resultsMessage.style.display = 'block';
+                    });
+            }
+
+            // --- Debounce Search Trigger ---
+            function debounceSearch() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(performSearch, DEBOUNCE_DELAY);
+            }
+
+            addressInput.addEventListener('input', debounceSearch);
+            cityInput.addEventListener('input', debounceSearch);
+
+            // --- Display Results ---
+            function displayResults(data) {
+                 resultsMessage.textContent = data.message || 'Нет данных.';
+                 resultsMessage.className = 'results-message ' + (data.possible ? 'possible' : (data.matches.length > 0 ? 'not-possible' : 'no-results'));
+                 resultsMessage.style.display = 'block';
+                 resultsList.innerHTML = ''; // Clear previous list
+
+                if (data.matches && data.matches.length > 0) {
+                    data.matches.forEach(match => {
+                        const li = document.createElement('li');
+                        li.className = 'match-item';
+                        let content = '';
+                         if (match.city) { // Display city first if present
+                             content += `<p><strong>Город:</strong> <span>${escapeHTML(match.city)}</span></p>`;
+                         }
+                        content += `<p><strong>Адрес:</strong> <span>${escapeHTML(match.address)}</span></p>`;
+                        if (match.ports !== null && match.ports !== undefined) {
+                            content += `<p><strong>Порты ШПД:</strong> <span>${match.ports > 0 ? match.ports : 'Нет'}</span></p>`;
+                        }
+                        if (match.switch_1gb !== null && match.switch_1gb !== undefined) {
+                            content += `<p><strong>Коммутатор 1ГБ:</strong> <span>${match.switch_1gb ? 'Да' : 'Нет'}</span></p>`;
+                        }
+                        li.innerHTML = content;
+                        resultsList.appendChild(li);
+                    });
+                } else {
+                     // Ensure message indicates no results if matches array is empty
+                     if (!resultsMessage.textContent || resultsMessage.textContent.includes('Найдено совпадений: 0')) {
+                        resultsMessage.textContent = 'По вашему запросу совпадений не найдено.';
+                        resultsMessage.className = 'results-message no-results';
+                     }
+                }
+            }
+
+            // --- Clear Results ---
+            function clearResults() {
+                resultsList.innerHTML = '';
+                resultsMessage.textContent = 'Введите адрес для начала поиска.';
+                resultsMessage.className = 'results-message no-results';
+                resultsMessage.style.display = 'block'; // Show initial message
+                loadingIndicator.style.display = 'none';
+                if (!addressInput.value && !cityInput.value) {
+                    clearButton.style.display = 'none';
+                }
+            }
+
+             // --- Clear Button ---
+            clearButton.addEventListener('click', () => {
+                 addressInput.value = '';
+                 cityInput.value = '';
+                 clearResults();
+                 addressInput.focus();
+            });
+
+            // Initial setup
+            handleTypeChange(); // Set initial UI state
+
+        });
+    </script>
+</body>
+</html>

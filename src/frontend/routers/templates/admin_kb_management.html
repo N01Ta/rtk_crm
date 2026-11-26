@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Управление Базой Знаний</title>
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+            rel="stylesheet"
+        />
+        <style>
+            /* --- Цветовая палитра --- */
+            :root {
+                --bg-primary: #1a1a1d;
+                --bg-secondary: #2c2c31;
+                --bg-tertiary: rgba(60, 60, 65, 0.6);
+                --text-primary: #e1e1e1;
+                --text-secondary: #9fa8da;
+                --text-muted: #6a6a72;
+                --accent-color: #6777ef;
+                --accent-hover: #5062d3;
+                --border-color: rgba(255, 255, 255, 0.1);
+                --border-focus-color: var(--accent-color);
+                --shadow-color: rgba(0, 0, 0, 0.2);
+                --accent-glow: rgba(103, 119, 239, 0.3);
+                --danger-color: #fc544b;
+                --danger-hover: #e23e35;
+                --danger-glow: rgba(252, 84, 75, 0.3);
+                --success-color: rgba(99, 237, 122, 0.7);
+                --success-hover: rgba(74, 202, 96, 0.9);
+                --success-glow: rgba(99, 237, 122, 0.3);
+                --success-text: #d1f7d9;
+                --danger-text: #fddede;
+                --table-header-bg: rgba(103, 119, 239, 0.1);
+                --table-row-hover: rgba(60, 60, 65, 0.5);
+                --input-bg: rgba(60, 60, 65, 0.7);
+                --input-border: rgba(255, 255, 255, 0.15);
+                --input-focus-border: var(--accent-color);
+                --disabled-bg: rgba(60, 60, 65, 0.3);
+                --disabled-text: #777;
+                --gradient-1: rgba(103, 119, 239, 0.15);
+                --gradient-2: rgba(103, 119, 239, 0.1);
+                --button-secondary-bg: #3d3d44;
+                --button-secondary-hover: #505057;
+            }
+            [data-theme="light"] {
+                --bg-primary: #f9f9f9;
+                --bg-secondary: #ffffff;
+                --bg-tertiary: #f0f2f5;
+                --text-primary: #333333;
+                --text-secondary: #5a5c69;
+                --text-muted: #6c757d;
+                --accent-color: #4e73df;
+                --accent-hover: #3b5bd6;
+                --border-color: #e3e6f0;
+                --border-focus-color: var(--accent-color);
+                --shadow-color: rgba(0, 0, 0, 0.08);
+                --accent-glow: rgba(78, 115, 223, 0.2);
+                --danger-color: #e74a3b;
+                --danger-hover: #d03426;
+                --danger-glow: rgba(231, 74, 59, 0.2);
+                --success-color: rgba(28, 200, 138, 0.8);
+                --success-hover: rgba(22, 160, 110, 0.9);
+                --success-glow: rgba(28, 200, 138, 0.3);
+                --success-text: #12634f;
+                --danger-text: #7a2b25;
+                --table-header-bg: rgba(78, 115, 223, 0.08);
+                --table-row-hover: rgba(230, 230, 230, 0.6);
+                --input-bg: #f8f9fc;
+                --input-border: #d1d3e2;
+                --input-focus-border: var(--accent-color);
+                --disabled-bg: #e9ecef;
+                --disabled-text: #858796;
+                --gradient-1: rgba(78, 115, 223, 0.1);
+                --gradient-2: rgba(78, 115, 223, 0.05);
+                --button-secondary-bg: #e2e6ea;
+                --button-secondary-hover: #d1d5d9;
+            }
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            }
+            body {
+                background-color: var(--bg-primary);
+                background-image:
+                    radial-gradient(
+                        circle at 90% 10%,
+                        var(--gradient-1) 0%,
+                        transparent 20%
+                    ),
+                    radial-gradient(
+                        circle at 10% 90%,
+                        var(--gradient-2) 0%,
+                        transparent 20%
+                    );
+                color: var(--text-primary);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                min-height: 100vh;
+                padding: 80px 20px 20px 20px; /* Added top padding for fixed elements */
+                transition:
+                    background-color 0.3s,
+                    color 0.3s;
+            }
+            .container {
+                width: 100%;
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+
+            /* Card Styles */
+            .glass-card {
+                background: var(--bg-secondary);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border-radius: 16px;
+                border: 1px solid var(--border-color);
+                box-shadow: 0 8px 32px var(--shadow-color);
+                padding: 30px 40px;
+                transition: all 0.3s ease;
+                margin-bottom: 25px;
+            }
+            .glass-card:hover {
+                box-shadow: 0 8px 32px var(--accent-glow);
+                border: 1px solid rgba(103, 119, 239, 0.2);
+            }
+            .page-header {
+                text-align: center;
+                margin-bottom: 20px;
+                padding-bottom: 5px;
+            }
+            .page-header h1 {
+                font-size: 28px;
+                font-weight: 600;
+                color: var(--text-primary);
+                text-shadow: 0 0 8px var(--accent-glow);
+                margin-bottom: 10px;
+            }
+            .page-header p {
+                color: var(--text-secondary);
+                font-size: 15px;
+                margin-bottom: 5px;
+            }
+            .page-header .permission-level {
+                color: var(--text-muted);
+                font-size: 13px;
+                margin-bottom: 5px;
+                font-style: italic;
+            }
+
+            /* --- NEW: Fixed Buttons Container --- */
+            .fixed-top-right-controls {
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 1000;
+                display: flex;
+                align-items: center;
+                gap: 10px; /* Spacing between buttons */
+            }
+
+            /* --- General Fixed Button Style --- */
+            .fixed-button {
+                /* Removed position, top, left, right */
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px 15px;
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--text-primary);
+                background-color: var(
+                    --bg-secondary
+                ); /* Match theme toggle bg */
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                text-decoration: none;
+                transition:
+                    background-color 0.3s,
+                    border-color 0.3s,
+                    transform 0.2s,
+                    box-shadow 0.3s;
+                cursor: pointer;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            }
+            .fixed-button:hover {
+                background-color: var(--button-secondary-hover);
+                border-color: var(--accent-color);
+                transform: translateY(-1px);
+                box-shadow: 0 4px 10px var(--accent-glow);
+            }
+            .fixed-button i {
+                margin-right: 6px;
+            }
+
+            /* Specific styles for Back button (icon margin mainly) */
+            .button-back.fixed-button {
+                /* No positioning needed here */
+            }
+
+            /* Specific styles for Theme Toggle button */
+            .theme-toggle-button.fixed-button {
+                /* No positioning needed here */
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                border-radius: 50%;
+            }
+            /* Keep theme toggle icon styles */
+            .theme-toggle-icon {
+                width: 18px;
+                height: 18px;
+                position: relative;
+            }
+            .theme-toggle-icon.sun {
+                display: none;
+            }
+            .theme-toggle-icon.sun::before {
+                content: "";
+                position: absolute;
+                width: 14px;
+                height: 14px;
+                background: #ffd700;
+                border-radius: 50%;
+                top: 2px;
+                left: 2px;
+            }
+            .theme-toggle-icon.sun::after {
+                content: "";
+                position: absolute;
+                width: 18px;
+                height: 18px;
+                border-radius: 50%;
+                top: 0;
+                left: 0;
+                box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6);
+                border: none;
+            }
+            .theme-toggle-icon.moon {
+                display: block;
+            }
+            .theme-toggle-icon.moon::before {
+                content: "";
+                position: absolute;
+                width: 14px;
+                height: 14px;
+                background: #ffffff;
+                border-radius: 50%;
+                top: 2px;
+                left: 2px;
+                box-shadow: inset -3px -2px 0 0px #e0e0e0;
+            }
+            .theme-toggle-icon.moon::after {
+                content: "";
+            }
+            [data-theme="light"] .theme-toggle-icon.sun {
+                display: block;
+            }
+            [data-theme="light"] .theme-toggle-icon.moon {
+                display: none;
+            }
+            [data-theme="light"] .theme-toggle-icon.moon::before {
+                background: #5a5c69;
+                box-shadow: inset -3px -2px 0 0px #858796;
+            }
+
+            /* Form Section */
+            .upload-section h2 {
+                font-size: 22px;
+                margin-bottom: 20px;
+                text-align: center;
+                color: var(--text-secondary);
+            }
+            .upload-form {
+                display: grid;
+                grid-template-columns: 1fr 1fr auto;
+                gap: 20px;
+                align-items: end;
+            }
+            .form-group {
+                display: flex;
+                flex-direction: column;
+            }
+            .form-group label {
+                margin-bottom: 8px;
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--text-secondary);
+            }
+            .form-group input[type="file"],
+            .form-group select {
+                background-color: var(--input-bg);
+                border: 1px solid var(--input-border);
+                border-radius: 8px;
+                padding: 10px 12px;
+                color: var(--text-primary);
+                font-size: 14px;
+                transition:
+                    border-color 0.3s,
+                    box-shadow 0.3s;
+                width: 100%;
+            }
+            .form-group input[type="file"] {
+                padding: 8px 12px;
+                cursor: pointer;
+            }
+            .form-group input[type="file"]::-webkit-file-upload-button {
+                visibility: hidden;
+                display: none;
+            }
+            .form-group input[type="file"]::before {
+                content: "Выберите .docx";
+                display: inline-block;
+                background: var(--accent-color);
+                color: white;
+                border: none;
+                border-radius: 6px;
+                padding: 8px 15px;
+                outline: none;
+                white-space: nowrap;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 13px;
+                transition: background-color 0.3s;
+                margin-right: 10px;
+            }
+            .form-group input[type="file"]:hover::before {
+                background: var(--accent-hover);
+            }
+            .form-group input[type="file"]:focus,
+            .form-group select:focus {
+                outline: none;
+                border-color: var(--input-focus-border);
+                box-shadow: 0 0 0 3px var(--accent-glow);
+            }
+            .form-group select:disabled {
+                background: var(--disabled-bg);
+                color: var(--disabled-text);
+                cursor: not-allowed;
+                border-color: var(--input-border);
+            }
+
+            .form-button {
+                background: var(--success-color);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 12px 20px;
+                font-size: 15px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s;
+                text-align: center;
+                white-space: nowrap;
+                height: fit-content;
+                align-self: end;
+                box-shadow: 0 4px 12px rgba(99, 237, 122, 0.15);
+            }
+            .form-button:hover {
+                background: var(--success-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px var(--success-glow);
+            }
+            .form-button:disabled {
+                background: var(--disabled-bg);
+                color: var(--disabled-text);
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+
+            /* Article List Section */
+            .list-section h2 {
+                font-size: 22px;
+                margin-top: 30px;
+                margin-bottom: 20px;
+                text-align: center;
+                color: var(--text-secondary);
+            }
+            .article-table-wrapper {
+                overflow-x: auto;
+            }
+            .article-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .article-table th,
+            .article-table td {
+                padding: 12px 15px;
+                text-align: left;
+                border-bottom: 1px solid var(--border-color);
+                white-space: nowrap; /* Prevent wrapping */
+            }
+            .article-table th {
+                background-color: var(--table-header-bg);
+                font-weight: 600;
+                font-size: 14px;
+                color: var(--text-secondary);
+                position: sticky;
+                top: 0;
+                z-index: 10;
+            } /* Sticky header */
+            .article-table td {
+                font-size: 14px;
+                color: var(--text-primary);
+                vertical-align: middle;
+            }
+            .article-table tbody tr:hover {
+                background-color: var(--table-row-hover);
+            }
+            .article-table .col-id {
+                width: 5%;
+                min-width: 50px;
+            }
+            .article-table .col-title {
+                width: 30%;
+                min-width: 200px;
+                white-space: normal;
+                word-break: break-word;
+            } /* Allow title wrap */
+            .article-table .col-category {
+                width: 10%;
+                min-width: 100px;
+            }
+            .article-table .col-team {
+                width: 15%;
+                min-width: 120px;
+            }
+            .article-table .col-author {
+                width: 15%;
+                min-width: 120px;
+            }
+            .article-table .col-date {
+                width: 15%;
+                min-width: 130px;
+            }
+            .article-table .col-actions {
+                width: 10%;
+                min-width: 90px;
+                text-align: center;
+            }
+
+            /* Action Buttons Style */
+            .action-button {
+                border: none;
+                border-radius: 6px;
+                padding: 6px 12px;
+                font-size: 13px;
+                font-weight: 500;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                line-height: 1;
+            }
+            .action-button.delete-button {
+                background-color: var(--danger-color);
+                color: white;
+                box-shadow: 0 2px 6px rgba(252, 84, 75, 0.2);
+            }
+            .action-button.delete-button:hover {
+                background-color: var(--danger-hover);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 9px var(--danger-glow);
+            }
+            .action-button i {
+                margin-right: 6px;
+                font-size: 0.9em;
+            }
+            .action-button:disabled {
+                background-color: var(--disabled-bg);
+                color: var(--disabled-text);
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+                border: 1px solid var(--border-color);
+            }
+            .action-button:disabled i {
+                color: var(--disabled-text);
+            }
+
+            /* Messages and Loaders */
+            .message {
+                padding: 12px 18px;
+                border-radius: 8px;
+                margin: 15px 0;
+                text-align: center;
+                font-weight: 500;
+                font-size: 14px;
+                border: 1px solid transparent;
+            }
+            .message.success {
+                background-color: rgba(99, 237, 122, 0.15);
+                color: var(--success-text);
+                border-color: rgba(99, 237, 122, 0.3);
+            }
+            .message.error {
+                background-color: rgba(252, 84, 75, 0.15);
+                color: var(--danger-text);
+                border-color: rgba(252, 84, 75, 0.3);
+            }
+            #loading-indicator {
+                text-align: center;
+                padding: 20px;
+                font-style: italic;
+                color: var(--text-muted);
+                font-size: 14px;
+            }
+            #error-message {
+                display: none;
+            }
+
+            /* Responsive */
+            @media (max-width: 768px) {
+                body {
+                    padding-top: 70px;
+                } /* Adjust padding for smaller fixed buttons */
+                .fixed-top-right-controls {
+                    top: 15px;
+                    right: 15px;
+                    gap: 8px;
+                }
+                .fixed-button {
+                    padding: 6px 12px;
+                    font-size: 13px;
+                }
+                .theme-toggle-button.fixed-button {
+                    width: 36px;
+                    height: 36px;
+                }
+                .fixed-button i {
+                    margin-right: 4px;
+                }
+
+                .glass-card {
+                    padding: 20px;
+                }
+                .upload-form {
+                    grid-template-columns: 1fr;
+                } /* Stack form elements */
+                .form-button {
+                    width: 100%;
+                    margin-top: 10px;
+                }
+                .article-table th,
+                .article-table td {
+                    font-size: 13px;
+                    padding: 10px 8px;
+                }
+                .article-table .col-title {
+                    min-width: 150px;
+                }
+                .action-button.delete-button {
+                    padding: 5px 10px;
+                    font-size: 12px;
+                }
+                .action-button.delete-button i {
+                    margin-right: 4px;
+                }
+            }
+            @media (max-width: 500px) {
+                body {
+                    padding-top: 65px;
+                }
+                .page-header h1 {
+                    font-size: 24px;
+                }
+                .fixed-top-right-controls {
+                    top: 12px;
+                    right: 12px;
+                }
+                .article-table {
+                    font-size: 12px;
+                } /* Smaller font on very small screens */
+                .article-table th,
+                .article-table td {
+                    padding: 8px 5px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Fixed Buttons Container -->
+        <div class="fixed-top-right-controls">
+            <a href="/admin/dashboard" class="fixed-button button-back">
+                <i class="fas fa-arrow-left"></i> Назад
+            </a>
+            <div class="fixed-button theme-toggle-button" id="theme-toggle">
+                <div class="theme-toggle-icon sun"></div>
+                <div class="theme-toggle-icon moon"></div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="page-header glass-card">
+                <h1>Управление Базой Знаний</h1>
+                <p>Администратор: <strong>{{ current_admin.fio }}</strong></p>
+                <p class="permission-level">
+                    Уровень доступа: {{ current_admin.permission_level }}
+                </p>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="upload-section glass-card">
+                <h2>Добавить новую статью</h2>
+                <form id="upload-kb-form" class="upload-form">
+                    <div class="form-group">
+                        <label for="kb-file">Файл статьи (.docx)</label>
+                        <input
+                            type="file"
+                            id="kb-file"
+                            name="file"
+                            accept=".docx"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label for="kb-category">Категория</label>
+                        <select id="kb-category" name="category" required>
+                            <option value="" disabled selected>
+                                -- Выберите категорию --
+                            </option>
+                            {% if current_admin.permission_level >= 3 %}
+                            <option value="general">Общая</option>
+                            {% endif %}
+                            <option value="team">Для команды</option>
+                        </select>
+                    </div>
+                    <button
+                        type="submit"
+                        id="upload-button"
+                        class="form-button"
+                    >
+                        <i class="fas fa-upload"></i> Загрузить статью
+                    </button>
+                </form>
+                <div
+                    id="upload-message"
+                    class="message"
+                    style="display: none"
+                ></div>
+            </div>
+
+            <!-- Article List Section -->
+            <div class="list-section glass-card">
+                <h2>Существующие статьи</h2>
+                <div id="error-message" class="message error"></div>
+                <div class="article-table-wrapper">
+                    <table class="article-table">
+                        <thead>
+                            <tr>
+                                <th class="col-id">ID</th>
+                                <th class="col-title">Название</th>
+                                <th class="col-category">Категория</th>
+                                <th class="col-team">Команда</th>
+                                <th class="col-author">Автор</th>
+                                <th class="col-date">Создано/Изм.</th>
+                                <th class="col-actions">Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="article-list-body">
+                            <!-- Статьи загружаются сюда через JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="loading-indicator">Загрузка статей...</div>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                // --- Theme Management ---
+                const themeToggle = document.getElementById("theme-toggle");
+                const htmlElement = document.documentElement;
+                const savedTheme = localStorage.getItem("theme") || "dark";
+                htmlElement.setAttribute("data-theme", savedTheme);
+                themeToggle.addEventListener("click", function () {
+                    const currentTheme = htmlElement.getAttribute("data-theme");
+                    const newTheme = currentTheme === "dark" ? "light" : "dark";
+                    htmlElement.setAttribute("data-theme", newTheme);
+                    localStorage.setItem("theme", newTheme);
+                });
+
+                // --- DOM Elements ---
+                const uploadForm = document.getElementById("upload-kb-form");
+                const uploadButton = document.getElementById("upload-button");
+                const uploadMessage = document.getElementById("upload-message");
+                const articleListBody =
+                    document.getElementById("article-list-body");
+                const loadingIndicator =
+                    document.getElementById("loading-indicator");
+                const errorMessage = document.getElementById("error-message");
+                const categorySelect = document.getElementById("kb-category");
+
+                // --- Admin Data ---
+                const permissionLevel = parseInt(
+                    "{{ current_admin.permission_level }}",
+                    10,
+                );
+
+                // --- Function to display messages ---
+                function showMessage(element, message, isSuccess) {
+                    element.textContent = message;
+                    element.className =
+                        "message " + (isSuccess ? "success" : "error");
+                    element.style.display = "block";
+                    setTimeout(() => {
+                        element.style.display = "none";
+                        element.textContent = "";
+                    }, 6000);
+                }
+
+                // --- Function to fetch and display articles ---
+                async function loadArticles() {
+                    loadingIndicator.style.display = "block";
+                    errorMessage.style.display = "none";
+                    articleListBody.innerHTML = "";
+
+                    try {
+                        const response = await fetch("/api/admin/kb_articles"); // API endpoint handles filtering
+                        if (!response.ok) {
+                            const errorData = await response
+                                .json()
+                                .catch(() => ({
+                                    detail: `HTTP Error ${response.status}`,
+                                }));
+                            throw new Error(
+                                errorData.detail || `Ошибка ${response.status}`,
+                            );
+                        }
+                        const articles = await response.json();
+
+                        if (articles.length === 0) {
+                            loadingIndicator.textContent = "Статьи не найдены.";
+                            if (permissionLevel < 3) {
+                                loadingIndicator.textContent +=
+                                    " (Доступны только общие статьи и статьи вашей команды)";
+                            }
+                        } else {
+                            loadingIndicator.style.display = "none";
+                            articles.forEach((article) => {
+                                const row = document.createElement("tr");
+
+                                // --- Determine Team Name ---
+                                let displayTeamName = "---";
+                                if (
+                                    article.category === "team" &&
+                                    article.team_name
+                                ) {
+                                    displayTeamName = article.team_name;
+                                } else if (
+                                    article.category === "team" &&
+                                    !article.team_name
+                                ) {
+                                    displayTeamName = "Команда не найдена";
+                                }
+
+                                // --- Determine Author Name ---
+                                const creatorName =
+                                    article.creator_admin_fio ||
+                                    "Автор не найден";
+
+                                // --- Determine Date ---
+                                const displayDate = article.updated_at
+                                    ? new Date(
+                                          article.updated_at,
+                                      ).toLocaleString("ru-RU", {
+                                          day: "2-digit",
+                                          month: "2-digit",
+                                          year: "numeric",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                      }) + " (изм.)"
+                                    : new Date(
+                                          article.created_at,
+                                      ).toLocaleString("ru-RU", {
+                                          day: "2-digit",
+                                          month: "2-digit",
+                                          year: "numeric",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                      });
+
+                                row.innerHTML = `
+                                <td class="col-id">${article.id}</td>
+                                <td class="col-title">${escapeHtml(article.title)}</td>
+                                <td class="col-category">${article.category ? article.category.capitalize() : "N/A"}</td>
+                                <td class="col-team">${escapeHtml(displayTeamName)}</td>
+                                <td class="col-author">${escapeHtml(creatorName)}</td>
+                                <td class="col-date">${displayDate}</td>
+                                <td class="col-actions">
+                                    <button class="action-button delete-button" data-id="${article.id}" title="Удалить статью">
+                                        <i class="fas fa-trash-alt"></i> Удалить
+                                    </button>
+                                    <!-- Future Edit Button Placeholder -->
+                                </td>
+                            `;
+                                articleListBody.appendChild(row);
+                            });
+                        }
+                    } catch (error) {
+                        console.error("Ошибка загрузки статей:", error);
+                        loadingIndicator.style.display = "none";
+                        errorMessage.textContent = `Не удалось загрузить статьи: ${error.message}`;
+                        errorMessage.style.display = "block";
+                    }
+                }
+
+                // --- Handle Form Submission ---
+                uploadForm.addEventListener("submit", async function (event) {
+                    event.preventDefault();
+                    uploadButton.disabled = true;
+                    uploadButton.innerHTML =
+                        '<i class="fas fa-spinner fa-spin"></i> Загрузка...';
+                    uploadMessage.style.display = "none";
+
+                    const formData = new FormData(uploadForm);
+                    const selectedCategory = categorySelect.value;
+
+                    if (permissionLevel < 3 && selectedCategory === "general") {
+                        showMessage(
+                            uploadMessage,
+                            "Ошибка: Администраторы вашего уровня не могут создавать общие статьи.",
+                            false,
+                        );
+                        uploadButton.disabled = false;
+                        uploadButton.innerHTML =
+                            '<i class="fas fa-upload"></i> Загрузить статью';
+                        return;
+                    }
+                    formData.delete("team_id");
+
+                    try {
+                        const response = await fetch("/api/admin/kb_articles", {
+                            method: "POST",
+                            body: formData,
+                        });
+                        const result = await response.json();
+
+                        if (!response.ok) {
+                            let errorDetail =
+                                result.detail || `Ошибка ${response.status}`;
+                            if (Array.isArray(result.detail)) {
+                                errorDetail = result.detail
+                                    .map(
+                                        (err) =>
+                                            `${err.loc.join(".")}: ${err.msg}`,
+                                    )
+                                    .join("; ");
+                            }
+                            throw new Error(errorDetail);
+                        }
+
+                        showMessage(
+                            uploadMessage,
+                            `Статья "${result.title}" (${result.category.capitalize()}) успешно добавлена!`,
+                            true,
+                        );
+                        uploadForm.reset();
+                        categorySelect.value = "";
+                        await loadArticles();
+                    } catch (error) {
+                        console.error("Ошибка загрузки статьи:", error);
+                        showMessage(
+                            uploadMessage,
+                            `Ошибка: ${error.message}`,
+                            false,
+                        );
+                    } finally {
+                        uploadButton.disabled = false;
+                        uploadButton.innerHTML =
+                            '<i class="fas fa-upload"></i> Загрузить статью';
+                    }
+                });
+
+                // --- Handle Article Deletion ---
+                articleListBody.addEventListener(
+                    "click",
+                    async function (event) {
+                        const button = event.target.closest(".delete-button");
+                        if (button) {
+                            const articleId = button.dataset.id;
+                            const row = button.closest("tr");
+                            const articleTitle = row.cells[1].textContent;
+                            const articleCategory = row.cells[2].textContent;
+                            const articleTeam = row.cells[3].textContent;
+
+                            if (
+                                confirm(
+                                    `Вы уверены, что хотите удалить статью "${articleTitle}" (ID: ${articleId}, Категория: ${articleCategory}, Команда: ${articleTeam})? Это действие необратимо.`,
+                                )
+                            ) {
+                                button.disabled = true;
+                                button.innerHTML =
+                                    '<i class="fas fa-spinner fa-spin"></i> Удаление...';
+
+                                try {
+                                    const response = await fetch(
+                                        `/api/admin/kb_articles/${articleId}`,
+                                        {
+                                            method: "DELETE",
+                                        },
+                                    );
+
+                                    if (!response.ok) {
+                                        let errorMsg = `Ошибка ${response.status}`;
+                                        try {
+                                            const errorData =
+                                                await response.json();
+                                            errorMsg =
+                                                errorData.detail || errorMsg;
+                                        } catch (e) {
+                                            /* ignore */
+                                        }
+                                        throw new Error(errorMsg);
+                                    }
+
+                                    showMessage(
+                                        uploadMessage,
+                                        `Статья ID ${articleId} (${articleTitle}) успешно удалена.`,
+                                        true,
+                                    );
+                                    row.style.transition =
+                                        "opacity 0.3s ease-out";
+                                    row.style.opacity = "0";
+                                    setTimeout(() => row.remove(), 300);
+                                } catch (error) {
+                                    console.error(
+                                        "Ошибка удаления статьи:",
+                                        error,
+                                    );
+                                    showMessage(
+                                        uploadMessage,
+                                        `Ошибка удаления статьи ID ${articleId}: ${error.message}`,
+                                        false,
+                                    );
+                                    button.disabled = false;
+                                    button.innerHTML =
+                                        '<i class="fas fa-trash-alt"></i> Удалить';
+                                }
+                            }
+                        }
+                    },
+                );
+
+                // --- Utility to escape HTML ---
+                function escapeHtml(unsafe) {
+                    if (typeof unsafe !== "string")
+                        return unsafe === null || unsafe === undefined
+                            ? ""
+                            : String(unsafe);
+                    return unsafe
+                        .replace(/&/g, "&")
+                        .replace(/</g, "<")
+                        .replace(/>/g, ">")
+                        .replace(/'/g, "'");
+                }
+
+                // --- Capitalize String Prototype ---
+                if (!String.prototype.capitalize) {
+                    String.prototype.capitalize = function () {
+                        if (!this) return "";
+                        const lower = this.toLowerCase();
+                        return lower.charAt(0).toUpperCase() + lower.slice(1);
+                    };
+                }
+
+                // --- Initial Load ---
+                loadArticles();
+            });
+        </script>
+    </body>
+</html>

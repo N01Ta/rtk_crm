@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Заводчика - Заявки</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- Base Styles (Dark Theme First) --- */
+        :root {
+            --bg-primary: #212529; --bg-secondary: #343a40; --bg-tertiary: #495057;
+            --text-primary: #f8f9fa; --text-secondary: #adb5bd; --text-placeholder: #6c757d;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #495057;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.3); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.3); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.3); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.3);
+            --status-new-bg: rgba(13, 202, 240, 0.15); --status-new-text: #0dcaf0;
+            --status-processing-bg: rgba(255, 193, 7, 0.15); --status-processing-text: #ffc107;
+            --status-needs_rework-bg: rgba(255, 136, 0, 0.2); --status-needs_rework-text: #ff8800;
+            --status-needs_rework-glow: rgba(255, 136, 0, 0.5);
+            --status-completed-bg: rgba(25, 135, 84, 0.15); --status-completed-text: #198754;
+            --status-cancelled-bg: rgba(108, 117, 125, 0.15); --status-cancelled-text: #6c757d;
+            --status-included-bg: rgba(40, 167, 69, 0.2); --status-included-text: #28a745; --status-included-border: #28a745;
+            --status-not_included-bg: rgba(255, 193, 7, 0.2); --status-not_included-text: #ffc107; --status-not_included-border: #ffc107;
+            --status-set_included-bg: rgba(108, 117, 125, 0.2); --status-set_included-text: #6c757d; --status-set_included-border: #6c757d;
+            --modal-footer-bg: #495057;
+        }
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #e9ecef;
+            --text-primary: #212529; --text-secondary: #6c757d; --text-placeholder: #adb5bd;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #dee2e6;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.2); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.2); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.2); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.2);
+            --status-new-bg: rgba(13, 202, 240, 0.1); --status-new-text: #0a9eb8;
+            --status-processing-bg: rgba(255, 193, 7, 0.1); --status-processing-text: #d9a800;
+            --status-needs_rework-bg: rgba(255, 136, 0, 0.15); --status-needs_rework-text: #d97300;
+            --status-needs_rework-glow: rgba(255, 136, 0, 0.4);
+            --status-completed-bg: rgba(25, 135, 84, 0.1); --status-completed-text: #146c43;
+            --status-cancelled-bg: rgba(108, 117, 125, 0.1); --status-cancelled-text: #5a6268;
+            --status-included-bg: rgba(40, 167, 69, 0.15); --status-included-text: #218838; --status-included-border: #218838;
+            --status-not_included-bg: rgba(255, 193, 7, 0.15); --status-not_included-text: #e0a800; --status-not_included-border: #e0a800;
+            --status-set_included-bg: rgba(108, 117, 125, 0.15); --status-set_included-text: #5a6268; --status-set_included-border: #5a6268;
+            --modal-footer-bg: #e9ecef;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 1400px; margin: 20px auto; padding: 0 15px; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; margin-right: 5px;}
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 22px; font-weight: 600; color: var(--text-primary); margin: 0; flex-shrink: 0;}
+        .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex-grow: 1; justify-content: flex-start; }
+        .header-right { display: flex; align-items: center; gap: 10px; margin-left: auto; flex-shrink: 0; }
+        .filter-group { display: flex; align-items: center; gap: 8px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; padding: 0 8px; transition: border-color 0.2s ease, box-shadow 0.2s ease;}
+        .filter-group:focus-within { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .filter-group i { color: var(--text-secondary); font-size: 13px; }
+        .filter-input, .filter-select { background: none; border: none; border-radius: 6px; padding: 8px 4px; color: var(--text-primary); font-size: 14px; outline: none; width: 100%; min-width: 150px; cursor: text; height: 36px; }
+        .filter-select { cursor: pointer; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 10px; padding-right: 25px; }
+        [data-theme="light"] .filter-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .filter-input::placeholder { color: var(--text-placeholder); }
+        .action-button { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-decoration: none; height: 38px; }
+        .action-button:hover:not(:disabled) { background: var(--bg-tertiary); border-color: var(--border-focus-color); transform: translateY(-1px); box-shadow: 0 3px 8px var(--accent-glow); }
+        .action-button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+        .logout-btn { background: var(--danger-color); color: white; border-color: var(--danger-color); }
+        .logout-btn:hover { background: var(--danger-hover); border-color: var(--danger-hover); box-shadow: 0 3px 8px var(--danger-glow);}
+        .filter-btn { background: var(--info-color); color: white; border-color: var(--info-color); }
+        .filter-btn:hover { background: var(--info-hover); border-color: var(--info-hover); box-shadow: 0 3px 8px var(--info-glow);}
+
+        .theme-toggle-button { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0; }
+        .theme-toggle-button:hover { background: var(--bg-tertiary); border-color: var(--border-focus-color); transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); }
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon i { font-size: 16px; color: var(--text-secondary); transition: color 0.3s ease; margin: 0;}
+        .theme-toggle-button:hover .theme-toggle-icon i { color: var(--text-primary); }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.moon { display: block; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; }
+
+        #requests-container { column-gap: 20px; column-count: 1; width: 100%; }
+        @media (min-width: 992px) { #requests-container { column-count: 2; } }
+        @media (min-width: 1400px) { #requests-container { column-count: 3; } }
+        .request-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease; box-shadow: 0 2px 5px var(--shadow-color); display: inline-block; width: 100%; margin-bottom: 20px; break-inside: avoid; vertical-align: top; }
+        .request-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--shadow-color); border-color: var(--accent-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; background: rgba(255,255,255,0.03); position: relative; z-index: 1; flex-wrap: wrap; gap: 5px; }
+        [data-theme="light"] .card-header { background: rgba(0,0,0,0.02); }
+        .card-header-info { display: flex; flex-direction: column; flex-grow: 1; margin-right: 10px;}
+        .request-number { font-weight: 600; color: var(--text-primary); font-size: 15px; }
+        .operator-info { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+        .card-header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+        .status-badge { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 12px; white-space: nowrap; border: 1px solid transparent; pointer-events: none; display: inline-flex; align-items: center; gap: 5px; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+        .status-badge i { font-size: 1em; line-height: 1; margin-right: 3px; }
+        .status-NEW          { background-color: var(--status-new-bg); color: var(--status-new-text); border-color: var(--status-new-text); }
+        .status-PROCESSING   { background-color: var(--status-processing-bg); color: var(--status-processing-text); border-color: var(--status-processing-text); }
+        .status-NEEDS_REWORK { background-color: var(--status-needs_rework-bg); color: var(--status-needs_rework-text); border-color: var(--status-needs_rework-text); animation: pulse-glow 1.8s ease-in-out infinite; }
+        .status-COMPLETED    { background-color: var(--status-completed-bg); color: var(--status-completed-text); border-color: var(--status-completed-text); }
+        .status-CANCELLED    { background-color: var(--status-cancelled-bg); color: var(--status-cancelled-text); border-color: var(--status-cancelled-text); }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 3px 0px var(--status-needs_rework-glow); } 50% { box-shadow: 0 0 8px 2px var(--status-needs_rework-glow); } }
+        .status-PROCESSING i { animation: spin 1.5s linear infinite; }
+        .included-status-badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; margin-left: 5px; }
+        .included-status-INCLUDED     { background-color: var(--status-included-bg); color: var(--status-included-text); border-color: var(--status-included-border); }
+        .included-status-NOT_INCLUDED { background-color: var(--status-not_included-bg); color: var(--status-not_included-text); border-color: var(--status-not_included-border); }
+        .included-status-NONE         { background-color: var(--status-set_included-bg); color: var(--status-set_included-text); border-color: var(--status-set_included-border); }
+
+        .toggle-details-btn { background: none; border: none; color: var(--text-secondary); font-size: 16px; cursor: pointer; padding: 5px; transition: transform 0.3s ease; line-height: 1; }
+        .toggle-details-btn.expanded { transform: rotate(180deg); }
+        .copy-request-details-btn { background: none; border: none; color: var(--text-secondary); font-size: 15px; cursor: pointer; padding: 5px; transition: color 0.2s, transform 0.2s; line-height: 1; }
+        .copy-request-details-btn:hover { color: var(--accent-color); transform: scale(1.1); }
+        .copy-request-details-btn:disabled { color: var(--text-placeholder); cursor: not-allowed; transform: none; }
+
+
+        .card-body { padding: 0 15px; max-height: 0; opacity: 0; overflow: hidden; transition: max-height 0.35s ease-out, opacity 0.2s ease-out, padding 0.35s ease-out; }
+        .card-body.active { padding: 15px; max-height: 1500px; opacity: 1; transition: max-height 0.35s ease-in, opacity 0.3s ease-in 0.05s, padding 0.35s ease-in; overflow: visible; }
+        .card-body p { margin-bottom: 7px; line-height: 1.5; font-size: 13px; word-break: break-word; }
+        .card-body p strong { font-weight: 500; color: var(--text-secondary); margin-right: 5px; display: inline-block; min-width: 110px; }
+        [data-theme="light"] .card-body p strong { color: #555; }
+        .card-meta-info { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px dashed var(--border-color); }
+        .card-meta-info span { font-size: 12px; color: var(--text-secondary); }
+        .card-meta-info i { margin-right: 3px; color: var(--info-color); }
+        .card-admin-footer { padding: 10px 15px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: rgba(0,0,0,0.05); }
+        [data-theme="light"] .card-admin-footer { background: rgba(0,0,0,0.02); }
+        .admin-action-btn { background: var(--info-color); color: white; border: none; border-radius: 5px; padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .admin-action-btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+        .admin-action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .change-status-btn { background: var(--warning-color); color: #333; } .change-status-btn:hover:not(:disabled) { background: var(--warning-hover); box-shadow: 0 2px 6px var(--warning-glow); }
+        .set-included-status-btn { background-color: var(--status-set_included-bg); color: var(--status-set_included-text); border: 1px solid var(--status-set_included-border); }
+        .set-included-status-btn:hover:not(:disabled) { opacity: 0.9; box-shadow: 0 1px 4px rgba(108, 117, 125, 0.4); }
+        .set-included-status-btn.is-included { background-color: var(--status-included-bg); color: var(--status-included-text); border-color: var(--status-included-border); }
+        .set-included-status-btn.is-not-included { background-color: var(--status-not_included-bg); color: var(--status-not_included-text); border-color: var(--status-not_included-border); }
+
+        .comment-section { margin-top: 15px; padding-top: 10px; border-top: 1px dashed var(--border-color); }
+        .comment-section h4 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+        .comment-content { background: var(--bg-tertiary); border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.5; color: var(--text-primary); min-height: 35px; border: 1px solid var(--border-color); word-wrap: break-word; white-space: pre-wrap; }
+        [data-theme="light"] .comment-content { background: #f1f3f5; border-color: #e9ecef;}
+        .completion-details { margin-top: 15px; padding: 12px; border: 1px solid var(--status-completed-text); background: var(--status-completed-bg); border-radius: 6px; }
+        .completion-details p { margin-bottom: 5px; }
+        .completion-details p strong { color: var(--status-completed-text); font-weight: 600; }
+        .completion-details .comment-section { border-top: 1px dashed var(--status-completed-text); margin-top: 10px; padding-top: 8px;}
+        .completion-details .comment-section h4 { color: var(--status-completed-text); }
+        .completion-details .comment-section .comment-content { background: rgba(25, 135, 84, 0.1); border-color: rgba(25, 135, 84, 0.4); }
+        [data-theme="light"] .completion-details { border-color: var(--success-color); background: rgba(25, 135, 84, 0.05); }
+        [data-theme="light"] .completion-details p strong { color: var(--success-color); }
+        [data-theme="light"] .completion-details .comment-section { border-top-color: rgba(25, 135, 84, 0.4); }
+        [data-theme="light"] .completion-details .comment-section h4 { color: var(--success-color); }
+        [data-theme="light"] .completion-details .comment-section .comment-content { background: rgba(25, 135, 84, 0.08); border-color: rgba(25, 135, 84, 0.3); }
+        .no-requests { text-align: center; padding: 40px; color: var(--text-secondary); }
+        .no-requests i { margin-right: 8px; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0;  background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { width: 100%; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color); transform: scale(0.98); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; position: relative; display: flex; flex-direction: column; max-height: 90vh; overflow: auto; }
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .modal-title { font-size: 16px; font-weight: 600; margin: 0;}
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); }
+        .modal-body {
+            padding: 20px;
+            flex-grow: 1;
+            overflow-y: auto;   /* Должен включать скролл, если контент превышает высоту */
+            min-height: 0;      /* Важно для корректной работы overflow в flex-контейнере */
+            scrollbar-width: thin;
+            scrollbar-color: var(--text-secondary) var(--bg-tertiary); /* Используем --text-secondary */
+        }
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+        .modal-body::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+        .modal-body::-webkit-scrollbar-thumb {
+            background-color: var(--text-secondary); /* Используем --text-secondary */
+            border-radius: 4px;
+            border: 2px solid var(--bg-tertiary);
+        }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--border-color); background: var(--modal-footer-bg); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; flex-shrink: 0; }
+
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; }
+        .form-group:last-child { margin-bottom: 0; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 13px; font-weight: 500;}
+        .form-group label .required-star { color: var(--danger-color); margin-left: 2px;}
+        .form-select, .form-textarea, .form-input { width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-select:focus, .form-textarea:focus, .form-input:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .checkbox-group[disabled] { opacity: 0.5; pointer-events: none; }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 10px; padding-right: 30px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .form-select option { background-color: var(--bg-secondary); color: var(--text-primary); }
+        [data-theme="light"] .form-select option { background-color: #fff; color: var(--text-primary); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .modal-button { background: var(--accent-color); color: white; border-radius: 6px; padding: 9px 16px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; }
+        .modal-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+        .modal-button.modal-submit-button:disabled { background: #555; cursor: not-allowed; opacity: 0.7; transform: none;}
+        .modal-button.modal-cancel-button { background: var(--muted-color); } .modal-button.modal-cancel-button:hover { background: #5a6268; }
+        .checkbox-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; background: var(--bg-tertiary); padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; }
+        .checkbox-group label { display: flex; align-items: center; gap: 6px; background: none; padding: 4px; border-radius: 4px; cursor: pointer; transition: background-color 0.2s; font-size: 13px; }
+        .checkbox-group label:hover { background: var(--bg-secondary); }
+        .checkbox-group input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent-color); flex-shrink: 0; margin-right: 3px;}
+        .radio-group { display: flex; flex-direction: column; gap: 8px; }
+        .radio-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px;}
+        .radio-group input[type="radio"] { width: 15px; height: 15px; accent-color: var(--accent-color); flex-shrink: 0; margin-right: 3px;}
+
+        #status-modal .modal { max-width: 400px; } #rework-modal .modal { max-width: 550px; } #cancel-modal .modal { max-width: 550px; } #completed-modal .modal { max-width: 550px; } #included-status-modal .modal { max-width: 400px; } #filter-modal .modal { max-width: 600px; }
+        #filter-modal .filter-section { padding-bottom: 15px; margin-bottom: 15px; border-bottom: 1px dashed var(--border-color); } #filter-modal .filter-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        #filter-modal h4 { font-size: 14px; font-weight: 600; color: var(--text-secondary); margin-bottom: 10px; } #filter-modal #status-filter-options { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+        #filter-modal .sort-options label, #filter-modal .included-status-filter-options label { margin-bottom: 5px; }
+        #filter-modal .apply-filters-btn { background: var(--success-color); } #filter-modal .apply-filters-btn:hover { background: var(--success-hover); box-shadow: 0 3px 8px var(--success-glow);}
+        .filter-select-actions { display: flex; gap: 8px; margin-bottom: 8px; } .filter-select-actions button { font-size: 11px; padding: 3px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-tertiary); color: var(--text-secondary); transition: background 0.2s, color 0.2s; } .filter-select-actions button:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-focus-color);} .filter-select-actions button:disabled { opacity: 0.5; cursor: not-allowed; background: var(--bg-tertiary); color: var(--text-secondary); border-color: var(--border-color);}
+
+        #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1100; display: flex; flex-direction: column; gap: 10px; width: auto; max-width: 90%; align-items: center; }
+        .toast-notification { background-color: var(--success-color); color: white; padding: 12px 20px; border-radius: 6px; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s ease, transform 0.3s ease; white-space: pre-wrap; text-align: center; width: fit-content; transform: translateY(10px); }
+        .toast-notification.error { background-color: var(--danger-color); } .toast-notification.success { background-color: var(--success-color); }
+        .toast-notification.show { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 1199px) { .header-left { flex-basis: 100%; order: 2; justify-content: center; margin-top: 10px;} }
+        @media (max-width: 991px) {
+            .header { flex-direction: column; align-items: stretch; } .header-left { order: 2; margin-top: 15px; }
+            .header-right { order: 1; justify-content: space-between; width: 100%;} .header h1 { text-align: center; width: 100%; margin-bottom: 10px;}
+            .filter-input, .filter-select { min-width: 0; } .filter-group { flex-grow: 1; } .card-header { gap: 5px; } .card-header-info { margin-right: 5px; }
+            .card-header-actions { margin-left: 0; flex-basis: 100%; justify-content: space-between; margin-top: 8px; }
+            .modal { max-width: 95vw !important; font-size: 13px; }
+            #filter-modal #status-filter-options { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+         }
+        @media (max-width: 500px) {
+            #requests-container { column-count: 1; } .header-left { flex-direction: column; align-items: stretch; gap: 8px; }
+            .card-header-info { width: 100%; margin-bottom: 8px; } .card-header-actions { flex-basis: auto; margin-left: auto; margin-top: 0; }
+            .toggle-details-btn { order: 3; margin-left: 10px; } .status-badge { order: 2; }
+            #filter-modal #status-filter-options, .checkbox-group { grid-template-columns: 1fr; }
+            .modal-footer { flex-direction: column; gap: 8px; }
+            .modal-footer button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+             <h1>Панель Заводчика</h1>
+             <div class="header-left">
+                 <div class="filter-group">
+                     <i class="fas fa-users"></i>
+                     <select id="filter-team-id" class="filter-select">
+                         <option value="all">Все мои команды</option>
+                         {% for team in assigned_teams %}
+                         <option value="{{ team.id }}">{{ team.name }}</option>
+                         {% endfor %}
+                     </select>
+                 </div>
+                 <div class="filter-group"> <i class="fas fa-user"></i> <input type="search" id="filter-client-fio" class="filter-input" placeholder="ФИО клиента..."> </div>
+                 <div class="filter-group"> <i class="fas fa-headset"></i> <input type="search" id="filter-operator-fio" class="filter-input" placeholder="ФИО АП..."> </div>
+                 <div class="filter-group"> <i class="fas fa-id-card"></i> <input type="search" id="filter-completion-id" class="filter-input" placeholder="ID Заведенной..."> </div>
+                 <button class="action-button filter-btn" id="open-filter-modal-btn"> <i class="fas fa-filter"></i> Фильтры </button>
+             </div>
+             <div class="header-right">
+                 <button class="action-button logout-btn" id="logout-button"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+                 <button class="theme-toggle-button action-button" id="theme-toggle" title="Сменить тему">
+                    <div class="theme-toggle-icon sun"><i class="fas fa-sun"></i></div>
+                    <div class="theme-toggle-icon moon"><i class="fas fa-moon"></i></div>
+                 </button>
+             </div>
+        </div>
+
+        <div id="requests-container"> <div class="no-requests"><i class="fas fa-spinner fa-spin"></i> Загрузка заявок...</div> </div>
+    </div>
+
+    <!-- Modals (Filter, Status, Rework, Cancel, Completed, Included Status) -->
+    <div class="modal-overlay" id="filter-modal"> <div class="modal"> <form id="filter-form"> <div class="modal-header"> <h3 class="modal-title">Фильтры и Сортировка</h3> <button type="button" class="close-button" data-modal-id="filter-modal">×</button> </div> <div class="modal-body"> <div class="filter-section"> <h4>По Дню Создания</h4> <div class="form-group"> <label for="filter-day">День месяца</label> <select id="filter-day" class="form-select"> <option value="all">Все дни</option> </select> </div> </div> <div class="filter-section"> <h4>По Статусу Заявки</h4> <div class="filter-select-actions"> <button type="button" id="filter-status-select-all">Выбрать все</button> <button type="button" id="filter-status-deselect-all">Снять все</button> </div> <div id="status-filter-options" class="checkbox-group"></div> </div> <div class="filter-section"> <h4>По Наполнению <small>(только для 'Заведена')</small></h4> <div class="form-group"> <label>Наполнение</label> <div class="filter-select-actions"> <button type="button" id="filter-content-select-all" disabled>Выбрать все</button> <button type="button" id="filter-content-deselect-all" disabled>Снять все</button> </div> <div id="filter-completion-content" class="checkbox-group" disabled></div> </div> </div> <div class="filter-section"> <h4>По Статусу Включения <small>(для 'Заведена')</small></h4> <div class="included-status-filter-options radio-group" id="included-status-filter-options"> <label> <input type="radio" name="filter_included_status" value="all" checked> Все </label> {% for option in included_status_filter_options %} <label> <input type="radio" name="filter_included_status" value="{{ option.value }}"> {{ option.text }} </label> {% endfor %} </div> </div> <div class="filter-section"> <h4>Сортировка</h4> <div class="sort-options radio-group"> <label> <input type="radio" name="sort_order" value="created_at_desc" checked> Сначала новые </label> <label> <input type="radio" name="sort_order" value="created_at_asc"> Сначала старые </label> </div> </div> </div> <div class="modal-footer"> <button type="button" class="modal-button modal-cancel-button" data-modal-id="filter-modal">Закрыть</button> <button type="submit" class="modal-button apply-filters-btn modal-submit-button"> <i class="fas fa-check"></i> Применить </button> </div> </form> </div> </div>
+    <div class="modal-overlay" id="status-modal"> <div class="modal"> <form id="status-form"> <input type="hidden" id="status-modal-request-id"> <div class="modal-header"> <h3 class="modal-title">Изменить Статус Заявки <span id="status-modal-request-num"></span></h3> <button type="button" class="close-button" data-modal-id="status-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="new-status-select">Новый статус <span class="required-star">*</span></label> <select id="new-status-select" class="form-select" required> </select> </div> </div> <div class="modal-footer"><button type="button" class="modal-button modal-cancel-button" data-modal-id="status-modal">Отмена</button><button type="submit" class="modal-button modal-submit-button"> <i class="fas fa-arrow-right"></i> Далее </button> </div> </form> </div> </div>
+    <div class="modal-overlay" id="rework-modal"> <div class="modal"> <form id="rework-form"> <input type="hidden" id="rework-modal-request-id"> <input type="hidden" id="rework-modal-status" value="NEEDS_REWORK"> <div class="modal-header"> <h3 class="modal-title">Причина Доработки Заявки <span id="rework-modal-request-num"></span></h3> <button type="button" class="close-button" data-modal-id="rework-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="rework-notes">Комментарий для доработки <span class="required-star">*</span></label> <textarea id="rework-notes" class="form-textarea" rows="4" required placeholder="Укажите, что именно нужно исправить..."></textarea> </div> </div> <div class="modal-footer"> <button type="button" class="modal-button modal-cancel-button" data-modal-id="rework-modal">Отмена</button><button type="submit" class="modal-button modal-submit-button"> <i class="fas fa-check"></i> Отправить на Доработку </button> </div> </form> </div> </div>
+    <div class="modal-overlay" id="cancel-modal"> <div class="modal"> <form id="cancel-form"> <input type="hidden" id="cancel-modal-request-id"> <input type="hidden" id="cancel-modal-status" value="CANCELLED"> <div class="modal-header"> <h3 class="modal-title">Причина Отмены Заявки <span id="cancel-modal-request-num"></span></h3> <button type="button" class="close-button" data-modal-id="cancel-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="cancel-reason-select">Причина не завода <span class="required-star">*</span></label> <select id="cancel-reason-select" class="form-select" required> </select> </div> <div class="form-group"> <label for="cancel-admin-notes">Комментарий Заводчика (необязательно)</label> <textarea id="cancel-admin-notes" class="form-textarea" rows="3" placeholder="Дополнительный комментарий"></textarea> </div> </div> <div class="modal-footer"><button type="button" class="modal-button modal-cancel-button" data-modal-id="cancel-modal">Отмена</button><button type="submit" class="modal-button modal-submit-button"> <i class="fas fa-times"></i> Отменить Заявку </button> </div> </form> </div> </div>
+    <div class="modal-overlay" id="completed-modal"> <div class="modal"> <form id="completed-form"> <input type="hidden" id="completed-modal-request-id"> <input type="hidden" id="completed-modal-status" value="COMPLETED"> <div class="modal-header"> <h3 class="modal-title">Завершение Заявки <span id="completed-modal-request-num"></span></h3> <button type="button" class="close-button" data-modal-id="completed-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="completed-id-input">ID Заведенной заявки <span class="required-star">*</span></label> <input type="text" id="completed-id-input" class="form-input" required placeholder="Введите ID..."> </div> <div class="form-group"> <label>Наполнение <span class="required-star">*</span></label> <div id="completed-content-options" class="checkbox-group"> </div> </div> <div class="form-group"> <label for="completed-admin-notes">Комментарий Заводчика (необязательно)</label> <textarea id="completed-admin-notes" class="form-textarea" rows="3" placeholder="Дополнительный комментарий..."></textarea> </div> </div> <div class="modal-footer"> <button type="button" class="modal-button modal-cancel-button" data-modal-id="completed-modal">Отмена</button><button type="submit" class="modal-button modal-submit-button" style="background-color: var(--success-color)"> <i class="fas fa-check"></i> Завершить (Заведена) </button> </div> </form> </div> </div>
+    <div class="modal-overlay" id="included-status-modal"> <div class="modal"> <form id="included-status-form"> <input type="hidden" id="included-status-modal-request-id"> <div class="modal-header"> <h3 class="modal-title">Статус Включения Заявки <span id="included-status-modal-request-num"></span></h3> <button type="button" class="close-button" data-modal-id="included-status-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label>Установить статус:</label> <div class="radio-group"> <label> <input type="radio" name="included_status" value="INCLUDED" required> Включена </label> <label> <input type="radio" name="included_status" value="NOT_INCLUDED"> Не включена </label> </div> </div> </div> <div class="modal-footer"> <button type="button" class="modal-button modal-cancel-button" data-modal-id="included-status-modal">Отмена</button><button type="submit" class="modal-button modal-submit-button"> <i class="fas fa-check"></i> Сохранить </button> </div> </form> </div> </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // Constants for copy template keys from backend (will be used by JS)
+        // These are illustrative; the actual JS will define them or receive them differently.
+        // const COPY_FIELD_COMPLETION_ID = "ID заведенной заявки";
+        // const COPY_FIELD_COMPLETION_CONTENT = "Наполнение";
+        // const COPY_FIELD_CONNECTION_DATE_INTERVAL = "Дата1 временной промежуток 1";
+        // const COPY_FIELD_OPERATOR_FIO = "АП";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', () => {
+                const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            const logoutButton = document.getElementById('logout-button');
+            if (logoutButton) {
+                logoutButton.addEventListener('click', () => {
+                    if (confirm('Вы уверены, что хотите выйти из аккаунта?')) {
+                        document.cookie = "access_token_user=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                        window.location.href = "/login_zavodchik";
+                    }
+                });
+            }
+
+            const requestsContainer = document.getElementById('requests-container');
+            const filterTeamSelect = document.getElementById('filter-team-id');
+            const filterClientFioInput = document.getElementById('filter-client-fio');
+            const filterOperatorFioInput = document.getElementById('filter-operator-fio');
+            const filterCompletionIdInput = document.getElementById('filter-completion-id');
+            const openFilterModalButton = document.getElementById('open-filter-modal-btn');
+            const filterModal = document.getElementById('filter-modal'); const filterForm = document.getElementById('filter-form');
+            const statusModal = document.getElementById('status-modal'); const statusForm = document.getElementById('status-form');
+            const reworkModal = document.getElementById('rework-modal'); const reworkForm = document.getElementById('rework-form');
+            const cancelModal = document.getElementById('cancel-modal'); const cancelForm = document.getElementById('cancel-form');
+            const completedModal = document.getElementById('completed-modal'); const completedForm = document.getElementById('completed-form');
+            const includedStatusModal = document.getElementById('included-status-modal'); const includedStatusForm = document.getElementById('included-status-form');
+            const includedStatusModalRequestIdInput = document.getElementById('included-status-modal-request-id');
+            const includedStatusModalRequestNumSpan = document.getElementById('included-status-modal-request-num');
+            const filterDaySelect = document.getElementById('filter-day');
+            const statusFilterOptionsDiv = document.getElementById('status-filter-options');
+            const filterCompletionContentDiv = document.getElementById('filter-completion-content');
+            const filterStatusSelectAllBtn = document.getElementById('filter-status-select-all');
+            const filterStatusDeselectAllBtn = document.getElementById('filter-status-deselect-all');
+            const filterContentSelectAllBtn = document.getElementById('filter-content-select-all');
+            const filterContentDeselectAllBtn = document.getElementById('filter-content-deselect-all');
+            const statusModalRequestIdInput = document.getElementById('status-modal-request-id');
+            const statusModalRequestNumSpan = document.getElementById('status-modal-request-num');
+            const newStatusSelect = document.getElementById('new-status-select');
+            const reworkModalRequestIdInput = document.getElementById('rework-modal-request-id');
+            const reworkModalRequestNumSpan = document.getElementById('rework-modal-request-num');
+            const reworkNotesTextarea = document.getElementById('rework-notes');
+            const cancelModalRequestIdInput = document.getElementById('cancel-modal-request-id');
+            const cancelModalRequestNumSpan = document.getElementById('cancel-modal-request-num');
+            const cancelReasonSelect = document.getElementById('cancel-reason-select');
+            const cancelAdminNotesTextarea = document.getElementById('cancel-admin-notes');
+            const completedModalRequestIdInput = document.getElementById('completed-modal-request-id');
+            const completedModalRequestNumSpan = document.getElementById('completed-modal-request-num');
+            const completedIdInput = document.getElementById('completed-id-input');
+            const completedContentOptionsDiv = document.getElementById('completed-content-options');
+            const completedAdminNotesTextarea = document.getElementById('completed-admin-notes');
+            const toastContainer = document.getElementById('toast-container');
+
+            let currentRequests = [];
+            let currentFilterTeamId = filterTeamSelect.value || 'all';
+            let currentFilterClientFio = ''; let currentFilterOperatorFio = ''; let currentFilterCompletionId = '';
+            let currentFilterDay = 'all'; let currentFilterStatuses = [];
+            let currentFilterCompletionContent = []; let currentFilterIncludedStatus = 'all';
+            let currentSort = 'created_at_desc';
+            let debounceTimer;
+            const API_BASE_URL = '/zavodchik/api';
+
+            const statusListFromBackend = JSON.parse('{{ status_filter_options | default([]) | tojson | safe }}');
+            const completionContentOptionsFromBackend = JSON.parse('{{ completion_content_options | default([]) | tojson | safe }}');
+            const includedStatusListFromBackend = JSON.parse('{{ included_status_filter_options | default([]) | tojson | safe }}');
+            const cancelReasonOptionsFromBackend = JSON.parse('{{ cancel_reason_options | default([]) | tojson | safe }}');
+
+            const statusDisplayMap = statusListFromBackend.reduce((map, opt) => { map[opt.value] = opt.text; return map; }, {});
+            const statusIconMap = { "NEW": "fa-info-circle", "PROCESSING": "fa-spinner", "NEEDS_REWORK": "fa-pencil-alt", "COMPLETED": "fa-check", "CANCELLED": "fa-times", "default": "fa-question-circle" };
+            const includedStatusDisplayMap = includedStatusListFromBackend.reduce((map, opt) => { map[opt.value] = opt.text; return map; }, {});
+            const includedStatusIconMap = { "INCLUDED": "fa-check-circle", "NOT_INCLUDED": "fa-exclamation-circle", "NONE": "fa-question-circle" };
+            const includedStatusCssClassMap = { "INCLUDED": "included-status-INCLUDED", "NOT_INCLUDED": "included-status-NOT_INCLUDED", "NONE": "included-status-NONE" };
+            const videoExternalTypeMap = { "CYL_HD": "Цилиндрические/купольные HD", "HD_WIFI_SIREN": "HD с Wi-Fi и сиреной", "CYL_FULL_HD": "Цилиндрические/купольные Full HD", "FULL_HD_WIFI": "Full HD с Wi-Fi", "FULL_HD_ZOOM": "Full HD с приближением" };
+            const videoInternalTypeMap = { "HOME": "Домашние", "LOW": "Low камеры", "MEDIUM": "Medium камеры", "PREMIUM": "Premium камеры" };
+
+            // JS constants for copy template (match backend if possible, but primarily for JS use)
+            const JS_COPY_KEY_COMPLETION_ID = "ID заведенной заявки";
+            const JS_COPY_KEY_COMPLETION_CONTENT = "Наполнение";
+            const JS_COPY_KEY_CONNECTION_DATE_INTERVAL = "Дата1 временной промежуток 1";
+            const JS_COPY_KEY_OPERATOR_FIO = "АП";
+
+
+            const showToast = (message, isError = false, duration = 4000) => {
+                 if (!toastContainer) { alert(message); return; }
+                 const toastId = `toast-${Date.now()}`;
+                 const toastElement = document.createElement('div');
+                 toastElement.id = toastId;
+                 toastElement.className = `toast-notification ${isError ? 'error' : 'success'}`;
+                 toastElement.innerHTML = message.replace(/\n/g, '<br>');
+                 toastContainer.appendChild(toastElement);
+                 void toastElement.offsetWidth;
+                 toastElement.classList.add('show');
+                 setTimeout(() => {
+                     toastElement.classList.remove('show');
+                     setTimeout(() => { if (toastElement.parentNode) toastElement.remove(); }, 300);
+                 }, duration);
+            };
+            const escapeHTML = (unsafe) => unsafe?.toString().replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, "").replace(/'/g, "'") || "";
+
+            function initializeFilters() {
+                 filterDaySelect.innerHTML = '<option value="all">Все дни</option>'; for (let i = 1; i <= 31; i++) { filterDaySelect.appendChild(new Option(i, i)); }
+                 statusFilterOptionsDiv.innerHTML = ''; statusListFromBackend.forEach(status => { const label = document.createElement('label'); const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = status.value; checkbox.dataset.statusValue = status.value; checkbox.id = `status-filter-${status.value}`; checkbox.checked = true; checkbox.addEventListener('change', handleStatusFilterChange); label.appendChild(checkbox); label.appendChild(document.createTextNode(` ${status.text}`)); statusFilterOptionsDiv.appendChild(label); });
+                 filterCompletionContentDiv.innerHTML = ''; completionContentOptionsFromBackend.forEach(opt => { const label = document.createElement('label'); const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = opt.value; checkbox.id = `filter-content-${opt.value}`; checkbox.addEventListener('change', updateCurrentFilterCompletionContent); label.appendChild(checkbox); label.appendChild(document.createTextNode(` ${opt.text}`)); filterCompletionContentDiv.appendChild(label); });
+                 newStatusSelect.innerHTML = '<option value="" disabled selected>Выберите статус...</option>'; statusListFromBackend.forEach(status => { newStatusSelect.appendChild(new Option(status.text, status.value)); });
+                 cancelReasonSelect.innerHTML = '<option value="" disabled selected>Выберите причину...</option>'; cancelReasonOptionsFromBackend.forEach(opt => cancelReasonSelect.appendChild(new Option(opt.text, opt.value)));
+                 completedContentOptionsDiv.innerHTML = ''; completionContentOptionsFromBackend.forEach(opt => { const label = document.createElement('label'); const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.value = opt.value; checkbox.id = `complete-content-${opt.value}`; label.appendChild(checkbox); label.appendChild(document.createTextNode(` ${opt.text}`)); completedContentOptionsDiv.appendChild(label); });
+                 updateCurrentFilterStatuses(); toggleCompletionContentFilter();
+            }
+
+            async function fetchAndRenderRequests() {
+                const noReqMsg = requestsContainer.querySelector('.no-requests') || document.createElement('div');
+                if (!noReqMsg.parentNode) { noReqMsg.className = 'no-requests'; requestsContainer.innerHTML = ''; requestsContainer.appendChild(noReqMsg); }
+                noReqMsg.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Загрузка заявок...'; noReqMsg.style.display = 'block';
+
+                const params = new URLSearchParams();
+                if (currentFilterTeamId !== 'all') params.append('team_id', currentFilterTeamId);
+                if (currentFilterClientFio) params.append('client_fio', currentFilterClientFio);
+                if (currentFilterOperatorFio) params.append('operator_fio', currentFilterOperatorFio);
+                if (currentFilterCompletionId) params.append('completion_id', currentFilterCompletionId);
+                if (currentFilterDay !== 'all') params.append('day', currentFilterDay);
+                if (currentFilterStatuses.length > 0 && currentFilterStatuses.length < statusListFromBackend.length) { currentFilterStatuses.forEach(status => params.append('statuses', status)); }
+                if (currentFilterStatuses.length === 1 && currentFilterStatuses[0] === 'COMPLETED' && currentFilterCompletionContent.length > 0) { currentFilterCompletionContent.forEach(content => params.append('completion_content', content)); }
+                if (currentFilterIncludedStatus !== 'all') params.append('included_status', currentFilterIncludedStatus);
+                params.append('sort_by', currentSort);
+                const fetchUrl = `${API_BASE_URL}/connection_requests?${params.toString()}`;
+
+                try {
+                    const response = await fetch(fetchUrl);
+                    if (!response.ok) { throw new Error((await response.json().catch(()=>({}))).detail || response.statusText || `Ошибка ${response.status}`); }
+                    currentRequests = await response.json();
+                    renderRequests();
+                } catch (error) { console.error("Fetch error:", error); noReqMsg.innerHTML = `Ошибка: ${error.message}`; currentRequests = []; }
+            }
+
+            function renderRequests() {
+                 requestsContainer.innerHTML = '';
+                 if (currentRequests.length === 0) { requestsContainer.innerHTML = '<div class="no-requests">Заявки не найдены по вашим фильтрам.</div>'; return; }
+                 const formatDateTime = (dtStr, fmt={}) => { if (!dtStr) return '---'; try { return new Date(dtStr).toLocaleString('ru-RU', fmt); } catch (e) { return 'Неверная дата'; } };
+                 const formatConnectionDateTime = (d, i) => formatDateTime(d, { day: '2-digit', month: '2-digit', year: 'numeric' }) + ` ${i || '(Время не указ.)'}`;
+                 const formatSimpleDateTime = (dt) => formatDateTime(dt, { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+                 const generateEquipmentLine = (label, count, typeValue = null, typeMap = null) => { if ((count || 0) > 0) { let line = `<p><strong>${label}:</strong> ${count} шт.`; if (typeValue && typeMap && typeMap[typeValue]) line += ` (${escapeHTML(typeMap[typeValue])})`; else if (typeValue) line += ` (Тип: ${escapeHTML(typeValue)})`; line += `</p>`; return line; } return ''; };
+
+                 currentRequests.forEach(req => {
+                     const card = document.createElement('div'); card.className = 'request-card'; card.dataset.requestId = req.id; card.dataset.status = req.status; card.dataset.includedStatus = req.included_status || 'NONE';
+                     const statusText = statusDisplayMap[req.status] || req.status; const statusIcon = statusIconMap[req.status] || statusIconMap.default; const statusClass = `status-${req.status}`;
+                     const supervisorDisplay = req.supervisor?.fio ? `${escapeHTML(req.supervisor.fio)}${req.supervisor.phone_number ? ` (Тел: ${escapeHTML(req.supervisor.phone_number)})` : ''}` : 'Не назначен';
+                     const operatorName = req.operator?.fio || 'Неизвестный АП';
+                     const operatorTeamName = req.operator?.team?.name || 'Команда не указана';
+
+                     let includedStatusHTML = ''; if (req.status === 'COMPLETED') { const incStatus = req.included_status || 'NONE'; const incStatusText = includedStatusDisplayMap[incStatus] || 'Задать статус'; const incStatusIcon = includedStatusIconMap[incStatus] || includedStatusIconMap['NONE']; const incStatusCss = includedStatusCssClassMap[incStatus] || includedStatusCssClassMap['NONE']; includedStatusHTML = `<span class="status-badge included-status-badge ${incStatusCss}" style="display: ${incStatus === 'NONE' ? 'none' : 'inline-flex'};"> <i class="fas ${incStatusIcon}"></i> ${incStatusText} </span>`; } else { includedStatusHTML = `<span class="status-badge included-status-badge" style="display: none;"></span>`; }
+                     let completionHTML = ''; if (req.status === 'COMPLETED') { const contentList = Array.isArray(req.completion_content) ? req.completion_content.map(escapeHTML).join(', ') : (req.completion_content || '---'); completionHTML = `<div class="completion-details"> <p><strong>ID Заведенной:</strong> ${escapeHTML(req.completion_id || '---')}</p> <p><strong>Наполнение:</strong> ${contentList}</p> ${req.completion_admin_notes ? `<div class="comment-section"><h4>Комм. Заводчика (заверш.):</h4><div class="comment-content">${escapeHTML(req.completion_admin_notes).replace(/\n/g, '<br>')}</div></div>` : ''} </div>`; }
+                     let includedStatusButtonHTML = ''; if (req.status === 'COMPLETED') { const incStatus = req.included_status || 'NONE'; let btnText = 'Задать статус'; let btnIcon = 'fa-question-circle'; let btnClass = ''; if (incStatus === 'INCLUDED') { btnText = 'Не включать'; btnIcon = 'fa-times-circle'; btnClass = 'is-included'; } else if (incStatus === 'NOT_INCLUDED') { btnText = 'Включить'; btnIcon = 'fa-check-circle'; btnClass = 'is-not-included'; } includedStatusButtonHTML = `<button class="admin-action-btn set-included-status-btn ${btnClass}" data-request-id="${req.id}" data-current-included-status="${incStatus}" title="Изменить статус включения заявки" style="display: inline-flex;"> <i class="fas ${btnIcon}"></i> ${btnText} </button>`; } else { includedStatusButtonHTML = `<button class="admin-action-btn set-included-status-btn" data-request-id="${req.id}" data-current-included-status="NONE" style="display: none;"> <i class="fas fa-question-circle"></i> Задать статус </button>`; }
+                     const copyButtonHTML = req.status === 'COMPLETED' ? `<button type="button" class="copy-request-details-btn admin-action-btn" title="Скопировать данные заявки" data-request-id="${req.id}"><i class="fas fa-copy"></i></button>` : '';
+
+                     card.innerHTML = `
+                        <div class="card-header"> <div class="card-header-info"> <span class="request-number">Заявка № ${req.id}</span> <span class="operator-info">АП: ${escapeHTML(operatorName)}</span> </div> <div class="card-header-actions"> ${copyButtonHTML} <span class="status-badge ${statusClass}"> <i class="fas ${statusIcon}"></i> ${statusText} </span> ${includedStatusHTML} <button type="button" class="toggle-details-btn"><i class="fas fa-chevron-down"></i></button> </div> </div>
+                        <div class="card-body"> <div class="card-meta-info"> <span><i class="fas fa-file-alt"></i>${escapeHTML(req.request_type)}</span> <span><i class="fas fa-city"></i>${escapeHTML(req.city)}</span> <span><i class="fas fa-calendar-alt"></i>${formatSimpleDateTime(req.created_at)}</span> </div> <p><strong>ФИО клиента:</strong> ${escapeHTML(req.fio)}</p> <p><strong>Номер 1:</strong> ${escapeHTML(req.phone_number)}</p> ${req.phone_number2 ? `<p><strong>Номер 2:</strong> ${escapeHTML(req.phone_number2)}</p>` : ''} <p><strong>Адрес:</strong> ${escapeHTML(req.connection_address)}</p> <p><strong>Дата/Интервал 1:</strong> ${formatConnectionDateTime(req.connection_date1, req.connection_interval1)}</p> ${req.connection_date2 ? `<p><strong>Дата/Интервал 2:</strong> ${formatConnectionDateTime(req.connection_date2, req.connection_interval2)}</p>` : ''} <p><strong>Тариф:</strong> ${escapeHTML(req.tariff_name)}</p> <p><strong>Скорость:</strong> ${req.speed ? req.speed + ' Мбит/с' : '---'}</p> <p><strong>Источник:</strong> ${escapeHTML(req.request_source) || '---'}</p> <p><strong>Технология:</strong> ${escapeHTML(req.connection_type) || '---'}</p> <p><strong>Роутер:</strong> ${escapeHTML(req.router_option) || 'Нет'}</p> <p><strong>Приставка:</strong> ${escapeHTML(req.settopbox_option) || 'Нет'} ${req.settopbox_count > 0 ? '('+req.settopbox_count+' шт.)' : ''}</p> <p><strong>СИМ:</strong> ${escapeHTML(req.sim_option) || 'Нет'} ${req.sim_count > 0 ? '('+req.sim_count+' шт.)' : ''}</p> ${generateEquipmentLine('Видео (внешн.)', req.video_external_count, req.video_external_type, videoExternalTypeMap)} ${generateEquipmentLine('Видео (внутр.)', req.video_internal_count, req.video_internal_type, videoInternalTypeMap)} ${generateEquipmentLine('Маруся НЕО', req.speaker_neo_count)} ${generateEquipmentLine('Маруся мини', req.speaker_mini_count)} ${generateEquipmentLine('Маруся большая', req.speaker_bolshaya_count)} ${generateEquipmentLine('Маруся ПРО', req.speaker_pro_count)} <p><strong>Супервайзер:</strong> ${supervisorDisplay}</p> <p><strong>Коммент. АП:</strong> ${req.user_notes ? escapeHTML(req.user_notes) : 'Нет'}</p> ${req.admin_notes && req.status !== 'COMPLETED' ? `<div class="comment-section" data-type="admin-notes"><h4 style="color: ${req.status === 'NEEDS_REWORK' ? 'var(--status-needs_rework-text)' : 'var(--text-secondary)'}">Комм. Заводчика:</h4><div class="comment-content">${escapeHTML(req.admin_notes).replace(/\n/g, '<br>')}</div></div>` : ''} ${req.cancel_reason ? `<div class="comment-section" data-type="cancel-reason"><h4 style="color: var(--status-cancelled-text)">Причина не завода:</h4><div class="comment-content">${escapeHTML(req.cancel_reason)}</div></div>` : ''} ${completionHTML} ${req.included_status_updated_at ? `<p class="included-status-update-time"><small><i>Статус включения обновлен: ${formatSimpleDateTime(req.included_status_updated_at)}</i></small></p>` : ''} </div>
+                        <div class="card-admin-footer"> ${includedStatusButtonHTML} <button class="admin-action-btn change-status-btn" data-request-id="${req.id}" data-current-status="${req.status}"> <i class="fas fa-exchange-alt"></i> Изменить статус </button> </div>
+                    `;
+                     requestsContainer.appendChild(card);
+                 });
+            }
+
+            const openModal = (modalId) => document.getElementById(modalId)?.classList.add('active');
+            const closeModal = (modalId) => { const modal = document.getElementById(modalId); if (modal) { modal.classList.remove('active'); const form = modal.querySelector('form'); if (form) { form.reset(); form.querySelectorAll('textarea').forEach(ta => ta.value = ''); form.querySelectorAll('select').forEach(sel => { const ph = sel.querySelector('option[disabled][selected]'); if(ph) sel.value = ph.value; else if (sel.options.length > 0) sel.selectedIndex = 0; }); form.querySelectorAll('input[type="hidden"][id*="-request-id"]').forEach(inp => inp.value = ''); modal.querySelectorAll('[id*="-request-num"]').forEach(span => span.textContent = ''); if (modalId === 'completed-modal') completedContentOptionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false); if (modalId === 'included-status-modal') { const radios = includedStatusForm.elements['included_status']; if (radios) Array.from(radios).forEach(r => r.checked = false); } } } };
+            function setupModalListeners() { document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => { const mid = btn.closest('.modal-overlay')?.id; if(mid) btn.addEventListener('click', (e) => { e.preventDefault(); closeModal(mid); }); }); document.querySelectorAll('.modal-overlay').forEach(ov => { ov.addEventListener('click', (e) => { if (e.target === ov) closeModal(ov.id); }); }); window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const activeModal = document.querySelector('.modal-overlay.active'); if (activeModal) closeModal(activeModal.id); } }); }
+
+            function handleSearchInput() { clearTimeout(debounceTimer); debounceTimer = setTimeout(() => { currentFilterTeamId = filterTeamSelect.value; currentFilterClientFio = filterClientFioInput.value.toLowerCase().trim(); currentFilterOperatorFio = filterOperatorFioInput.value.toLowerCase().trim(); currentFilterCompletionId = filterCompletionIdInput.value.trim(); fetchAndRenderRequests(); }, 350); }
+            function updateCurrentFilterStatuses() { currentFilterStatuses = Array.from(statusFilterOptionsDiv.querySelectorAll('input:checked')).map(cb => cb.value); }
+            function updateCurrentFilterCompletionContent() { currentFilterCompletionContent = Array.from(filterCompletionContentDiv.querySelectorAll('input:checked')).map(cb => cb.value); }
+            function toggleCompletionContentFilter() { const completedCb = statusFilterOptionsDiv.querySelector('input[data-status-value="COMPLETED"]'); const onlyCompletedChecked = completedCb && completedCb.checked && currentFilterStatuses.length === 1; const contentGroup = document.getElementById('filter-completion-content'); const isDisabled = !onlyCompletedChecked; contentGroup.style.opacity = isDisabled ? '0.5' : '1'; contentGroup.style.pointerEvents = isDisabled ? 'none' : 'auto'; contentGroup.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.disabled = isDisabled); filterContentSelectAllBtn.disabled = isDisabled; filterContentDeselectAllBtn.disabled = isDisabled; if (isDisabled) { contentGroup.querySelectorAll('input:checked').forEach(cb => cb.checked = false); currentFilterCompletionContent = []; } }
+            function handleStatusFilterChange() { updateCurrentFilterStatuses(); toggleCompletionContentFilter(); }
+
+            filterTeamSelect.addEventListener('change', handleSearchInput);
+            openFilterModalButton.addEventListener('click', () => openModal('filter-modal'));
+            filterForm.addEventListener('submit', (e) => { e.preventDefault(); currentFilterDay = filterDaySelect.value; updateCurrentFilterStatuses(); updateCurrentFilterCompletionContent(); currentFilterIncludedStatus = filterForm.querySelector('input[name="filter_included_status"]:checked')?.value || 'all'; currentSort = filterForm.querySelector('input[name="sort_order"]:checked').value; closeModal('filter-modal'); fetchAndRenderRequests(); });
+            filterStatusSelectAllBtn.addEventListener('click', () => { statusFilterOptionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true); handleStatusFilterChange(); });
+            filterStatusDeselectAllBtn.addEventListener('click', () => { statusFilterOptionsDiv.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false); handleStatusFilterChange(); });
+            filterContentSelectAllBtn.addEventListener('click', () => { filterCompletionContentDiv.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => cb.checked = true); updateCurrentFilterCompletionContent(); });
+            filterContentDeselectAllBtn.addEventListener('click', () => { filterCompletionContentDiv.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => cb.checked = false); updateCurrentFilterCompletionContent(); });
+            [filterClientFioInput, filterOperatorFioInput, filterCompletionIdInput].forEach(inp => inp.addEventListener('input', handleSearchInput));
+
+            function setupCardActionListeners() {
+                requestsContainer.addEventListener('click', (e) => {
+                     const card = e.target.closest('.request-card'); if (!card) return;
+                     const header = e.target.closest('.card-header');
+                     const toggleBtn = e.target.closest('.toggle-details-btn');
+                     const changeStatusBtn = e.target.closest('.change-status-btn');
+                     const setIncludedStatusBtn = e.target.closest('.set-included-status-btn');
+                     const copyBtn = e.target.closest('.copy-request-details-btn');
+
+                     if (copyBtn) { handleCopyRequest(copyBtn.dataset.requestId); return; }
+                     if (toggleBtn || (header && !e.target.closest('button') && !e.target.closest('.status-badge'))) { toggleCardDetails(card.querySelector('.toggle-details-btn')); return; }
+                     if (changeStatusBtn) { handleChangeStatusClick(changeStatusBtn); return; }
+                     if (setIncludedStatusBtn) { handleSetIncludedStatusClick(setIncludedStatusBtn); return; }
+                 });
+             }
+            function toggleCardDetails(button) { if (!button) return; const card = button.closest('.request-card'); if (!card) return; const body = card.querySelector('.card-body'); const icon = button.querySelector('i'); if (!body || !icon) return; const isActive = body.classList.toggle('active'); button.classList.toggle('expanded', isActive); icon.classList.toggle('fa-chevron-down', !isActive); icon.classList.toggle('fa-chevron-up', isActive); if (isActive) { body.style.overflow = 'visible'; body.style.maxHeight = body.scrollHeight + "px"; setTimeout(() => { if (body.classList.contains('active')) body.style.maxHeight = 'none'; }, 350); } else { body.style.maxHeight = body.scrollHeight + "px"; body.style.overflow = 'hidden'; requestAnimationFrame(() => { body.style.maxHeight = '0'; body.style.paddingTop = '0'; body.style.paddingBottom = '0'; }); } }
+            function handleChangeStatusClick(button) { const requestId = button.dataset.requestId; const currentStatus = button.dataset.currentStatus; statusModalRequestIdInput.value = requestId; statusModalRequestNumSpan.textContent = `#${requestId}`; newStatusSelect.value = ""; Array.from(newStatusSelect.options).forEach(opt => { opt.disabled = (opt.value === currentStatus); opt.style.color = opt.disabled ? 'grey' : ''; }); openModal('status-modal'); }
+            function handleSetIncludedStatusClick(button) { const requestId = button.dataset.requestId; const currentIncludedStatus = button.dataset.currentIncludedStatus; includedStatusModalRequestIdInput.value = requestId; includedStatusModalRequestNumSpan.textContent = `#${requestId}`; const radios = includedStatusForm.elements['included_status']; if (currentIncludedStatus === 'INCLUDED') { const nir = Array.from(radios).find(r => r.value === 'NOT_INCLUDED'); if (nir) nir.checked = true; } else { const ir = Array.from(radios).find(r => r.value === 'INCLUDED'); if (ir) ir.checked = true; } if (!includedStatusForm.querySelector('input[name="included_status"]:checked') && radios?.length > 0) radios[0].checked = true; openModal('included-status-modal'); }
+
+            async function handleCopyRequest(requestId) {
+                const button = requestsContainer.querySelector(`.copy-request-details-btn[data-request-id="${requestId}"]`);
+                if (!button) return;
+                const originalIcon = button.innerHTML;
+                button.disabled = true; button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                showToast("Копирование данных...", false, 1500);
+                try {
+                    const response = await fetch(`${API_BASE_URL}/connection_requests/${requestId}/copy_details`);
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData.detail || `Ошибка ${response.status} при получении данных для копирования.`);
+                    }
+                    const details = await response.json();
+
+                    // Используем JS_COPY_KEY... константы, которые должны соответствовать ключам в `details`
+                    const lines = [
+                        details[JS_COPY_KEY_COMPLETION_ID] || 'Ошибка данных',
+                        details[JS_COPY_KEY_COMPLETION_CONTENT] || 'Ошибка данных',
+                        details[JS_COPY_KEY_CONNECTION_DATE_INTERVAL] || 'Ошибка данных',
+                        `${details[JS_COPY_KEY_OPERATOR_FIO] || 'Не загружено'} ИТМ 8` // Добавляем "ИТМ 8"
+                    ];
+                    const textToCopy = lines.join('\n');
+
+                    await navigator.clipboard.writeText(textToCopy);
+                    showToast('Данные скопированы в буфер обмена!');
+                } catch (error) {
+                    console.error("Copy error:", error);
+                    showToast(`Не удалось скопировать: ${error.message}`, true);
+                } finally {
+                    if(button) { // Проверяем, что кнопка все еще существует
+                        button.disabled = false; button.innerHTML = originalIcon;
+                    }
+                }
+            }
+
+
+            statusForm.addEventListener('submit', (e) => { e.preventDefault(); const rid = statusModalRequestIdInput.value; const nsv = newStatusSelect.value; if (!rid || !nsv) { showToast("Выберите новый статус.", true); return; }; closeModal('status-modal'); if (nsv === 'NEEDS_REWORK') { reworkModalRequestIdInput.value = rid; reworkModalRequestNumSpan.textContent = `#${rid}`; reworkNotesTextarea.value = ''; openModal('rework-modal'); reworkNotesTextarea.focus(); } else if (nsv === 'CANCELLED') { cancelModalRequestIdInput.value = rid; cancelModalRequestNumSpan.textContent = `#${rid}`; cancelReasonSelect.value = ''; cancelAdminNotesTextarea.value = ''; openModal('cancel-modal'); cancelReasonSelect.focus(); } else if (nsv === 'COMPLETED') { completedModalRequestIdInput.value = rid; completedModalRequestNumSpan.textContent = `#${rid}`; completedIdInput.value = ''; completedAdminNotesTextarea.value = ''; completedContentOptionsDiv.querySelectorAll('input').forEach(cb => cb.checked = false); openModal('completed-modal'); completedIdInput.focus(); } else { updateStatusOnServer(rid, nsv); } });
+            reworkForm.addEventListener('submit', async (e) => { e.preventDefault(); const rid = reworkModalRequestIdInput.value; const notes = reworkNotesTextarea.value.trim(); if (!rid || !notes) { showToast("Укажите причину доработки.", true); return; } const btn = e.submitter || reworkForm.querySelector('button[type="submit"]'); const origHtml = btn.innerHTML; btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Отправка...'; try { await updateStatusOnServer(rid, 'NEEDS_REWORK', { admin_notes: notes }); closeModal('rework-modal'); } catch (error) {} finally { btn.disabled=false; btn.innerHTML=origHtml; } });
+            cancelForm.addEventListener('submit', async (e) => { e.preventDefault(); const rid = cancelModalRequestIdInput.value; const reason = cancelReasonSelect.value; const adminNotes = cancelAdminNotesTextarea.value.trim(); if (!rid || !reason) { showToast("Выберите причину отмены.", true); return; } const btn = e.submitter || cancelForm.querySelector('button[type="submit"]'); const origHtml = btn.innerHTML; btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Отмена...'; const payload = { cancel_reason: reason }; if (adminNotes) payload.admin_notes = adminNotes; try { await updateStatusOnServer(rid, 'CANCELLED', payload); closeModal('cancel-modal'); } catch (error) {} finally { btn.disabled=false; btn.innerHTML=origHtml; } });
+            completedForm.addEventListener('submit', async (e) => { e.preventDefault(); const rid = completedModalRequestIdInput.value; const compId = completedIdInput.value.trim(); const selContent = Array.from(completedContentOptionsDiv.querySelectorAll('input:checked')).map(cb => cb.value); const compNotes = completedAdminNotesTextarea.value.trim(); if (!rid || !compId || selContent.length === 0) { showToast("Укажите ID Заведенной заявки и Наполнение.", true); return; } const btn = e.submitter || completedForm.querySelector('button[type="submit"]'); const origHtml = btn.innerHTML; btn.disabled=true; btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> Завершение...'; const payload = { completion_id: compId, completion_content: selContent }; if (compNotes) payload.completion_admin_notes = compNotes; try { await updateStatusOnServer(rid, 'COMPLETED', payload); closeModal('completed-modal'); } catch (error) {} finally { btn.disabled=false; btn.innerHTML=origHtml; } });
+            includedStatusForm.addEventListener('submit', async (e) => { e.preventDefault(); const rid = includedStatusModalRequestIdInput.value; const selIncStat = includedStatusForm.querySelector('input[name="included_status"]:checked')?.value; if (!rid || !selIncStat) { showToast("Выберите статус включения.", true); return; } const btn = e.submitter || includedStatusForm.querySelector('button[type="submit"]'); const origHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...'; try { await updateIncludedStatusOnServer(rid, selIncStat); closeModal('included-status-modal'); } catch (error) {} finally { btn.disabled = false; btn.innerHTML = origHtml; } });
+
+            async function updateStatusOnServer(requestId, newStatus, additionalData = {}) { const apiUrl = `${API_BASE_URL}/connection_requests/${requestId}/status`; const payload = { new_status: newStatus, ...additionalData }; const card = requestsContainer.querySelector(`.request-card[data-request-id="${requestId}"]`); const statusBtn = card?.querySelector('.change-status-btn'); const originalBtnHtml = statusBtn?.innerHTML; if(statusBtn) { statusBtn.disabled = true; statusBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; } showToast(`Обновление заявки №${requestId}...`, false, 1500); try { const response = await fetch(apiUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) { let eMsg = `Ошибка ${response.status}`; try { const eD = await response.json(); if (Array.isArray(eD.detail)) eMsg = eD.detail.map(e => `${e.loc?.slice(-1)[0] || 'Ошибка'}: ${e.msg}`).join('\n'); else eMsg = eD.detail || eMsg; } catch(_){ eMsg = response.statusText || eMsg; } throw new Error(eMsg); } const updatedRequest = await response.json(); showToast(`Статус заявки №${requestId} обновлен на "${statusDisplayMap[newStatus] || newStatus}".`); if (card) updateCardUI(card, updatedRequest); else await fetchAndRenderRequests(); } catch (error) { console.error(`Update status error ${requestId}:`, error); showToast(`Ошибка обновления статуса заявки №${requestId}:\n${error.message}`, true); if(statusBtn) { statusBtn.disabled = false; statusBtn.innerHTML = originalBtnHtml || '<i class="fas fa-exchange-alt"></i> Изменить статус'; } throw error; } }
+            async function updateIncludedStatusOnServer(requestId, newIncludedStatus) { const apiUrl = `${API_BASE_URL}/connection_requests/${requestId}/included_status`; const payload = { new_included_status: newIncludedStatus }; const card = requestsContainer.querySelector(`.request-card[data-request-id="${requestId}"]`); const incStatBtn = card?.querySelector('.set-included-status-btn'); const originalBtnHtml = incStatBtn?.innerHTML; if (incStatBtn) { incStatBtn.disabled = true; incStatBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; } showToast(`Обновление статуса включения для №${requestId}...`, false, 1500); try { const response = await fetch(apiUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }); if (!response.ok) { let eMsg = `Ошибка ${response.status}`; try { const eD = await response.json(); if (Array.isArray(eD.detail)) eMsg = eD.detail.map(e => `${e.loc?.slice(-1)[0] || 'Ошибка'}: ${e.msg}`).join('\n'); else eMsg = eD.detail || eMsg; } catch (_) { eMsg = response.statusText || eMsg; } throw new Error(eMsg); } const updatedRequest = await response.json(); showToast(`Статус включения для заявки №${requestId} обновлен на "${includedStatusDisplayMap[newIncludedStatus] || newIncludedStatus}".`); if (card) updateCardUI(card, updatedRequest); else await fetchAndRenderRequests(); } catch (error) { console.error(`Update included status error for ${requestId}:`, error); showToast(`Ошибка обновления статуса включения для №${requestId}:\n${error.message}`, true); if (incStatBtn) { incStatBtn.disabled = false; incStatBtn.innerHTML = originalBtnHtml || '<i class="fas fa-question-circle"></i> Задать статус'; } throw error; } }
+
+            function updateCardUI(cardElement, updatedData) {
+                if (!cardElement || !updatedData) return;
+                const escapeHTML = (str) => { const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; };
+                const formatSimpleDateTime = (dt) => { if (!dt) return '---'; try { return new Date(dt).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return 'Неверная дата'; } };
+                const generateEquipmentLineJS = (label, count, typeValue = null, typeMap = null) => { if ((count || 0) > 0) { let line = `<p><strong>${label}:</strong> ${count} шт.`; if (typeValue && typeMap && typeMap[typeValue]) line += ` (${escapeHTML(typeMap[typeValue])})`; else if (typeValue) line += ` (Тип: ${escapeHTML(typeValue)})`; line += `</p>`; return line; } return ''; };
+
+                const statusText = statusDisplayMap[updatedData.status] || updatedData.status; const statusIcon = statusIconMap[updatedData.status] || statusIconMap.default; const statusClass = `status-${updatedData.status}`;
+                const badge = cardElement.querySelector('.card-header-actions .status-badge:not(.included-status-badge)'); if(badge) { badge.className = `status-badge ${statusClass}`; badge.innerHTML = `<i class="fas ${statusIcon}"></i> ${statusText}`; }
+                cardElement.dataset.status = updatedData.status;
+                const statusBtn = cardElement.querySelector('.change-status-btn'); if (statusBtn) { statusBtn.dataset.currentStatus = updatedData.status; statusBtn.disabled = false; statusBtn.innerHTML = '<i class="fas fa-exchange-alt"></i> Изменить статус'; }
+
+                // Update or Add/Remove Copy Button
+                let copyBtnHeader = cardElement.querySelector('.card-header-actions .copy-request-details-btn');
+                if (updatedData.status === 'COMPLETED') {
+                    if (!copyBtnHeader) {
+                        copyBtnHeader = document.createElement('button'); copyBtnHeader.type = 'button'; copyBtnHeader.className = 'copy-request-details-btn admin-action-btn'; copyBtnHeader.title = 'Скопировать данные заявки'; copyBtnHeader.innerHTML = '<i class="fas fa-copy"></i>';
+                        const firstStatusBadge = cardElement.querySelector('.card-header-actions .status-badge');
+                        if(firstStatusBadge) firstStatusBadge.before(copyBtnHeader); else cardElement.querySelector('.card-header-actions .toggle-details-btn').before(copyBtnHeader);
+                    }
+                    copyBtnHeader.dataset.requestId = updatedData.id; // Ensure request ID is set/updated
+                } else { if (copyBtnHeader) copyBtnHeader.remove(); }
+
+
+                const includedStatusBadge = cardElement.querySelector('.card-header-actions .included-status-badge'); const setIncludedStatusBtn = cardElement.querySelector('.set-included-status-btn');
+                if (updatedData.status === 'COMPLETED') { const incStatus = updatedData.included_status || 'NONE'; cardElement.dataset.includedStatus = incStatus; if (includedStatusBadge) { const incStatusText = includedStatusDisplayMap[incStatus] || 'Задать статус'; const incStatusIcon = includedStatusIconMap[incStatus] || includedStatusIconMap['NONE']; const incStatusCss = includedStatusCssClassMap[incStatus] || includedStatusCssClassMap['NONE']; includedStatusBadge.className = `status-badge included-status-badge ${incStatusCss}`; includedStatusBadge.innerHTML = `<i class="fas ${incStatusIcon}"></i> ${incStatusText}`; includedStatusBadge.style.display = 'inline-flex'; } if (setIncludedStatusBtn) { let btnText = 'Задать статус'; let btnIcon = 'fa-question-circle'; let btnClass = ''; if (incStatus === 'INCLUDED') { btnText = 'Не включать'; btnIcon = 'fa-times-circle'; btnClass = 'is-included'; } else if (incStatus === 'NOT_INCLUDED') { btnText = 'Включить'; btnIcon = 'fa-check-circle'; btnClass = 'is-not-included'; } setIncludedStatusBtn.className = `admin-action-btn set-included-status-btn ${btnClass}`; setIncludedStatusBtn.dataset.currentIncludedStatus = incStatus; setIncludedStatusBtn.innerHTML = `<i class="fas ${btnIcon}"></i> ${btnText}`; setIncludedStatusBtn.disabled = false; setIncludedStatusBtn.style.display = 'inline-flex'; }
+                } else { cardElement.dataset.includedStatus = 'NONE'; if (includedStatusBadge) includedStatusBadge.style.display = 'none'; if (setIncludedStatusBtn) setIncludedStatusBtn.style.display = 'none'; }
+
+                const body = cardElement.querySelector('.card-body');
+                if (body) {
+                    let adminNotesSection = body.querySelector('.comment-section[data-type="admin-notes"]'); let cancelReasonSection = body.querySelector('.comment-section[data-type="cancel-reason"]'); let completionDetailsSection = body.querySelector('.completion-details'); let includedTimePara = body.querySelector('.included-status-update-time');
+                    if (updatedData.status !== 'COMPLETED') {
+                        if (updatedData.admin_notes) { if (!adminNotesSection) { adminNotesSection = document.createElement('div'); adminNotesSection.className = 'comment-section'; adminNotesSection.dataset.type = 'admin-notes'; body.appendChild(adminNotesSection); } const noteColor = updatedData.status === 'NEEDS_REWORK' ? 'var(--status-needs_rework-text)' : 'var(--text-secondary)'; adminNotesSection.innerHTML = `<h4 style="color: ${noteColor}">Комм. Заводчика:</h4><div class="comment-content">${escapeHTML(updatedData.admin_notes).replace(/\n/g, '<br>')}</div>`; adminNotesSection.style.display = ''; } else if (adminNotesSection) { adminNotesSection.style.display = 'none'; }
+                        if (updatedData.cancel_reason) { if (!cancelReasonSection) { cancelReasonSection = document.createElement('div'); cancelReasonSection.className = 'comment-section'; cancelReasonSection.dataset.type = 'cancel-reason'; body.appendChild(cancelReasonSection); } cancelReasonSection.innerHTML = `<h4 style="color: var(--status-cancelled-text)">Причина не завода:</h4><div class="comment-content">${escapeHTML(updatedData.cancel_reason)}</div>`; cancelReasonSection.style.display = ''; } else if (cancelReasonSection) { cancelReasonSection.style.display = 'none'; }
+                        if (completionDetailsSection) completionDetailsSection.style.display = 'none';
+                    } else {
+                        if (adminNotesSection) adminNotesSection.style.display = 'none'; if (cancelReasonSection) cancelReasonSection.style.display = 'none';
+                        if (!completionDetailsSection) { completionDetailsSection = document.createElement('div'); completionDetailsSection.className = 'completion-details'; body.appendChild(completionDetailsSection); } const contentList = Array.isArray(updatedData.completion_content) ? updatedData.completion_content.map(escapeHTML).join(', ') : (updatedData.completion_content || '---'); completionDetailsSection.innerHTML = `<p><strong>ID Заведенной:</strong> ${escapeHTML(updatedData.completion_id || '---')}</p> <p><strong>Наполнение:</strong> ${contentList}</p> ${updatedData.completion_admin_notes ? `<div class="comment-section"><h4>Комм. Заводчика (заверш.):</h4><div class="comment-content">${escapeHTML(updatedData.completion_admin_notes).replace(/\n/g, '<br>')}</div></div>` : ''} `; completionDetailsSection.style.display = '';
+                    }
+                    if (updatedData.included_status_updated_at) { if (!includedTimePara) { includedTimePara = document.createElement('p'); includedTimePara.className = 'included-status-update-time'; body.appendChild(includedTimePara); } includedTimePara.innerHTML = `<small><i>Статус включения обновлен: ${formatSimpleDateTime(updatedData.included_status_updated_at)}</i></small>`; includedTimePara.style.display = ''; } else if (includedTimePara) { includedTimePara.style.display = 'none'; }
+                    if (body.classList.contains('active')) { body.style.maxHeight = 'none'; requestAnimationFrame(() => { const scrollHeight = body.scrollHeight; body.style.maxHeight = scrollHeight + "px"; setTimeout(() => { if (body.classList.contains('active')) body.style.maxHeight = 'none'; }, 50); }); }
+                }
+            }
+
+            initializeFilters(); setupModalListeners(); setupCardActionListeners(); fetchAndRenderRequests();
+        });
+    </script>
+</body>
+</html>

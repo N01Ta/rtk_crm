@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои Заявки на Подключение</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- Base Styles --- */
+        :root {
+            /* Dark Theme */
+            --bg-primary: #212529; --bg-secondary: #343a40; --bg-tertiary: #495057;
+            --text-primary: #f8f9fa; --text-secondary: #adb5bd; --text-placeholder: #6c757d;
+            --accent-color: #6777ef; --accent-hover: #5062d3;
+            --border-color: #495057; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.3); --accent-glow: rgba(103, 119, 239, 0.2);
+            --danger-color: #dc3545; --danger-hover: #c82333; --danger-glow: rgba(220, 53, 69, 0.3);
+            --success-color: #28a745; --success-hover: #218838; --success-glow: rgba(40, 167, 69, 0.3);
+            --warning-color: #ffc107; --warning-hover: #e0a800; --warning-glow: rgba(255, 193, 7, 0.3);
+            --info-color: #17a2b8; --info-hover: #138496;
+            --processing-color: var(--warning-color); --muted-color: #6c757d;
+
+            /* Status Specific Colors */
+            --status-new-bg: rgba(255, 193, 7, 0.15); /* warning */
+            --status-new-text: #ffc107;
+            --status-processing-bg: rgba(255, 193, 7, 0.15); /* warning */
+            --status-processing-text: #ffc107;
+            --status-needs_rework-bg: rgba(255, 165, 0, 0.2); /* Orange */
+            --status-needs_rework-text: #ffa500;
+            --status-needs_rework-glow: rgba(255, 165, 0, 0.5);
+            --status-completed-bg: rgba(40, 167, 69, 0.15); /* success */
+            --status-completed-text: #28a745;
+            --status-cancelled-bg: rgba(220, 53, 69, 0.15); /* danger */
+            --status-cancelled-text: #dc3545;
+
+            --modal-footer-bg: #495057;
+        }
+        [data-theme="light"] {
+             /* Light Theme */
+            --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #e9ecef;
+            --text-primary: #212529; --text-secondary: #6c757d; --text-placeholder: #adb5bd;
+            --accent-color: #007bff; --accent-hover: #0056b3;
+            --border-color: #dee2e6; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.1); --accent-glow: rgba(0, 123, 255, 0.2);
+            --danger-color: #dc3545; --danger-hover: #c82333; --danger-glow: rgba(220, 53, 69, 0.2);
+            --success-color: #28a745; --success-hover: #218838; --success-glow: rgba(40, 167, 69, 0.2);
+            --warning-color: #ffc107; --warning-hover: #e0a800; --warning-glow: rgba(255, 193, 7, 0.2);
+            --info-color: #17a2b8; --info-hover: #117a8b;
+            --processing-color: var(--warning-color); --muted-color: #6c757d;
+
+            /* Status Specific Colors (Light Theme) */
+            --status-new-bg: rgba(255, 193, 7, 0.1); /* warning */
+            --status-new-text: #d98e00; /* Darker yellow/orange */
+            --status-processing-bg: rgba(255, 193, 7, 0.1); /* warning */
+            --status-processing-text: #d98e00;
+            --status-needs_rework-bg: rgba(255, 165, 0, 0.15); /* Orange */
+            --status-needs_rework-text: #cc8400; /* Darker orange */
+            --status-needs_rework-glow: rgba(255, 165, 0, 0.4);
+            --status-completed-bg: rgba(40, 167, 69, 0.1); /* success */
+            --status-completed-text: #1e7e34; /* Darker green */
+            --status-cancelled-bg: rgba(220, 53, 69, 0.1); /* danger */
+            --status-cancelled-text: #a51e2b; /* Darker red */
+
+             --modal-footer-bg: #e9ecef;
+        }
+        /* --- Base Element Styling --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 1300px; margin: 20px auto; padding: 0 15px; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; }
+
+        /* --- Header --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 22px; font-weight: 600; color: var(--text-primary); margin: 0; }
+        .header-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .header-right { display: flex; align-items: center; gap: 15px; margin-left: auto; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); text-decoration: none; }
+        .action-button:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
+        .action-button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+        .create-btn { background: var(--success-color); } .create-btn:hover { background: var(--success-hover); box-shadow: 0 3px 8px var(--success-glow); }
+        .back-btn { background: var(--muted-color); } .back-btn:hover { background: #5a6268; }
+
+        /* --- Filter/Sort Select Styling --- */
+        .filter-select, .sort-select {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            outline: none;
+            min-width: 150px;
+            cursor: pointer;
+            appearance: none; /* Remove default arrow */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 10px;
+            padding-right: 30px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            /* Default (Dark Theme) SVG Arrow */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        }
+        .filter-select:focus, .sort-select:focus {
+            border-color: var(--border-focus-color);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        /* Light Theme Specific SVG Arrow */
+        [data-theme="light"] .filter-select,
+        [data-theme="light"] .sort-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        }
+
+        .theme-toggle-button { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-tertiary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 16px; height: 16px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 12px; height: 12px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 3px 1px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 12px; height: 12px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* --- Request Cards Container (Using CSS Columns) --- */
+        #requests-container {
+            column-gap: 20px; /* Horizontal gap between columns */
+            column-count: 1;  /* Default: 1 column */
+            width: 100%;
+
+        }
+        /* Responsive Columns */
+        @media (min-width: 768px) { #requests-container { column-count: 1; } }
+        @media (min-width: 1100px) { #requests-container { column-count: 2; } }
+         @media (min-width: 1400px) { #requests-container { column-count: 3; } }
+
+        .request-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+            box-shadow: 0 2px 5px var(--shadow-color);
+            display: inline-block; /* Needed for columns */
+            width: 100%;          /* Fill column width */
+            margin-bottom: 20px; /* Vertical gap between cards */
+            break-inside: avoid; /* Prevent card from breaking across columns */
+            vertical-align: top; /* Ensure cards align nicely if heights vary slightly */
+        }
+        .request-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-color);
+            border-color: var(--accent-color);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            background: rgba(255,255,255,0.03);
+            position: relative;
+            z-index: 1;
+        }
+        [data-theme="light"] .card-header { background: rgba(0,0,0,0.02); }
+        .request-number { font-weight: 600; color: var(--text-primary); font-size: 15px; pointer-events: none; margin-right: 10px; }
+
+        /* Status Badge Styling */
+        .status-badge {
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+            border: 1px solid transparent;
+            pointer-events: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+            margin-right: 8px; /* Added margin to separate from copy button */
+        }
+        .status-badge i {
+             font-size: 1em;
+             line-height: 1;
+        }
+
+        /* Specific Status Styles */
+        .status-new { background-color: var(--status-new-bg); color: var(--status-new-text); border-color: var(--status-new-text); }
+        .status-processing { background-color: var(--status-processing-bg); color: var(--status-processing-text); border-color: var(--status-processing-text); }
+        .status-needs-rework { background-color: var(--status-needs_rework-bg); color: var(--status-needs_rework-text); border-color: var(--status-needs_rework-text); animation: pulse-glow 1.8s ease-in-out infinite; }
+        .status-completed { background-color: var(--status-completed-bg); color: var(--status-completed-text); border-color: var(--status-completed-text); }
+        .status-cancelled { background-color: var(--status-cancelled-bg); color: var(--status-cancelled-text); border-color: var(--status-cancelled-text); }
+
+        /* Animations */
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse-glow {
+             0%, 100% { box-shadow: 0 0 3px 0px var(--status-needs_rework-glow); }
+             50% { box-shadow: 0 0 8px 2px var(--status-needs_rework-glow); }
+        }
+        /* Apply spin animation to icons in specific statuses */
+        .status-new i, .status-processing i { animation: spin 1.5s linear infinite; }
+
+        .copy-request-btn {
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 14px; /* Adjusted for better visibility */
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease, transform 0.2s ease;
+            line-height: 1;
+            margin-left: 5px;
+        }
+        .copy-request-btn:hover {
+            color: var(--accent-color);
+            transform: scale(1.1);
+        }
+
+        .toggle-details-btn {
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 16px; cursor: pointer; padding: 5px;
+            transition: transform 0.3s ease; line-height: 1; margin-left: auto; /* Push to the right */
+        }
+        .toggle-details-btn.expanded { transform: rotate(180deg); }
+
+        .card-body { padding: 0 15px; max-height: 0; opacity: 0; overflow-y: auto; transition: max-height 0.35s ease-out, opacity 0.2s ease-out, padding 0.35s ease-out; }
+        .card-body.active { padding: 15px; max-height: 1500px; opacity: 1; transition: max-height 0.35s ease-in, opacity 0.3s ease-in 0.05s, padding 0.35s ease-in; }
+        .card-body p { margin-bottom: 7px; line-height: 1.5; font-size: 13px; word-break: break-word; }
+        .card-body p strong { font-weight: 500; color: var(--text-secondary); margin-right: 5px; display: inline-block; min-width: 100px; }
+        [data-theme="light"] .card-body p strong { color: #666; }
+
+        .card-footer { padding: 15px; border-top: 1px solid var(--border-color); display: none; }
+        .card-footer.visible { display: block; background: rgba(0,0,0,0.05); }
+        [data-theme="light"] .card-footer.visible { background: rgba(0,0,0,0.02); }
+        .comment-section { margin-bottom: 15px; }
+        .comment-section h4 { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; }
+        .comment-content { background: var(--bg-tertiary); border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.5; color: var(--text-primary); min-height: 35px; border: 1px solid var(--border-color);}
+        [data-theme="light"] .comment-content { background: #f1f3f5; border-color: #e9ecef;}
+        .footer-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .edit-request-btn { background: var(--warning-color); color: #212529; padding: 6px 12px; font-size: 13px; border-radius: 6px; }
+        .edit-request-btn:hover { background: var(--warning-hover); box-shadow: 0 2px 6px var(--warning-glow); }
+        .no-requests { text-align: center; padding: 40px; color: var(--text-secondary); }
+
+        /* --- Modal Styles --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { width: 100%; max-width: 98vw; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color); transform: scale(0.98); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; position: relative; max-height: 95vh; display: flex; flex-direction: column; }
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; overflow-y: auto;}
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0; border-bottom: 1px solid var(--border-color); padding: 15px 20px; flex-shrink: 0; }
+        .modal-title { font-size: 18px; font-weight: 600; }
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); }
+        .modal-body { padding: 15px 20px; overflow-y: auto; flex-grow: 1; }
+        .modal-footer { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; border-top: 1px solid var(--border-color); padding: 15px 20px; background: var(--modal-footer-bg); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+        .form-section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);}
+        .form-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0;}
+        .form-section-title { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px dashed var(--border-color); }
+        .form-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px 15px; }
+        .form-group { margin-bottom: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+        .form-group.col-span-1 { grid-column: span 1; } .form-group.col-span-2 { grid-column: span 2; } .form-group.col-span-3 { grid-column: span 3; } .form-group.col-span-4 { grid-column: span 4; } .form-group.col-span-5 { grid-column: span 5; } .form-group.col-span-6 { grid-column: span 6; } .form-group.col-span-7 { grid-column: span 7; } .form-group.col-span-8 { grid-column: span 8; } .form-group.col-span-9 { grid-column: span 9; } .form-group.col-span-10 { grid-column: span 10; } .form-group.col-span-11 { grid-column: span 11; } .form-group.col-span-12 { grid-column: span 12; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 12px; font-weight: 400;}
+        .form-group label .required-star { color: var(--danger-color); }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-input[type="date"] { color-scheme: dark; padding: 7px 12px; }
+        [data-theme="light"] .form-input[type="date"] { color-scheme: light; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 10px; padding-right: 30px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .form-select option { background-color: var(--bg-secondary); color: var(--text-primary); }
+        [data-theme="light"] .form-select option { background-color: #fff; color: var(--text-primary); }
+        .form-textarea { min-height: 60px; resize: vertical; }
+        .equipment-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 15px; align-items: flex-start; margin-top: 10px; }
+        .equipment-item { display: flex; flex-direction: column; }
+        .equipment-item label.group-label { font-weight: 500; margin-bottom: 6px; display: block; text-align: center; font-size: 13px; color: var(--text-primary); }
+        .equipment-item .form-select { margin-bottom: 8px; }
+        .checkbox-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .checkbox-item { display: flex; flex-direction: column; }
+        .checkbox-group { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: none; border: none;}
+        .checkbox-group input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent-color); cursor: pointer; margin-right: 4px;}
+        .checkbox-group label { margin-bottom: 0; cursor: pointer; color: var(--text-primary); font-size: 13px; font-weight: 400;}
+        .quantity-group { display: none; margin-top: 5px; }
+        .quantity-group.visible { display: block; }
+        .quantity-group label { font-size: 10px; text-align: left; color: var(--text-secondary); margin-bottom: 3px;}
+        .quantity-input { width: 100%; text-align: center; padding: 5px 8px; font-size: 13px; -moz-appearance: textfield; }
+        .quantity-input::-webkit-outer-spin-button, .quantity-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .video-type-group { display: none; margin-top: 8px; }
+        .video-type-group.visible { display: block; }
+        .video-type-group label { font-size: 10px; text-align: left; color: var(--text-secondary); margin-bottom: 3px; display: block; }
+        .video-type-group .form-select { margin-bottom: 0; }
+
+
+        .modal-submit-button { background: var(--accent-color); padding: 10px 20px; font-size: 15px; }
+        .modal-submit-button:hover { background: var(--accent-hover); }
+        .modal-cancel-button { background: var(--muted-color); padding: 10px 20px; font-size: 15px;} .modal-cancel-button:hover { background: #5a6268; }
+
+        /* --- Responsive (Modal Form Grid & General) --- */
+        @media (max-width: 1600px) {
+             .form-grid { grid-template-columns: repeat(8, 1fr); } .form-group.col-span-12 { grid-column: span 8; } .form-group.col-span-6 { grid-column: span 4; } .form-group.col-span-4 { grid-column: span 2; } .form-group.col-span-3 { grid-column: span 2; }
+             .equipment-grid { grid-template-columns: repeat(4, 1fr); }
+        }
+         @media (max-width: 1200px) {
+            .form-grid { grid-template-columns: repeat(6, 1fr); } .form-group.col-span-12, .form-group.col-span-8 { grid-column: span 6; } .form-group.col-span-6, .form-group.col-span-4 { grid-column: span 3; } .form-group.col-span-3 { grid-column: span 2; } .equipment-grid { grid-template-columns: repeat(3, 1fr); }
+         }
+        @media (max-width: 992px) {
+            .form-grid { grid-template-columns: repeat(4, 1fr); } .form-group.col-span-12, .form-group.col-span-8, .form-group.col-span-6 { grid-column: span 4; } .form-group.col-span-4, .form-group.col-span-3 { grid-column: span 2; } .equipment-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 768px) {
+             .header { flex-direction: column; align-items: stretch; } .header-left { order: 2; margin-top: 15px; justify-content: center;} .header-right { order: 1; justify-content: space-between; } .header h1 { text-align: center; width: 100%; margin-bottom: 10px;}
+             .modal { max-width: 95vw; font-size: 13px; } .modal-header, .modal-footer { padding: 12px 20px; } .modal-body { padding: 10px 20px; }
+             .action-button { padding: 7px 12px; font-size: 13px;} .modal-submit-button { padding: 10px 15px; font-size: 14px; }
+             .form-grid { grid-template-columns: repeat(2, 1fr); } .equipment-grid { grid-template-columns: repeat(2, 1fr); }
+             .form-group.col-span-1, .form-group.col-span-2 { grid-column: span 1; } .form-group.col-span-3, .form-group.col-span-4, .form-group.col-span-5, .form-group.col-span-6, .form-group.col-span-8, .form-group.col-span-12 { grid-column: span 2; }
+         }
+        @media (max-width: 500px) {
+            .form-grid { grid-template-columns: 1fr; } .equipment-grid { grid-template-columns: 1fr; }
+             .form-group.col-span-1, .form-group.col-span-2, .form-group.col-span-3, .form-group.col-span-4, .form-group.col-span-5, .form-group.col-span-6, .form-group.col-span-7, .form-group.col-span-8, .form-group.col-span-9, .form-group.col-span-10, .form-group.col-span-11, .form-group.col-span-12 { grid-column: span 1; }
+             #requests-container { column-count: 1; }
+             .card-header { flex-wrap: wrap; }
+             .request-number { margin-bottom: 5px; flex-basis: 100%; }
+             .status-badge { margin-right: auto; margin-bottom: 5px; }
+             .copy-request-btn { margin-left: 0; margin-right: 8px; margin-bottom: 5px;}
+             .toggle-details-btn { margin-left: auto; margin-bottom: 5px;}
+         }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+             <h1>Мои Заявки</h1>
+             <div class="header-left">
+                <button class="action-button create-btn" id="create-request-btn"><i class="fas fa-plus"></i> Создать заявку</button>
+                <select class="filter-select" id="filter-status"> <option value="all">Все статусы</option> <option value="NEW">На рассмотрении</option> <option value="PROCESSING">В обработке</option> <option value="NEEDS_REWORK">Требует доработки</option> <option value="COMPLETED">Заведена</option> <option value="CANCELLED">Не заведена</option> </select>
+                <select class="sort-select" id="sort-requests"> <option value="created_at_desc">Сортировка: Сначала новые</option> <option value="created_at_asc">Сортировка: Сначала старые</option> </select>
+            </div>
+            <div class="header-right">
+                 <a href="/dashboard" class="action-button back-btn"><i class="fas fa-arrow-left"></i> Назад</a>
+                 <div class="theme-toggle-button" id="theme-toggle"> <div class="theme-toggle-icon sun"></div> <div class="theme-toggle-icon moon"></div> </div>
+            </div>
+        </div>
+
+        <!-- Request Cards Container -->
+        <div id="requests-container">
+            <div class="no-requests">Загрузка ваших заявок...</div>
+        </div>
+    </div>
+
+    <!-- Create/Edit Request Modal -->
+    <div class="modal-overlay" id="request-form-modal">
+        <div class="modal">
+            <form id="request-form">
+                <input type="hidden" id="request-id-input">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="request-modal-title">Создать Заявку</h3>
+                    <button type="button" class="close-button" data-modal-id="request-form-modal">×</button>
+                </div>
+                <div class="modal-body">
+                     <div class="form-section">
+                        <div class="form-grid">
+                             <div class="form-group col-span-3"> <label for="request-type">Тип заявки <span class="required-star">*</span></label> <select id="request-type" class="form-select" required> <option value="" disabled selected>Выберите тип</option> <option value="Продажа">Продажа</option> <option value="Допродажа">Допродажа</option> </select> </div>
+                             <div class="form-group col-span-3"> <label for="request-city">Город <span class="required-star">*</span></label> <select id="request-city" class="form-select" required> <option value="" disabled selected>Выберите город</option> <option value="Москва">Москва</option> <option value="МО">МО</option> <option value="Регионы">Регионы</option> </select> </div>
+                             <div class="form-group col-span-3"> <label for="request-connection-type">Технология<span class="required-star">*</span></label> <select id="request-connection-type" class="form-select" required> <option value="">Не выбрано</option> <option value="FTTx">FTTx</option> <option value="GPON">GPON</option> <option value="DSL">DSL</option> <option value="Docsis">Docsis</option> <option value="Другое">Другое</option> </select> </div>
+                             <div class="form-group col-span-3"> <label for="request-source">Источник заявки<span class="required-star">*</span></label> <select id="request-source" class="form-select" required> <option value="">Не выбрано</option> <option value="Наумен">Наумен</option> <option value="Джаст">Джаст</option> <option value="Ресурс">Ресурс</option> <option value="Другое">Другое</option> </select> </div>
+                        </div>
+                    </div>
+                    <div class="form-section">
+                         <div class="form-grid">
+                             <div class="form-group col-span-6"> <label for="request-fio">ФИО Клиента <span class="required-star">*</span></label> <input type="text" id="request-fio" class="form-input" required> </div>
+                             <div class="form-group col-span-3"> <label for="request-phone1">Номер 1 <span class="required-star">*</span></label> <input type="tel" id="request-phone1" name="phone_number" class="form-input" required placeholder="8XXXXXXXXXX"> </div>
+                             <div class="form-group col-span-3"> <label for="request-phone2">Номер 2</label> <input type="tel" id="request-phone2" name="phone_number2" class="form-input" placeholder="8XXXXXXXXXX"> </div>
+                             <div class="form-group col-span-12"> <label for="request-address">Адрес подключения <span class="required-star">*</span></label> <input type="text" id="request-address" class="form-input" required placeholder="Город, Улица, Дом, Подъезд, Этаж, Квартира"> </div>
+
+                             <div class="form-group col-span-5"> <label for="request-date1">Дата 1 <span class="required-star">*</span></label> <input type="date" id="request-date1" name="connection_date1" class="form-input" required> </div>
+                             <div class="form-group col-span-1"> <label for="request-interval1">Интервал 1 <span class="required-star">*</span></label> <select id="request-interval1" name="connection_interval1" class="form-select" required> <option value="" disabled selected>Время</option> <option value="9-12">9-12</option> <option value="12-15">12-15</option> <option value="15-18">15-18</option> <option value="18-21">18-21</option> </select> </div>
+                             <div class="form-group col-span-5"> <label for="request-date2">Дата 2 </label> <input type="date" id="request-date2" name="connection_date2" class="form-input"> </div>
+                             <div class="form-group col-span-1"> <label for="request-interval2">Интервал 2</label> <select id="request-interval2" name="connection_interval2" class="form-select"> <option value="">Время</option> <option value="9-12">9-12</option> <option value="12-15">12-15</option> <option value="15-18">15-18</option> <option value="18-21">18-21</option> </select> </div>
+                         </div>
+                    </div>
+                     <div class="form-section">
+                         <div class="form-grid">
+                             <div class="form-group col-span-6"> <label for="request-tariff">Тариф <span class="required-star">*</span></label> <input type="text" id="request-tariff" class="form-input"placeholder="Сюда написать тариф, и скидку(если есть) на него" required> </div>
+                             <div class="form-group col-span-6"> <label for="request-speed">Скорость по тарифу (Мбит/с)</label> <input type="number" id="request-speed" class="form-input" placeholder="Напр. 100" min="0"> </div>
+                         </div>
+                    </div>
+                    <div class="form-section">
+                         <label style="font-size: calc(16px * var(--modal-scale-factor, 1)); font-weight: 500; margin-bottom: calc(15px * var(--modal-scale-factor, 1)); display: block;">Доп. Оборудование / Услуги</label>
+                         <div class="equipment-grid">
+                             <div class="equipment-item"> <label class="group-label" for="request-router">Роутер</label> <select id="request-router" class="form-select"> <option value="нет">Нет</option> <option value="аренда">Аренда</option> <option value="рассрочка">Рассрочка</option> <option value="выкуп">Выкуп</option> </select> </div>
+                             <div class="equipment-item"> <label class="group-label" for="request-settopbox">Приставка</label> <select id="request-settopbox" class="form-select equipment-with-quantity" data-quantity-target="quantity-settopbox"> <option value="нет">Нет</option> <option value="рассрочка">Рассрочка</option> <option value="выкуп">Выкуп</option> </select> <div class="quantity-group" id="quantity-settopbox"> <label for="request-settopbox-count">Кол-во (1-5)</label> <input type="number" id="request-settopbox-count" class="form-input quantity-input" min="1" max="5" value="1"> </div> </div>
+                             <div class="equipment-item"> <label class="group-label" for="request-sim">СИМ</label> <select id="request-sim" class="form-select equipment-with-quantity" data-quantity-target="quantity-sim"> <option value="нет">Нет</option> <option value="перенос">Перенос</option> <option value="новая">Новая</option> </select> <div class="quantity-group" id="quantity-sim"> <label for="request-sim-count">Кол-во (1-5)</label> <input type="number" id="request-sim-count" class="form-input quantity-input" min="1" max="5" value="1"> </div> </div>
+
+                             <div class="equipment-item col-span-2">
+                                <label class="group-label">Видеонаблюдение</label>
+                                <div style="display: flex; gap: 15px;">
+                                    <div class="checkbox-item" style="flex: 1;">
+                                        <div class="checkbox-group">
+                                            <input type="checkbox" id="request-video-external" class="equipment-checkbox" data-quantity-target="quantity-video-external" data-type-dropdown-target="video-external-type-group">
+                                            <label for="request-video-external">Внешняя</label>
+                                        </div>
+                                        <div class="quantity-group" id="quantity-video-external">
+                                            <label for="request-video-external-count">Кол-во (1-6)</label>
+                                            <input type="number" id="request-video-external-count" class="form-input quantity-input" min="1" max="6" value="1">
+                                        </div>
+                                        <div class="video-type-group" id="video-external-type-group">
+                                            <label for="request-video-external-type">Тип внешней камеры <span class="required-star">*</span></label>
+                                            <select id="request-video-external-type" class="form-select">
+                                                <option value="" disabled selected>Выберите тип</option>
+                                                <option value="CYL_HD">Цилиндрические/купольные HD</option>
+                                                <option value="HD_WIFI_SIREN">HD с Wi-Fi и сиреной</option>
+                                                <option value="CYL_FULL_HD">Цилиндрические/купольные Full HD</option>
+                                                <option value="FULL_HD_WIFI">Full HD с Wi-Fi</option>
+                                                <option value="FULL_HD_ZOOM">Full HD с приближением</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="checkbox-item" style="flex: 1;">
+                                        <div class="checkbox-group">
+                                            <input type="checkbox" id="request-video-internal" class="equipment-checkbox" data-quantity-target="quantity-video-internal" data-type-dropdown-target="video-internal-type-group">
+                                            <label for="request-video-internal">Внутренняя</label>
+                                        </div>
+                                        <div class="quantity-group" id="quantity-video-internal">
+                                            <label for="request-video-internal-count">Кол-во (1-6)</label>
+                                            <input type="number" id="request-video-internal-count" class="form-input quantity-input" min="1" max="6" value="1">
+                                        </div>
+                                         <div class="video-type-group" id="video-internal-type-group">
+                                            <label for="request-video-internal-type">Тип внутренней камеры <span class="required-star">*</span></label>
+                                            <select id="request-video-internal-type" class="form-select">
+                                                <option value="" disabled selected>Выберите тип</option>
+                                                <option value="LOW">Low камеры</option>
+                                                <option value="MEDIUM">Medium камеры</option>
+                                                <option value="PREMIUM">Premium камеры</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                             <div class="equipment-item">
+                                <label class="group-label">Умная колонка</label>
+                                <div class="checkbox-item"> <div class="checkbox-group"> <input type="checkbox" id="request-speaker-neo" class="equipment-checkbox" data-quantity-target="quantity-speaker-neo"> <label for="request-speaker-neo">Маруся НЕО</label> </div> <div class="quantity-group" id="quantity-speaker-neo"> <label for="request-speaker-neo-count">Кол-во (1-6)</label> <input type="number" id="request-speaker-neo-count" class="form-input quantity-input" min="1" max="6" value="1"> </div> </div>
+                                <div class="checkbox-item" style="margin-top:10px;"> <div class="checkbox-group"> <input type="checkbox" id="request-speaker-mini" class="equipment-checkbox" data-quantity-target="quantity-speaker-mini"> <label for="request-speaker-mini">Маруся мини</label> </div> <div class="quantity-group" id="quantity-speaker-mini"> <label for="request-speaker-mini-count">Кол-во (1-6)</label> <input type="number" id="request-speaker-mini-count" class="form-input quantity-input" min="1" max="6" value="1"> </div> </div>
+                                <div class="checkbox-item" style="margin-top:10px;"> <div class="checkbox-group"> <input type="checkbox" id="request-speaker-bolshaya" class="equipment-checkbox" data-quantity-target="quantity-speaker-bolshaya"> <label for="request-speaker-bolshaya">Маруся большая</label> </div> <div class="quantity-group" id="quantity-speaker-bolshaya"> <label for="request-speaker-bolshaya-count">Кол-во (1-6)</label> <input type="number" id="request-speaker-bolshaya-count" class="form-input quantity-input" min="1" max="6" value="1"> </div> </div>
+                                <div class="checkbox-item" style="margin-top:10px;"> <div class="checkbox-group"> <input type="checkbox" id="request-speaker-pro" class="equipment-checkbox" data-quantity-target="quantity-speaker-pro"> <label for="request-speaker-pro">Маруся ПРО</label> </div> <div class="quantity-group" id="quantity-speaker-pro"> <label for="request-speaker-pro-count">Кол-во (1-6)</label> <input type="number" id="request-speaker-pro-count" class="form-input quantity-input" min="1" max="6" value="1"> </div> </div>
+                             </div>
+                         </div>
+                    </div>
+                    <div class="form-section">
+                        <div class="form-grid">
+                             <div class="form-group col-span-4"> <label for="request-supervisor">Супервайзер</label> <select id="request-supervisor" class="form-select"> <option value="">Не назначен</option> {% if supervisors %} {% for sv in supervisors %} <option value="{{ sv.id }}">{{ sv.fio }}</option> {% endfor %} {% endif %} </select> </div>
+                             <div class="form-group col-span-8"> <label for="request-notes">Комментарий Пользователя (необязательно)</label> <textarea id="request-notes" class="form-textarea" rows="2"></textarea> </div>
+                        </div>
+                    </div>
+                </div>
+                 <div class="modal-footer">
+                     <button type="button" class="action-button modal-cancel-button" data-modal-id="request-form-modal">Отмена</button>
+                     <button type="submit" class="action-button modal-submit-button" id="save-request-button">
+                         <i class="fas fa-check"></i> Сохранить Заявку
+                     </button>
+                 </div>
+             </form>
+         </div>
+     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Theme Toggle ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', () => {
+                const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // --- DOM Elements ---
+            let requestsContainer = document.getElementById('requests-container');
+            const filterSelect = document.getElementById('filter-status');
+            const sortSelect = document.getElementById('sort-requests');
+            const createButton = document.getElementById('create-request-btn');
+            const requestFormModal = document.getElementById('request-form-modal');
+            const requestForm = document.getElementById('request-form');
+            const requestModalTitle = document.getElementById('request-modal-title');
+            const requestIdInput = document.getElementById('request-id-input');
+            const saveRequestButton = document.getElementById('save-request-button');
+             const formFields = {
+                 request_type: document.getElementById('request-type'),
+                 city: document.getElementById('request-city'),
+                 connection_type: document.getElementById('request-connection-type'),
+                 request_source: document.getElementById('request-source'),
+                 fio: document.getElementById('request-fio'),
+                 connection_address: document.getElementById('request-address'),
+                 phone_number: document.getElementById('request-phone1'),
+                 phone_number2: document.getElementById('request-phone2'),
+                 connection_date1: document.getElementById('request-date1'),
+                 connection_interval1: document.getElementById('request-interval1'),
+                 connection_date2: document.getElementById('request-date2'),
+                 connection_interval2: document.getElementById('request-interval2'),
+                 tariff_name: document.getElementById('request-tariff'),
+                 speed: document.getElementById('request-speed'),
+                 router_option: document.getElementById('request-router'),
+                 settopbox_option: document.getElementById('request-settopbox'),
+                 sim_option: document.getElementById('request-sim'),
+                 video_external: document.getElementById('request-video-external'),
+                 video_internal: document.getElementById('request-video-internal'),
+                 speaker_neo: document.getElementById('request-speaker-neo'),
+                 speaker_mini: document.getElementById('request-speaker-mini'),
+                 speaker_bolshaya: document.getElementById('request-speaker-bolshaya'),
+                 speaker_pro: document.getElementById('request-speaker-pro'),
+                 settopbox_count: document.getElementById('request-settopbox-count'),
+                 sim_count: document.getElementById('request-sim-count'),
+                 video_external_count: document.getElementById('request-video-external-count'),
+                 video_internal_count: document.getElementById('request-video-internal-count'),
+                 video_external_type: document.getElementById('request-video-external-type'),
+                 video_internal_type: document.getElementById('request-video-internal-type'),
+                 speaker_neo_count: document.getElementById('request-speaker-neo-count'),
+                 speaker_mini_count: document.getElementById('request-speaker-mini-count'),
+                 speaker_bolshaya_count: document.getElementById('request-speaker-bolshaya-count'),
+                 speaker_pro_count: document.getElementById('request-speaker-pro-count'),
+                 supervisor_id: document.getElementById('request-supervisor'),
+                 user_notes: document.getElementById('request-notes'),
+             };
+
+            // --- State ---
+            let currentUserRequests = [];
+            let currentFilter = 'all';
+            let currentSort = 'created_at_desc';
+
+            // --- API Endpoint ---
+            const API_BASE_URL = '/api/user';
+
+            // --- Helper: Show feedback ---
+            const showToast = (message, isError = false) => {
+                console.log(`${isError ? 'ERROR' : 'INFO'}: ${message}`);
+                alert(message);
+            };
+
+            // --- Mappings for display on cards AND for copy ---
+            const videoExternalTypeMap = {
+                "CYL_HD": "Цилиндрические/купольные HD",
+                "HD_WIFI_SIREN": "HD с Wi-Fi и сиреной",
+                "CYL_FULL_HD": "Цилиндрические/купольные Full HD",
+                "FULL_HD_WIFI": "Full HD с Wi-Fi",
+                "FULL_HD_ZOOM": "Full HD с приближением"
+            };
+            const videoInternalTypeMap = {
+                "LOW": "Low камеры",
+                "MEDIUM": "Medium камеры",
+                "PREMIUM": "Premium камеры"
+            };
+
+
+            // --- Fetch User's Requests ---
+            async function fetchUserRequests() {
+                 const existingNoRequests = requestsContainer.querySelector('.no-requests');
+                 if (!existingNoRequests) {
+                     requestsContainer.innerHTML = '<div class="no-requests">Загрузка ваших заявок...</div>';
+                 } else {
+                     existingNoRequests.textContent = 'Загрузка ваших заявок...';
+                     existingNoRequests.style.display = 'block';
+                 }
+
+                const params = new URLSearchParams();
+                if (currentFilter !== 'all') params.append('status', currentFilter);
+                params.append('sort_by', currentSort);
+                const fetchUrl = `${API_BASE_URL}/connection_requests?${params.toString()}`;
+
+                try {
+                    const response = await fetch(fetchUrl);
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        const errorMsg = errorData.detail || response.statusText || `Ошибка сети: ${response.status}`;
+                        throw new Error(errorMsg);
+                    }
+                    currentUserRequests = await response.json();
+                    renderRequests();
+                } catch (error) {
+                    console.error("Failed to fetch requests:", error);
+                    requestsContainer.innerHTML = `<div class="no-requests">Ошибка загрузки заявок: ${error.message}</div>`;
+                    currentUserRequests = [];
+                }
+            }
+
+            // --- Rendering Function ---
+            function renderRequests() {
+                requestsContainer.innerHTML = '';
+                const requestsToRender = currentUserRequests;
+
+                if (requestsToRender.length === 0) {
+                    requestsContainer.innerHTML = '<div class="no-requests">У вас пока нет заявок или они не соответствуют фильтру.</div>';
+                    return;
+                }
+
+                 const formatConnectionDateTime = (dateStr, intervalStr) => {
+                    if (!dateStr) return '---';
+                    try {
+                       const datePart = new Date(dateStr).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                       return `${datePart} ${intervalStr || '(Время не указ.)'}`;
+                    } catch (e) { return 'Неверная дата'; }
+                };
+
+                const generateEquipmentLine = (label, count) => {
+                    return (count || 0) > 0 ? `<p><strong>${label}:</strong> ${count} шт.</p>` : '';
+                };
+
+                const generateVideoLine = (label, count, typeValue, typeMap) => {
+                    if ((count || 0) > 0) {
+                        let line = `<p><strong>${label}:</strong> ${count} шт.`;
+                        if (typeValue && typeMap[typeValue]) {
+                            line += ` (${typeMap[typeValue]})`;
+                        } else if (typeValue) {
+                            line += ` (Тип: ${typeValue})`;
+                        }
+                        line += `</p>`;
+                        return line;
+                    }
+                    return '';
+                };
+
+                 const statusMap = {
+                     "NEW":          { class: "status-new",          text: "На рассмотрении",   icon: "fa-spinner" },
+                     "PROCESSING":   { class: "status-processing",   text: "В обработке",      icon: "fa-spinner" },
+                     "NEEDS_REWORK": { class: "status-needs-rework", text: "Требует доработки", icon: "fa-pencil-alt" },
+                     "COMPLETED":    { class: "status-completed",    text: "Заведена",         icon: "fa-check" },
+                     "CANCELLED":    { class: "status-cancelled",    text: "Не заведена",      icon: "fa-times" },
+                 };
+
+                requestsToRender.forEach(req => {
+                   const card = document.createElement('div');
+                   card.className = 'request-card';
+                   card.dataset.requestId = req.id;
+                   card.dataset.status = req.status;
+
+                   const statusInfo = statusMap[req.status] || { class: "status-new", text: req.status, icon: "fa-question-circle" };
+                   const createdDate = new Date(req.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+                   const supervisorDisplay = req.supervisor_fio
+                       ? `${req.supervisor_fio}${req.supervisor_phone_number ? ` (Тел: ${req.supervisor_phone_number})` : ''}`
+                       : 'Не назначен';
+
+                   card.innerHTML = `
+                       <div class="card-header">
+                           <span class="request-number">Заявка № ${req.id}</span>
+                           <span class="status-badge ${statusInfo.class}">
+                               <i class="fas ${statusInfo.icon}"></i> ${statusInfo.text}
+                           </span>
+                           <button type="button" class="copy-request-btn" title="Скопировать заявку" data-request-id="${req.id}">
+                               <i class="fas fa-copy"></i>
+                           </button>
+                           <button type="button" class="toggle-details-btn"><i class="fas fa-chevron-down"></i></button>
+                       </div>
+                       <div class="card-body">
+                            <p><strong>ФИО клиента:</strong> ${req.fio || '---'}</p>
+                            <p><strong>Номер 1:</strong> ${req.phone_number || '---'}</p>
+                            ${req.phone_number2 ? `<p><strong>Номер 2:</strong> ${req.phone_number2}</p>` : ''}
+                            <p><strong>Адрес:</strong> ${req.connection_address || '---'}</p>
+                            <p><strong>Дата/Интервал 1:</strong> ${formatConnectionDateTime(req.connection_date1, req.connection_interval1)}</p>
+                            ${req.connection_date2 ? `<p><strong>Дата/Интервал 2:</strong> ${formatConnectionDateTime(req.connection_date2, req.connection_interval2)}</p>` : ''}
+                            <p><strong>Тариф:</strong> ${req.tariff_name || '---'}</p>
+                            <p><strong>Скорость:</strong> ${req.speed ? req.speed + ' Мбит/с' : '---'}</p>
+                            <p><strong>Создана:</strong> ${createdDate}</p>
+                            <p><strong>Источник:</strong> ${req.request_source || '---'}</p>
+                            <p><strong>Технология:</strong> ${req.connection_type || '---'}</p>
+                            <p><strong>Роутер:</strong> ${req.router_option || 'Нет'}</p>
+                            <p><strong>Приставка:</strong> ${req.settopbox_option || 'Нет'} ${req.settopbox_count > 0 ? '('+req.settopbox_count+' шт.)' : ''}</p>
+                            <p><strong>СИМ:</strong> ${req.sim_option || 'Нет'} ${req.sim_count > 0 ? '('+req.sim_count+' шт.)' : ''}</p>
+                            ${generateVideoLine('Видео (внешн.)', req.video_external_count, req.video_external_type, videoExternalTypeMap)}
+                            ${generateVideoLine('Видео (внутр.)', req.video_internal_count, req.video_internal_type, videoInternalTypeMap)}
+                            ${generateEquipmentLine('Маруся НЕО', req.speaker_neo_count)}
+                            ${generateEquipmentLine('Маруся мини', req.speaker_mini_count)}
+                            ${generateEquipmentLine('Маруся большая', req.speaker_bolshaya_count)}
+                            ${generateEquipmentLine('Маруся ПРО', req.speaker_pro_count)}
+                            <p><strong>Супервайзер:</strong> ${supervisorDisplay}</p>
+                            <p><strong>Оператор:</strong> ${req.operator_fio || 'Не указан'}</p>
+                            <p><strong>Команда:</strong> ${req.operator_team_name || 'Не указана'}</p>
+                            <p><strong>Комментарий оператора:</strong> ${req.user_notes || 'Нет'}</p>
+                            <div class="card-footer"></div>
+                       </div>`;
+
+                   const footer = card.querySelector('.card-footer');
+                   let footerContentHTML = '';
+                   let showFooter = false;
+                   const adminNotes = req.admin_notes;
+                   const cancelReason = req.cancel_reason;
+
+                   if (req.status === 'NEEDS_REWORK' && adminNotes) {
+                        footerContentHTML += `<div class="comment-section comment-rework"><h4>Комментарий для доработки:</h4><div class="comment-content">${adminNotes}</div></div>`;
+                        showFooter = true;
+                    } else if (req.status === 'CANCELLED') {
+                        if (adminNotes) { footerContentHTML += `<div class="comment-section comment-cancelled"><h4>Комментарий администратора:</h4><div class="comment-content">${adminNotes}</div></div>`; showFooter = true; }
+                        if (cancelReason){ footerContentHTML += `<div class="comment-section reason-cancelled"><h4>Причина не завода:</h4><div class="comment-content">${cancelReason}</div></div>`; showFooter = true; }
+                    }
+
+                   const actionsDiv = document.createElement('div');
+                   actionsDiv.className = 'footer-actions';
+                   let actionsAdded = false;
+
+                   if (req.status === 'NEEDS_REWORK') {
+                        actionsDiv.innerHTML += `<button class="action-button edit-request-btn" data-request-id="${req.id}"><i class="fas fa-pencil-alt"></i> Редактировать</button>`;
+                        actionsAdded = true;
+                   }
+
+                   if(actionsAdded){
+                       footerContentHTML += actionsDiv.outerHTML;
+                       showFooter = true;
+                   }
+
+                   if (showFooter) {
+                       footer.innerHTML = footerContentHTML;
+                       footer.classList.add('visible');
+                   } else {
+                        footer.remove();
+                   }
+                   requestsContainer.appendChild(card);
+                });
+            }
+
+           // --- Event Listeners Setup ---
+           function setupCardListeners() {
+               requestsContainer.addEventListener('click', handleCardClick);
+           }
+
+           // --- Handler for clicks within the requests container ---
+           function handleCardClick(e) {
+               const toggleButton = e.target.closest('.toggle-details-btn');
+               const header = e.target.closest('.card-header');
+               const editButton = e.target.closest('.edit-request-btn');
+               const copyButton = e.target.closest('.copy-request-btn');
+
+               if (copyButton) {
+                   handleCopyRequestDetails(copyButton.dataset.requestId);
+                   e.stopPropagation(); // Prevent card header click from also triggering
+                   return;
+               }
+               if (toggleButton) {
+                   toggleCardDetails(toggleButton);
+                   e.stopPropagation(); // Prevent card header click from also triggering
+                   return;
+               }
+               if (header && !e.target.closest('.edit-request-btn') && !e.target.closest('.copy-request-btn')) {
+                   const buttonInHeader = header.querySelector('.toggle-details-btn');
+                   if (buttonInHeader) toggleCardDetails(buttonInHeader);
+                   return;
+               }
+               if (editButton) {
+                   handleEditRequest(editButton.dataset.requestId);
+                   return;
+               }
+           }
+
+            // --- Toggle Card Details ---
+           function toggleCardDetails(button) {
+               const card = button.closest('.request-card'); if (!card) return;
+               const body = card.querySelector('.card-body');
+               const icon = button.querySelector('i');
+               if (!body || !icon) return;
+               const wasActive = body.classList.contains('active');
+               if (!wasActive) {
+                   body.style.maxHeight = body.scrollHeight + "px";
+                   body.classList.add('active');
+                   button.classList.add('expanded');
+                   icon.classList.remove('fa-chevron-down'); icon.classList.add('fa-chevron-up');
+               } else {
+                   body.style.maxHeight = '0';
+                   body.classList.remove('active');
+                   button.classList.remove('expanded');
+                   icon.classList.add('fa-chevron-down'); icon.classList.remove('fa-chevron-up');
+               }
+           }
+
+            // --- Copy Request Details to Clipboard ---
+            async function handleCopyRequestDetails(requestId) {
+                const req = currentUserRequests.find(r => r.id.toString() === requestId);
+                if (!req) {
+                    showToast("Не удалось найти данные заявки для копирования.", true);
+                    return;
+                }
+
+                const formatPhoneNumberForCopy = (phone) => {
+                    if (!phone) return '';
+                    return phone.replace(/\D/g, '');
+                };
+
+                const formatCopyDate = (dateStr, intervalStr) => {
+                    if (!dateStr) return '';
+                    try {
+                        const date = new Date(dateStr);
+                        const day = String(date.getDate()).padStart(2, '0');
+                        const month = String(date.getMonth() + 1).padStart(2, '0');
+                        const year = date.getFullYear();
+                        let formatted = `${day}.${month}.${year}`;
+                        if (intervalStr) {
+                            formatted += ` ${intervalStr}`;
+                        }
+                        return formatted;
+                    } catch (e) {
+                        return dateStr;
+                    }
+                };
+
+                const lines = [];
+                lines.push(`#ФИО: ${req.fio || '---'}`);
+                lines.push(`#Адрес: ${req.connection_address || '---'}`);
+                lines.push(`#Контактный номер: ${req.phone_number || '---'}`); // Keep original format as per user
+                lines.push(`#Контактный номер 2: ${req.phone_number2 || '-'}`); // Keep original format
+
+                lines.push(`#Тариф (наполнение): ${req.tariff_name || '---'}`);
+                lines.push(`#скорость по тарифу: ${req.speed ? req.speed + ' Мбит/с' : '---'}`);
+
+                const equipmentCopyParts = [];
+                if (req.router_option === 'нет' || !req.router_option) {
+                    equipmentCopyParts.push('роутер клиента');
+                } else {
+                    equipmentCopyParts.push(`роутер ${req.router_option}`);
+                }
+
+                if (req.settopbox_option && req.settopbox_option !== 'нет' && req.settopbox_count > 0) {
+                    equipmentCopyParts.push(`приставка ${req.settopbox_option} (${req.settopbox_count} шт.)`);
+                }
+                if (req.sim_option && req.sim_option !== 'нет' && req.sim_count > 0) {
+                    equipmentCopyParts.push(`сим ${req.sim_option} (${req.sim_count} шт.)`);
+                }
+                if (req.video_external_count > 0) {
+                    let videoExtText = `видео внешн. (${req.video_external_count} шт.`;
+                    const typeDisplay = req.video_external_type ? (videoExternalTypeMap[req.video_external_type] || req.video_external_type) : 'не указан';
+                    videoExtText += `, тип: ${typeDisplay})`;
+                    equipmentCopyParts.push(videoExtText);
+                }
+                if (req.video_internal_count > 0) {
+                    let videoIntText = `видео внутр. (${req.video_internal_count} шт.`;
+                    const typeDisplay = req.video_internal_type ? (videoInternalTypeMap[req.video_internal_type] || req.video_internal_type) : 'не указан';
+                    videoIntText += `, тип: ${typeDisplay})`;
+                    equipmentCopyParts.push(videoIntText);
+                }
+                if (req.speaker_neo_count > 0) equipmentCopyParts.push(`маруся НЕО (${req.speaker_neo_count} шт.)`);
+                if (req.speaker_mini_count > 0) equipmentCopyParts.push(`маруся мини (${req.speaker_mini_count} шт.)`);
+                if (req.speaker_bolshaya_count > 0) equipmentCopyParts.push(`маруся большая (${req.speaker_bolshaya_count} шт.)`);
+                if (req.speaker_pro_count > 0) equipmentCopyParts.push(`маруся ПРО (${req.speaker_pro_count} шт.)`);
+
+                lines.push(`#Оборудование: ${equipmentCopyParts.length > 0 ? equipmentCopyParts.join(', ') : 'нет'}`);
+
+                let dateLine = '';
+                const date1Formatted = req.connection_date1 ? formatCopyDate(req.connection_date1, req.connection_interval1) : '';
+                const date2Formatted = req.connection_date2 ? formatCopyDate(req.connection_date2, req.connection_interval2) : '';
+
+                if (date1Formatted && date2Formatted) {
+                    dateLine = `${date1Formatted} / ${date2Formatted}`;
+                } else if (date1Formatted) {
+                    dateLine = date1Formatted;
+                } else if (date2Formatted) { // Should not happen if date1 is required
+                    dateLine = date2Formatted;
+                } else {
+                    dateLine = '---';
+                }
+                lines.push(`#Дата подключения: ${dateLine}`);
+
+                lines.push(`#Команда ${req.operator_team_name || 'не указана'}`);
+                lines.push(`#СВ: ${req.supervisor_fio || 'не назначен'}`);
+                lines.push(`#СВ_КТ ${req.supervisor_phone_number ? formatPhoneNumberForCopy(req.supervisor_phone_number) : ''}`); // Clean SV phone
+                lines.push(`#АП: ${req.operator_fio || 'не указан'}`); // Use operator_fio
+                lines.push(`#Доп. Комментарий: ${req.user_notes || ''}`);
+                if (req.request_source) { // Only add if source exists
+                    lines.push(`#ресурс: ${req.request_source}`);
+                }
+
+
+                const textToCopy = lines.join('\n');
+
+                try {
+                    await navigator.clipboard.writeText(textToCopy);
+                    showToast('Данные заявки скопированы в буфер обмена!');
+                } catch (err) {
+                    console.error('Ошибка копирования в буфер обмена: ', err);
+                    showToast('Не удалось скопировать данные. Пожалуйста, скопируйте вручную.', true);
+                    console.log("--- Текст для ручного копирования --- \n", textToCopy);
+                }
+            }
+
+
+            // --- Modal & Form Handling ---
+            function openModal(modalId) { document.getElementById(modalId)?.classList.add('active'); }
+            function closeModal(modalId) { document.getElementById(modalId)?.classList.remove('active'); }
+
+            function resetForm() {
+                requestForm.reset();
+                requestIdInput.value = '';
+                document.querySelectorAll('.quantity-group, .video-type-group').forEach(el => el.classList.remove('visible'));
+                document.querySelectorAll('.equipment-checkbox').forEach(el => el.checked = false);
+                document.querySelectorAll('.equipment-with-quantity').forEach(sel => sel.value = 'нет');
+                document.querySelectorAll('.quantity-input').forEach(inp => inp.value = '1');
+                document.querySelectorAll('.video-type-group select').forEach(sel => sel.value = "");
+
+
+                ['request-type', 'request-city', 'request-connection-type', 'request-source',
+                 'request-router', 'request-interval1', 'request-interval2', 'request-supervisor',
+                 'request-video-external-type', 'request-video-internal-type'
+                ].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        const firstOptionValue = el.options[0]?.value;
+                        if (el.options[0]?.disabled || firstOptionValue === "") {
+                           el.value = firstOptionValue || "";
+                        } else {
+                           el.value = "";
+                        }
+                    }
+                 });
+
+                 Object.values(formFields).forEach(el => {
+                    if (el && (el.type === 'text' || el.type === 'tel' || el.type === 'number' || el.tagName === 'TEXTAREA' || el.type === 'date')) {
+                        if (!el.classList.contains('quantity-input')) {
+                            el.value = '';
+                        }
+                    }
+                 });
+                document.querySelectorAll('.equipment-checkbox, .equipment-with-quantity').forEach(el => {
+                   toggleQuantityInputVisibility(el);
+                });
+            }
+
+            function populateForm(data) {
+                resetForm();
+                requestIdInput.value = data.id;
+
+                 for (const key in formFields) {
+                     const element = formFields[key];
+                     if (!element) continue;
+                     let dataValue = data[key];
+
+                     if (key === 'router_option' || key === 'settopbox_option' || key === 'sim_option') {
+                         dataValue = data[key] ?? 'нет';
+                     } else if (element.type === 'checkbox' && (key.startsWith('video_') || key.startsWith('speaker_'))) {
+                        const countKey = key + '_count';
+                        dataValue = (data[countKey] !== undefined && data[countKey] > 0);
+                     } else if (key.endsWith('_count') && element.classList.contains('quantity-input')) {
+                         dataValue = (data[key] !== undefined && data[key] !== null && data[key] > 0) ? data[key] : 1;
+                     } else if (element.type === 'date') {
+                         dataValue = data[key] ? data[key].split('T')[0] : '';
+                     } else if (element.type === 'number' && !element.classList.contains('quantity-input')) {
+                         dataValue = data[key] ?? '';
+                     } else if (element.tagName === 'SELECT' && (key === 'video_external_type' || key === 'video_internal_type')) {
+                        dataValue = data[key] ?? "";
+                     } else if (element.tagName === 'SELECT' && !key.startsWith('request-')) {
+                         dataValue = data[key] ?? "";
+                     } else {
+                         dataValue = data[key] || '';
+                     }
+
+                     if (element.type === 'checkbox') {
+                         element.checked = !!dataValue;
+                     } else {
+                         element.value = dataValue;
+                     }
+                 }
+                document.querySelectorAll('.equipment-checkbox, .equipment-with-quantity').forEach(el => {
+                   toggleQuantityInputVisibility(el);
+                });
+            }
+
+
+            function openCreateModal() {
+                resetForm();
+                requestModalTitle.textContent = 'Создать Новую Заявку';
+                saveRequestButton.innerHTML = ' <i class="fas fa-check"></i> Создать Заявку';
+                saveRequestButton.disabled = false;
+                openModal('request-form-modal');
+            }
+
+            async function handleEditRequest(requestId) {
+                if (!requestId) return;
+                showToast("Загрузка данных заявки...");
+                try {
+                     const apiUrl = `${API_BASE_URL}/connection_requests/${requestId}`;
+                     const response = await fetch(apiUrl);
+                     if (!response.ok) {
+                          const errorData = await response.json().catch(() => ({}));
+                          throw new Error(errorData.detail || `Не удалось загрузить заявку (Ошибка ${response.status})`);
+                     }
+                     const requestData = await response.json();
+                     populateForm(requestData);
+                     requestModalTitle.textContent = `Редактировать Заявку № ${requestId}`;
+                     saveRequestButton.innerHTML = '<i class="fas fa-save"></i> Сохранить Изменения';
+                     saveRequestButton.disabled = false;
+                     openModal('request-form-modal');
+                } catch (error) {
+                     console.error("Failed to fetch request details for editing:", error);
+                     showToast(`Не удалось загрузить данные для редактирования: ${error.message}`, true);
+                }
+            }
+
+             function toggleQuantityInputVisibility(controlElement) {
+                 if(!controlElement) return;
+                 const quantityTargetId = controlElement.dataset.quantityTarget;
+                 const quantityGroup = document.getElementById(quantityTargetId);
+                 if (quantityGroup) {
+                     const quantityInput = quantityGroup.querySelector('.quantity-input');
+                     if (quantityInput) {
+                         let showQuantity = false;
+                         if (controlElement.type === 'checkbox') {
+                             showQuantity = controlElement.checked;
+                         } else if (controlElement.tagName === 'SELECT' && controlElement.classList.contains('equipment-with-quantity')) {
+                             showQuantity = controlElement.value !== 'нет';
+                         }
+                         quantityGroup.classList.toggle('visible', showQuantity);
+                         if (showQuantity) {
+                             let currentVal = parseInt(quantityInput.value || '0');
+                             if (isNaN(currentVal) || currentVal < 1) quantityInput.value = 1;
+                             const max = parseInt(quantityInput.max || '99');
+                             if (currentVal > max) quantityInput.value = max;
+                         }
+                     }
+                 }
+
+                if (controlElement.id === 'request-video-external' || controlElement.id === 'request-video-internal') {
+                    const typeDropdownTargetId = controlElement.dataset.typeDropdownTarget;
+                    const typeDropdownGroup = document.getElementById(typeDropdownTargetId);
+                    if (typeDropdownGroup) {
+                        const showTypeDropdown = controlElement.checked;
+                        typeDropdownGroup.classList.toggle('visible', showTypeDropdown);
+                        if (!showTypeDropdown) {
+                            const typeSelect = typeDropdownGroup.querySelector('select');
+                            if (typeSelect) typeSelect.value = '';
+                        }
+                    }
+                }
+             }
+             document.querySelectorAll('.equipment-checkbox, .equipment-with-quantity').forEach(el => {
+                 el.addEventListener('change', () => toggleQuantityInputVisibility(el));
+             });
+
+
+            // --- Form Submission ---
+            async function handleFormSubmit(event) {
+                event.preventDefault();
+                const requestId = requestIdInput.value;
+                const isEdit = !!requestId;
+                const apiUrl = isEdit ? `${API_BASE_URL}/connection_requests/${requestId}` : `${API_BASE_URL}/connection_requests`;
+                const method = isEdit ? 'PUT' : 'POST';
+                const saveButton = document.getElementById('save-request-button');
+                const originalButtonHtml = saveButton.innerHTML;
+                saveButton.disabled = true;
+                saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+
+                const payload = {};
+                let isValid = true;
+
+                const getLabelText = (element) => {
+                   return element?.labels?.[0]?.textContent?.replace('*','')?.trim() || element?.id || 'Поле';
+                }
+
+                const requiredFields = [
+                    'request-type', 'request-city', 'request-connection-type', 'request-source',
+                    'request-fio', 'request-phone1', 'request-address',
+                    'request-date1', 'request-interval1', 'request-tariff'
+                ];
+                 requiredFields.forEach(id => {
+                     if (!isValid) return;
+                     const element = document.getElementById(id);
+                     if (!element || element.value === null || String(element.value).trim() === '') {
+                         const labelText = getLabelText(element);
+                         showToast(`Поле "${labelText}" обязательно для заполнения.`, true);
+                         element?.focus();
+                         isValid = false;
+                     }
+                 });
+
+                if (formFields.video_external.checked && parseInt(formFields.video_external_count.value || "0") > 0 && !formFields.video_external_type.value) {
+                    showToast('Пожалуйста, выберите тип внешней камеры.', true);
+                    formFields.video_external_type.focus();
+                    isValid = false;
+                }
+                if (isValid && formFields.video_internal.checked && parseInt(formFields.video_internal_count.value || "0") > 0 && !formFields.video_internal_type.value) {
+                    showToast('Пожалуйста, выберите тип внутренней камеры.', true);
+                    formFields.video_internal_type.focus();
+                    isValid = false;
+                }
+
+                 if (!isValid) {
+                     saveButton.disabled = false;
+                     saveButton.innerHTML = originalButtonHtml;
+                     return;
+                 }
+
+                for (const key in formFields) {
+                    if (!isValid) break;
+                    const element = formFields[key];
+                    if (!element) continue;
+
+                    let value = element.value;
+                    const labelText = getLabelText(element);
+                    const type = element.type || element.tagName.toLowerCase();
+
+                    if (type !== 'textarea' && typeof value === 'string') {
+                       value = value.trim();
+                    }
+
+                    if (type === 'number') {
+                        const isQuantityInput = element.classList.contains('quantity-input');
+                        const qGroup = isQuantityInput ? element.closest('.quantity-group') : null;
+                        const isRelevant = !isQuantityInput || (qGroup && qGroup.classList.contains('visible'));
+
+                        if (isRelevant) {
+                            let numValue = parseInt(value || '0');
+                            if (isNaN(numValue)) {numValue = 0;}
+                            if (isQuantityInput && numValue < 1) numValue = 1;
+
+                            const min = parseInt(element.min || '-Infinity');
+                            const max = parseInt(element.max || 'Infinity');
+
+                            if (numValue < min || numValue > max) {
+                                showToast(`Неверное значение для "${labelText}" (от ${min === -Infinity ? 1 : min} до ${max === Infinity ? 'любого' : max})`, true);
+                                element.focus();
+                                isValid = false; continue;
+                            }
+                            payload[key] = numValue;
+                        } else {
+                            if (isQuantityInput) {
+                                payload[key] = 0;
+                            } else {
+                                payload[key] = value === '' ? null : (isNaN(parseInt(value)) ? null : parseInt(value));
+                            }
+                        }
+                    } else if (type === 'checkbox') {
+                        if (key.startsWith('video_') || key.startsWith('speaker_')) {
+                           if (!element.checked) {
+                               payload[key + '_count'] = 0;
+                               if (key === 'video_external') payload.video_external_type = null;
+                               if (key === 'video_internal') payload.video_internal_type = null;
+                           }
+                        } else {
+                           payload[key] = element.checked;
+                        }
+                    } else if (type === 'select-one') {
+                        if ((key === 'settopbox_option' || key === 'sim_option')) {
+                            if (value === 'нет' || value === '') {
+                               payload[key + '_count'] = 0;
+                               payload[key] = 'нет';
+                            } else {
+                                payload[key] = value;
+                            }
+                        } else if (key === 'video_external_type' || key === 'video_internal_type') {
+                            const videoCheckboxKey = key.replace('_type', '');
+                            const videoCountKey = videoCheckboxKey + '_count';
+                            if (formFields[videoCheckboxKey]?.checked && parseInt(payload[videoCountKey] || '0') > 0) {
+                                payload[key] = value === '' ? null : value;
+                            } else {
+                                payload[key] = null;
+                            }
+                        }
+                        else {
+                           payload[key] = value === '' ? null : value;
+                        }
+                    } else if (type === 'textarea') {
+                        payload[key] = value.trim() || null;
+                    }
+                    else {
+                        payload[key] = value === '' ? null : value;
+                    }
+                }
+
+                 ['settopbox', 'sim'].forEach(prefix => {
+                    if (payload[prefix + '_option'] === 'нет' || payload[prefix + '_option'] === null) {
+                       payload[prefix + '_count'] = 0;
+                    }
+                 });
+                 if (payload.video_external_count === 0) payload.video_external_type = null;
+                 if (payload.video_internal_count === 0) payload.video_internal_type = null;
+
+
+                if (payload['speed'] === '') payload['speed'] = null;
+                if (payload['phone_number2'] === '') payload['phone_number2'] = null;
+                if (payload['connection_date2'] === '') payload['connection_date2'] = null;
+                if (payload['connection_interval2'] === '') payload['connection_interval2'] = null;
+                if (payload['supervisor_id'] === '') payload['supervisor_id'] = null;
+                if (payload['user_notes'] === '') payload['user_notes'] = null;
+                if (payload['connection_type'] === '') payload['connection_type'] = null;
+                if (payload['request_source'] === '') payload['request_source'] = null;
+
+                if (payload['supervisor_id'] !== null) {
+                    payload['supervisor_id'] = parseInt(payload['supervisor_id']);
+                    if (isNaN(payload['supervisor_id'])) payload['supervisor_id'] = null;
+                }
+
+                if (!isValid) {
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = originalButtonHtml;
+                    showToast("Пожалуйста, исправьте ошибки в форме.", true);
+                    return;
+                }
+
+                console.log("Submitting Payload:", JSON.stringify(payload, null, 2));
+
+                try {
+                    const response = await fetch(apiUrl, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({ detail: `Ошибка ${response.status}: ${response.statusText}` }));
+                        let errorMessage = errorData.detail || `Ошибка сохранения: ${response.status}`;
+
+                        if (response.status === 422 && Array.isArray(errorData.detail)) {
+                            errorMessage = "Ошибка валидации:\n" + errorData.detail.map(e => {
+                                const fieldName = e.loc.length > 1 ? e.loc[1] : 'Неизвестное поле';
+                                const element = Object.entries(formFields).find(([key, el]) => key === fieldName)?.[1];
+                                const label = getLabelText(element) || fieldName;
+                                return `  - Поле "${label}": ${e.msg}`;
+                            }).join('\n');
+                         }
+                        throw new Error(errorMessage);
+                    }
+                    showToast(`Заявка успешно ${isEdit ? 'обновлена' : 'создана'}!`);
+                    closeModal('request-form-modal');
+                    fetchUserRequests();
+                } catch (error) {
+                    console.error("Form submission error:", error);
+                    showToast(`Ошибка сохранения:\n${error.message.replace(/\\n/g, '\n')}`, true);
+
+                } finally {
+                    saveButton.disabled = false;
+                    saveButton.innerHTML = originalButtonHtml;
+                }
+            }
+
+            // --- Initial Setup ---
+            filterSelect.addEventListener('change', (e) => { currentFilter = e.target.value; fetchUserRequests(); });
+            sortSelect.addEventListener('change', (e) => { currentSort = e.target.value; fetchUserRequests(); });
+            createButton.addEventListener('click', openCreateModal);
+            requestForm.addEventListener('submit', handleFormSubmit);
+            document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => {
+                 const modalId = btn.closest('.modal-overlay')?.id || btn.dataset.modalId;
+                 if(modalId) btn.addEventListener('click', () => closeModal(modalId));
+            });
+            requestFormModal.addEventListener('click', (e) => {
+                 if (e.target === requestFormModal) closeModal('request-form-modal');
+            });
+
+            setupCardListeners();
+            fetchUserRequests();
+
+        });
+    </script>
+
+</body>
+</html>

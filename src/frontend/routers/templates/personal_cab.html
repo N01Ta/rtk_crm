@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет</title>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        :root {
+            /* Dark Theme */
+            --bg-primary: #1a1a1d; --bg-secondary: #2c2c31; --bg-tertiary: rgba(60, 60, 65, 0.6);
+            --text-primary: #e1e1e1; --text-secondary: #9fa8da; --text-placeholder: #6a6a72;
+            --accent-color: #6777ef; --accent-hover: #5062d3;
+            --border-color: rgba(255, 255, 255, 0.1); --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.2); --accent-glow: rgba(103, 119, 239, 0.3);
+            --danger-color: #fc544b; --danger-hover: #e23e35; --danger-glow: rgba(252, 84, 75, 0.3);
+            --success-color: #63ed7a; --success-hover: #4aca60; --success-glow: rgba(99, 237, 122, 0.3);
+            --warning-color: #ffa426; --warning-hover: #e69523; --warning-glow: rgba(255, 164, 38, 0.4);
+            --info-color: #3abaf4; --info-hover: #219ebc; --info-glow: rgba(58, 186, 244, 0.3);
+            --purple-color: #9c27b0; --purple-hover: #7b1fa2; --purple-glow: rgba(156, 39, 176, 0.3);
+            --gradient-1: rgba(103, 119, 239, 0.15); --gradient-2: rgba(103, 119, 239, 0.1);
+            --progress-bg: rgba(255, 255, 255, 0.1);
+            --progress-bar-low: var(--danger-color);
+            --progress-bar-medium: var(--warning-color);
+            --progress-bar-high: var(--success-color);
+        }
+
+        [data-theme="light"] {
+            /* Light Theme */
+            --bg-primary: #f9f9f9; --bg-secondary: #ffffff; --bg-tertiary: #f0f2f5;
+            --text-primary: #333333; --text-secondary: #5a5c69; --text-placeholder: #a0a0a0;
+            --accent-color: #4e73df; --accent-hover: #3b5bd6;
+            --border-color: #e3e6f0; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.08); --accent-glow: rgba(78, 115, 223, 0.2);
+            --danger-color: #e74a3b; --danger-hover: #d03426; --danger-glow: rgba(231, 74, 59, 0.2);
+            --success-color: #1cc88a; --success-hover: #16a26e; --success-glow: rgba(28, 200, 138, 0.2);
+            --warning-color: #f6c23e; --warning-hover: #d4ac37; --warning-glow: rgba(246, 194, 62, 0.3);
+            --info-color: #36b9cc; --info-hover: #2c9faf; --info-glow: rgba(54, 185, 204, 0.2);
+            --purple-color: #9c27b0; --purple-hover: #7b1fa2; --purple-glow: rgba(156, 39, 176, 0.2);
+            --gradient-1: rgba(78, 115, 223, 0.1); --gradient-2: rgba(78, 115, 223, 0.05);
+            --progress-bg: rgba(0, 0, 0, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-primary);
+            background-image: radial-gradient(circle at 90% 10%, var(--gradient-1) 0%, transparent 25%), radial-gradient(circle at 10% 90%, var(--gradient-2) 0%, transparent 25%);
+            color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; line-height: 1.4; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; }
+        a { color: var(--accent-color); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 20px; position: relative; }
+        .header-right-actions { position: absolute; top: 0; right: 0; display: flex; gap: 10px; align-items: center; }
+        .action-button {
+             background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-decoration: none; height: 38px;
+        }
+        .action-button i { margin-right: 4px; }
+        .action-button:hover { background: var(--bg-tertiary); border-color: var(--border-focus-color); }
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        .glass-card { background: rgba(44, 44, 49, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); padding: 20px; transition: all 0.3s ease; overflow: hidden; position: relative; }
+        .glass-card:hover { box-shadow: 0 8px 32px var(--accent-glow); border-color: rgba(103, 119, 239, 0.2); }
+        [data-theme="light"] .glass-card { background: rgba(255, 255, 255, 0.7); }
+
+        .profile-salary-container { display: flex; gap: 20px; margin-bottom: 20px; align-items: stretch; }
+        .profile-card { flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+        .profile-card h3 { font-size: 16px; margin-bottom: 10px; color: var(--text-primary); display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .profile-card p { font-size: 14px; margin-bottom: 5px; color: var(--text-secondary); }
+        .salary-indicator-card { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .salary-indicator-card h4 { font-size: 15px; margin-bottom: 12px; color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+        .salary-progress-bar-container { width: 90%; height: 10px; background-color: var(--progress-bg); border-radius: 5px; overflow: hidden; margin-bottom: 8px; }
+        .salary-progress-bar { height: 100%; width: 0%; border-radius: 5px; background-color: var(--progress-bar-low); transition: width 0.5s ease-out, background-color 0.5s ease; }
+        .salary-progress-text { font-size: 13px; color: var(--text-secondary); line-height: 1.4; }
+        .salary-progress-text strong { color: var(--text-primary); font-weight: 500; }
+
+        .role-toggle-container { display: none; margin-top: 15px; text-align: center; }
+        .role-toggle-label { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px; }
+        .switch { position: relative; display: inline-block; width: 60px; height: 30px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--bg-tertiary); transition: .4s; border-radius: 34px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .slider { background-color: rgba(220, 220, 220, 0.7); }
+        .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 4px; bottom: 3px; background-color: var(--accent-color); transition: .4s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        input:checked + .slider:before { transform: translateX(30px); }
+
+        .main-content { display: grid; grid-template-columns: 300px 1fr; gap: 20px; margin-bottom: 20px; }
+        .left-column { display: flex; flex-direction: column; gap: 15px; }
+        .right-column { display: flex; flex-direction: column; gap: 20px; }
+
+        .main-action-button {
+            background: rgba(103, 119, 239, 0.6); color: white; border: none; border-radius: 12px; padding: 18px 15px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-align: center; display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.3;
+        }
+        .main-action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .main-action-button:disabled { background: rgba(80, 80, 85, 0.5); color: rgba(255, 255, 255, 0.5); cursor: not-allowed; transform: none; box-shadow: none; }
+        .main-action-button i { font-size: 1.1em; margin-right: 4px; }
+        #start-shift-button { background-color: var(--success-color); } #start-shift-button:hover:not(:disabled) { background-color: var(--success-hover); box-shadow: 0 4px 12px var(--success-glow); }
+        #get-shift-data-button { background-color: var(--info-color); display: none; } #get-shift-data-button:hover:not(:disabled) { background-color: var(--info-hover); box-shadow: 0 4px 12px var(--info-glow); }
+        #meetings-button { background-color: var(--purple-color); } #meetings-button:hover:not(:disabled) { background-color: var(--purple-hover); box-shadow: 0 4px 12px var(--purple-glow); }
+
+        .info-card { padding: 20px; text-align: center; }
+        .info-card p { font-size: 16px; font-weight: 500; color: var(--text-primary); display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+        .info-card p span { color: var(--text-primary); font-weight: normal; }
+        .info-card i { color: var(--text-secondary); font-size: 1.1em; }
+        .schedule-info-card p { flex-direction: column; align-items: center; gap: 5px; }
+        .schedule-info-card .schedule-line { display: block; width: 100%; text-align: center; font-size: 14px; }
+
+        .comment-section { margin-bottom: 20px; }
+        .comment-title { text-align: center; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .comment-content { min-height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; }
+        #comment-text { margin-bottom: 15px; font-style: italic; color: var(--text-secondary); text-align: center; line-height: 1.5; }
+        .comment-actions { display: flex; gap: 10px; justify-content: center; }
+
+        .task-list { list-style: none; padding: 0; }
+        .task-item { background: rgba(60, 60, 65, 0.8); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 10px; transition: all 0.3s; }
+        [data-theme="light"] .task-item { background: rgba(240, 240, 240, 0.8); }
+        .task-item:hover { background: rgba(70, 70, 75, 0.9); border-color: var(--accent-color); transform: translateX(3px); }
+        [data-theme="light"] .task-item:hover { background: rgba(230, 230, 230, 0.9); }
+        .task-content { margin-bottom: 12px; line-height: 1.5; }
+        .task-actions { display: flex; gap: 10px; margin-top: 10px; }
+        .task-button {
+            background: rgba(103, 119, 239, 0.3); color: var(--text-primary); border: 1px solid rgba(103, 119, 239, 0.5); border-radius: 8px; padding: 8px 12px; font-size: 13px; cursor: pointer; transition: all 0.3s; flex: 1; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        }
+        .task-button:hover:not(:disabled) { background: rgba(103, 119, 239, 0.5); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .task-button:disabled { opacity: 0.5; cursor: not-allowed; background: rgba(80, 80, 85, 0.3); border-color: rgba(80, 80, 85, 0.5); transform: none; box-shadow: none;}
+        .task-button.active { background: var(--success-color); color: white; border-color: var(--success-hover); font-weight: 600; }
+        .task-button.active:hover:not(:disabled) { background: var(--success-hover); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.75); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { width: 90%; max-width: 600px; background: var(--bg-secondary); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 15px 35px var(--shadow-color); display: flex; flex-direction: column; max-height: 85vh; transform: translateY(20px); transition: transform 0.3s ease, opacity 0.3s ease; opacity: 0; }
+        [data-theme="light"] .modal { background: rgba(255, 255, 255, 0.95); }
+        .modal-overlay.active .modal { transform: translateY(0); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .modal-title { font-size: 18px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: all 0.3s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); transform: scale(1.1); }
+        .modal-body { padding: 20px 25px; flex-grow: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--text-secondary) var(--bg-tertiary); }
+        .modal-body::-webkit-scrollbar { width: 8px; } .modal-body::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: 4px;} .modal-body::-webkit-scrollbar-thumb { background-color: var(--text-secondary); border-radius: 4px; border: 2px solid var(--bg-tertiary); }
+        .modal-footer { padding: 15px 25px; border-top: 1px solid var(--border-color); flex-shrink: 0; display: flex; justify-content: flex-end; gap: 10px; background: var(--bg-tertiary); border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+        [data-theme="light"] .modal-footer { background: #f1f3f5; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; }
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 15px; color: var(--text-primary); outline: none; transition: all 0.3s; }
+        [data-theme="light"] .form-input, [data-theme="light"] .form-select, [data-theme="light"] .form-textarea { background: rgba(240, 240, 240, 0.8); }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent-color); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 10px; padding-right: 35px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .modal-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 10px 18px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;}
+        .modal-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 10px var(--accent-glow); }
+        .modal-button.cancel { background: var(--bg-tertiary); color: var(--text-primary); }
+        .modal-button.cancel:hover { background: rgba(80, 80, 85, 0.5); }
+        .modal-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .shift-data-content p { margin-bottom: 12px; font-size: 15px; line-height: 1.5; word-break: break-word; }
+        .shift-data-content strong { color: var(--text-secondary); display: inline-block; min-width: 140px; font-weight: 500;}
+        .shift-data-content span { color: var(--text-primary); font-weight: 500; }
+        .ip-field { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ip-field p { flex-grow: 1; margin-bottom: 0; }
+        #ip-busy-button { font-size: 12px; padding: 5px 10px; background: var(--warning-color); color: #333; border-radius: 6px; flex-shrink: 0; line-height: 1; height: auto; }
+        #ip-busy-button:hover:not(:disabled) { background: var(--warning-hover); }
+        #ip-busy-button:disabled { background: var(--text-placeholder); color: var(--bg-tertiary); }
+        #ip-busy-button i { margin-right: 4px; }
+
+        #meetings-list { list-style: none; padding: 0; margin: 0; }
+        .meeting-item { background: rgba(60, 60, 65, 0.8); border: 1px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+        [data-theme="light"] .meeting-item { background: rgba(240, 240, 240, 0.8); }
+        .meeting-info { flex-grow: 1; min-width: 200px; }
+        .meeting-info span { display: block; }
+        .meeting-info .meeting-name { font-weight: 600; color: var(--text-primary); margin-bottom: 4px; font-size: 15px; }
+        .meeting-info .meeting-time { font-size: 13px; color: var(--text-secondary); }
+        .meeting-action-button { font-size: 13px; padding: 8px 15px; border-radius: 8px; width: 150px; text-align: center; flex-shrink: 0; }
+        .meeting-attend-btn { background-color: var(--success-color); } .meeting-attend-btn:hover:not(:disabled) { background-color: var(--success-hover); }
+        .meeting-leave-btn { background-color: var(--info-color); } .meeting-leave-btn:hover:not(:disabled) { background-color: var(--info-hover); }
+        .no-meetings-message { text-align: center; padding: 20px; color: var(--text-secondary); }
+
+        .request-type-group { margin-bottom: 15px; display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;}
+        .request-type-group label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); transition: all 0.2s ease; background-color: var(--bg-tertiary); }
+        .request-type-group input[type="radio"] { display: none; }
+        .request-type-group input[type="radio"]:checked + label {
+            background-color: var(--accent-color); color: white; border-color: var(--accent-hover); box-shadow: 0 2px 8px var(--accent-glow);
+        }
+        .request-type-group label:hover { background-color: rgba(103,119,239,0.2); }
+        .time-fields-group { display: block; }
+
+        @media (max-width: 1100px) {
+             .main-content { grid-template-columns: 250px 1fr; }
+             .profile-salary-container { flex-direction: column; }
+        }
+        @media (max-width: 768px) {
+            .main-content { grid-template-columns: 1fr; }
+            .left-column { order: 2; margin-top: 20px; }
+            .right-column { order: 1; }
+            .header { flex-direction: column; align-items: center;}
+            .profile-salary-container { width: 100%; }
+            .header-right-actions { position: static; margin-top: 15px; justify-content: center; width: 100%; }
+        }
+         @media (max-width: 500px) {
+            body { padding: 15px; }
+            .container { padding: 0 10px; }
+            .modal { max-width: 95vw; }
+            .main-action-button { font-size: 14px; padding: 15px 10px; }
+            .meeting-item { flex-direction: column; align-items: stretch; }
+            .meeting-action-button { width: 100%; margin-top: 10px; }
+            .profile-card, .salary-indicator-card { padding: 15px; }
+            .info-card p { font-size: 14px; }
+            .comment-content { padding: 15px; }
+            .request-type-group { flex-direction: column; align-items: stretch; }
+            .request-type-group label { justify-content: center; }
+            .schedule-info-card .schedule-line { font-size: 13px; }
+         }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="profile-salary-container">
+                <div class="glass-card profile-card">
+                    <h3><i class="fas fa-user-circle"></i> {{ user }}</h3>
+                    <p>Место в топе: {{ top }}</p>
+                    <p>Вы лучше {{ motivator }}% АП!</p>
+                    <div class="role-toggle-container" id="role-toggle-container" style="display: {{ 'block' if is_zam_general else 'none' }};">
+                        <div class="role-toggle-label">
+                            <span>Пользователь</span>
+                            <label class="switch"> <input type="checkbox" id="role-toggle"> <span class="slider"></span> </label>
+                            <span>Заместитель</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass-card salary-indicator-card">
+                    <h4><i class="fas fa-coins"></i> Прогресс вознаграждения</h4>
+                    <div class="salary-progress-bar-container"> <div class="salary-progress-bar" id="salary-progress-bar"></div> </div>
+                    <p class="salary-progress-text" id="salary-progress-text">Загрузка...</p>
+                </div>
+            </div>
+            <div class="header-right-actions">
+                <a href="/dashboard" class="action-button"><i class="fas fa-arrow-left"></i> Назад</a>
+                <div class="theme-toggle-button" id="theme-toggle"> <div class="theme-toggle-icon sun"></div> <div class="theme-toggle-icon moon"></div> </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="left-column">
+                <button class="main-action-button" id="start-shift-button" disabled title="Доступно в течение 40 минут с начала смены"> <i class="fas fa-sign-in-alt"></i> Выйти на смену </button>
+                <button class="main-action-button" id="get-shift-data-button" title="Показать данные для текущей смены"> <i class="fas fa-id-card"></i> Показать данные </button>
+                <button class="main-action-button" id="meetings-button" disabled title="Мероприятия на сегодня"> <i class="fas fa-users"></i> Мероприятия </button>
+                <button class="main-action-button" id="tasks-button" title="Просмотреть задачи на сегодня"> <i class="fas fa-tasks"></i> Задачи на сегодня </button>
+                <button class="main-action-button" id="schedule-request-button" disabled title="Подать заявку на изменение графика на завтра"> <i class="fas fa-calendar-plus"></i> Заявка на график </button>
+            </div>
+
+            <div class="right-column">
+                <div class="glass-card info-card schedule-info-card" id="schedule-info-card">
+                    <p>
+                        <i class="fas fa-calendar-alt"></i>
+                        <span class="schedule-line">Сегодня: <strong>{{ schedule_today_formatted if schedule_today_formatted else 'Нет данных' }}</strong></span>
+                        <span class="schedule-line">Завтра: <strong>{{ schedule_tomorrow_formatted if schedule_tomorrow_formatted else 'Нет данных' }}</strong></span>
+                    </p>
+                </div>
+                <div class="glass-card info-card" id="realizations-card"> <p><i class="fas fa-check-circle"></i> Реализовано: <span id="realizations-text">{{ realizations }} заявок</span></p> </div>
+                <div class="glass-card info-card" id="hours-card"> <p><i class="fas fa-clock"></i> Часы: <span id="hours-text">{{ nowd_hours }} / {{ pland_hours }}</span></p> </div>
+                <div class="glass-card info-card" id="plan-card"> <p><i class="fas fa-bullseye"></i> План: <span id="plan-text">ШПД:{{ plan_shpd_ }} | ТВ:{{ plan_tv_ }} | КПП:{{ plan_kpp_ }}</span></p> </div>
+                <div class="comment-section">
+                     <div class="comment-title">Комментарий от наставника</div>
+                     <div class="glass-card comment-content">
+                         <span id="comment-text">{{ gen_comment if gen_comment else 'Комментариев нет.' }}</span>
+                         <div class="comment-actions">
+                             <button class="task-button" id="acknowledged-button" data-status="{{ 'True' if general_comment_getted else 'False' }}"> <i class="fas fa-check"></i> Ознакомился</button>
+                             <button class="task-button" id="questions-button" data-status="{{ 'True' if general_comment_questions else 'False' }}"> <i class="fas fa-question"></i> Есть вопросы</button>
+                         </div>
+                     </div>
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tasks-modal">
+        <div class="modal">
+            <div class="modal-header"> <div class="modal-title"><i class="fas fa-tasks"></i> Задачи на сегодня</div> <button type="button" class="close-button" data-modal-id="tasks-modal">×</button> </div>
+            <div class="modal-body">
+                <ul class="task-list" id="task-list">
+                     {% set has_tasks = task1 or task2 or task3 %}
+                     {% if has_tasks %}
+                         {% if task1 %} <li class="task-item"> <div class="task-content" id="task1-content">{{ task1 }}</div> <div class="task-actions"> <button class="task-button take-task" data-task="1" data-status="{{ 'True' if task1_getted else 'False' }}"><i class="fas fa-play"></i> Взял</button> <button class="task-button complete-task" data-task="1" data-status="{{ 'True' if task1_succes else 'False' }}" disabled><i class="fas fa-check-double"></i> Завершил</button> </div> </li> {% endif %}
+                         {% if task2 %} <li class="task-item"> <div class="task-content" id="task2-content">{{ task2 }}</div> <div class="task-actions"> <button class="task-button take-task" data-task="2" data-status="{{ 'True' if task2_getted else 'False' }}"><i class="fas fa-play"></i> Взял</button> <button class="task-button complete-task" data-task="2" data-status="{{ 'True' if task2_succes else 'False' }}" disabled><i class="fas fa-check-double"></i> Завершил</button> </div> </li> {% endif %}
+                         {% if task3 %} <li class="task-item"> <div class="task-content" id="task3-content">{{ task3 }}</div> <div class="task-actions"> <button class="task-button take-task" data-task="3" data-status="{{ 'True' if task3_getted else 'False' }}"><i class="fas fa-play"></i> Взял</button> <button class="task-button complete-task" data-task="3" data-status="{{ 'True' if task3_succes else 'False' }}" disabled><i class="fas fa-check-double"></i> Завершил</button> </div> </li> {% endif %}
+                     {% else %} <p style="text-align: center; color: var(--text-secondary); padding: 20px 0;">Задач на сегодня нет.</p> {% endif %}
+                 </ul>
+            </div>
+            <div class="modal-footer"> <button type="button" class="modal-button cancel" data-modal-id="tasks-modal">Закрыть</button> </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="schedule-request-modal">
+        <div class="modal">
+            <div class="modal-header"> <div class="modal-title"><i class="fas fa-calendar-plus"></i> Заявка на изменение графика (на завтра)</div> <button type="button" class="close-button" data-modal-id="schedule-request-modal">×</button> </div>
+            <form id="schedule-request-form">
+                <div class="modal-body">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px; text-align: center;">Внимание: Заявки принимаются только с 12:00 до 18:00 по МСК.</p>
+                    <div class="form-group request-type-group">
+                        <input type="radio" name="request_type" id="req-type-time" value="time_change" checked> <label for="req-type-time"><i class="fas fa-clock"></i> Изменить время</label>
+                        <input type="radio" name="request_type" id="req-type-dayoff" value="day_off"> <label for="req-type-dayoff"><i class="fas fa-couch"></i> Запросить выходной</label>
+                        <input type="radio" name="request_type" id="req-type-sick" value="sick_leave"> <label for="req-type-sick"><i class="fas fa-briefcase-medical"></i> Запросить больничный</label>
+                    </div>
+                    <div class="time-fields-group" id="time-fields-group">
+                        <div class="form-group"> <label for="time-from">С какого времени:</label> <input type="text" id="time-from" class="form-input"> </div>
+                        <div class="form-group"> <label for="time-to">До какого времени:</label> <input type="text" id="time-to" class="form-input"> </div>
+                    </div>
+                     <div class="form-group"> <label for="reason">Причина:</label> <textarea id="reason" class="form-textarea" rows="3" required placeholder="Укажите причину..."></textarea> </div>
+                </div>
+                <div class="modal-footer"> <button type="button" class="modal-button cancel" data-modal-id="schedule-request-modal">Отмена</button> <button type="submit" class="modal-button" id="submit-schedule-request-btn"><i class="fas fa-paper-plane"></i> Отправить заявку</button> </div>
+            </form>
+        </div>
+    </div>
+
+     <div class="modal-overlay" id="shift-data-modal">
+         <div class="modal">
+             <div class="modal-header"> <div class="modal-title"><i class="fas fa-id-card"></i> Данные для смены</div> <button type="button" class="close-button" data-modal-id="shift-data-modal">×</button> </div>
+             <div class="modal-body shift-data-content">
+                 <div id="shift-data-naumen" style="display: none;">
+                     <p><strong>Тип:</strong> <span>Наумен</span></p>
+                     <p><strong>Логин Checkpoint:</strong> <span id="checkpoint-login">N/A</span></p>
+                     <p><strong>Пароль Checkpoint:</strong> <span id="checkpoint-password">N/A</span></p>
+                     <div class="ip-field"> <p style="margin-bottom: 0;"><strong>IP Адрес:</strong> <span id="ip-address">N/A</span></p> <button id="ip-busy-button" class="task-button"><i class="fas fa-exclamation-triangle"></i> Занято?</button> </div>
+                 </div>
+                 <div id="shift-data-justcall" style="display: none;">
+                      <p><strong>Тип:</strong> <span>JustCall</span></p>
+                      <p><strong>Логин JustCall:</strong> <span id="justcall-login">N/A</span></p>
+                      <p><strong>Пароль JustCall:</strong> <span id="justcall-password">N/A</span></p>
+                 </div>
+                  <div id="shift-data-resources" style="display: none;">
+                      <p><strong>Тип:</strong> <span>Ресурсы</span></p>
+                      <p>Перейдите на страницу ресурсов для получения номеров.</p>
+                      <button class="main-action-button" onclick="window.location.href='/resource';" style="margin-top: 15px; width: 100%; background-color: var(--info-color);"> <i class="fas fa-database"></i> Перейти к Ресурсам </button>
+                 </div>
+                  <div id="shift-data-loading" style="display: none; text-align: center; padding: 20px;"> <p><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</p> </div>
+                  <div id="shift-data-error" style="display: none; text-align: center; padding: 20px; color: var(--danger-color);"> <p><i class="fas fa-exclamation-circle"></i> Не удалось загрузить данные. Попробуйте позже.</p> </div>
+             </div>
+              <div class="modal-footer"> <button type="button" class="modal-button cancel" data-modal-id="shift-data-modal">Закрыть</button> </div>
+         </div>
+     </div>
+
+    <div class="modal-overlay" id="meetings-modal">
+        <div class="modal">
+            <div class="modal-header"> <div class="modal-title"><i class="fas fa-users"></i> Мероприятия на сегодня</div> <button type="button" class="close-button" data-modal-id="meetings-modal">×</button> </div>
+             <div class="modal-body"> <div id="meetings-list"> <p class="no-meetings-message"><i class="fas fa-spinner fa-spin"></i> Загрузка мероприятий...</p> </div> </div>
+            <div class="modal-footer"> <button type="button" class="modal-button cancel" data-modal-id="meetings-modal">Закрыть</button> </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const startShiftButton = document.getElementById('start-shift-button');
+            const getShiftDataButton = document.getElementById('get-shift-data-button');
+            const meetingsButton = document.getElementById('meetings-button');
+            const tasksButton = document.getElementById('tasks-button');
+            const scheduleRequestButton = document.getElementById('schedule-request-button');
+
+            const salaryProgressBar = document.getElementById('salary-progress-bar');
+            const salaryProgressText = document.getElementById('salary-progress-text');
+
+            const scheduleRequestForm = document.getElementById('schedule-request-form');
+            const submitScheduleRequestBtn = document.getElementById('submit-schedule-request-btn');
+            const meetingsListDiv = document.getElementById('meetings-list');
+            const ipBusyButton = document.getElementById('ip-busy-button');
+            const timeFieldsGroup = document.getElementById('time-fields-group');
+            const requestTypeRadios = document.querySelectorAll('input[name="request_type"]');
+
+            // --- Initial Data from Jinja ---
+            const userZPWaiting = parseFloat("{{ zp_waiting | default(0) }}") || 0; // in kopecks
+            const userItogovayaSumma = parseFloat("{{ itogovaya_summa | default(0) }}") || 0; // in kopecks
+            const shiftStartTimeStr = "{{ shift_start_time }}"; // Expected format: HH:MM:SS or empty
+            let initialUserStatus = "{{ user_daily_status }}"; // e.g., "scheduled", "active_naumen", "day_off"
+            const canRequestScheduleChange = {{ can_request_schedule_change | tojson }}; // true or false
+
+            // --- Debugging ---
+            console.log("Initial User Status from Jinja:", initialUserStatus);
+            console.log("Shift Start Time from Jinja:", shiftStartTimeStr);
+            console.log("Can Request Schedule Change:", canRequestScheduleChange);
+            // --- End Debugging ---
+
+            let shiftDataCache = null;
+
+            const openModal = (modalId) => document.getElementById(modalId)?.classList.add('active');
+            const closeModal = (modalId) => document.getElementById(modalId)?.classList.remove('active');
+            const showToast = (message, isError = false) => { alert(message); };
+            const escapeHTML = (str) => { const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; };
+            const formatDateTime = (dateStr) => {
+                if (!dateStr) return 'N/A';
+                try {
+                    const date = new Date(dateStr);
+                    if (isNaN(date.getTime())) return 'Некорр. дата';
+                    return date.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year:'numeric', hour: '2-digit', minute: '2-digit' });
+                } catch (e) { return 'Ошибка даты'; }
+            };
+
+             async function apiRequest(url, method = 'GET', body = null) {
+                 const options = { method, headers: { 'Content-Type': 'application/json' } };
+                 if (body && method !== 'GET') { options.body = JSON.stringify(body); }
+                 try {
+                     const response = await fetch(url, options);
+                     const contentType = response.headers.get("content-type");
+                     let data;
+                     if (contentType && contentType.indexOf("application/json") !== -1) { data = await response.json(); }
+                     else {
+                         const text = await response.text();
+                         if (!response.ok) throw new Error(text || `Server error: ${response.status}`);
+                         return { success: response.ok, message: text || `Status ${response.status}`};
+                     }
+                     if (!response.ok) { throw new Error(data.detail || JSON.stringify(data) || `Ошибка ${response.status}`); }
+                     if (data && data.success === false) { throw new Error(data.message || "Операция не удалась (API)"); }
+                     return data;
+                 } catch (error) {
+                     console.error(`API Error (${method} ${url}):`, error.message);
+                     showToast(`Ошибка: ${error.message}`, true);
+                     throw error;
+                 }
+             }
+
+            function initializeUI() {
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                htmlElement.setAttribute('data-theme', savedTheme);
+                updateSalaryIndicator(userItogovayaSumma, userZPWaiting);
+                updateShiftButtonState(); // Initial state based on Jinja
+                updateMeetingButtonState();
+                initializeTaskButtons();
+                initializeCommentButtons();
+                checkScheduleRequestAvailability();
+                setInterval(checkScheduleRequestAvailability, 60000);
+                toggleTimeFieldsVisibility();
+            }
+
+            function updateSalaryIndicator(currentAmountKopecks, goalAmountKopecks) {
+                 if (!salaryProgressBar || !salaryProgressText) return;
+                 currentAmountKopecks = currentAmountKopecks || 0; goalAmountKopecks = goalAmountKopecks || 0;
+                 let percentage = (goalAmountKopecks > 0) ? Math.min(100, Math.max(0, (currentAmountKopecks / goalAmountKopecks) * 100)) : (currentAmountKopecks > 0 ? 100 : 0);
+                 salaryProgressBar.style.width = `${percentage}%`;
+                 if (percentage < 50) salaryProgressBar.style.backgroundColor = 'var(--progress-bar-low)';
+                 else if (percentage < 90) salaryProgressBar.style.backgroundColor = 'var(--progress-bar-medium)';
+                 else salaryProgressBar.style.backgroundColor = 'var(--progress-bar-high)';
+                 salaryProgressText.innerHTML = `Примерно: <strong>${(currentAmountKopecks).toFixed(2)} руб.</strong> | Ожидания: <strong>${(goalAmountKopecks).toFixed(2)} руб.</strong><p>Достигнуто: <strong>${percentage.toFixed(0)}%</strong></p>`;
+            }
+
+            function updateShiftButtonState() {
+                if (!startShiftButton || !getShiftDataButton) return;
+                console.log("updateShiftButtonState - initialUserStatus:", initialUserStatus);
+
+                const isActive = initialUserStatus && initialUserStatus.startsWith('active_');
+                console.log("updateShiftButtonState - isActive JS check:", isActive);
+
+                if (isActive) {
+                    startShiftButton.style.display = 'none';
+                    startShiftButton.disabled = true;
+                    getShiftDataButton.style.display = 'flex';
+                    getShiftDataButton.disabled = false;
+                } else {
+                    startShiftButton.style.display = 'flex';
+                    getShiftDataButton.style.display = 'none';
+                    getShiftDataButton.disabled = true;
+
+                    let canStartShift = false;
+                    if (shiftStartTimeStr && shiftStartTimeStr.includes(':')) { // Expects HH:MM:SS
+                        try {
+                            const [h, m, s] = shiftStartTimeStr.split(':').map(Number);
+                            if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59 ) { // Seconds can be NaN if not present
+                                console.warn("Invalid time parts in shiftStartTimeStr:", shiftStartTimeStr);
+                            } else {
+                                const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+                                const shiftStartMsk = new Date(nowMsk);
+                                shiftStartMsk.setHours(h, m, isNaN(s) ? 0 : s, 0); // Default seconds to 0 if not present
+
+                                const windowEndMsk = new Date(shiftStartMsk.getTime() + 40 * 60000); // 40 minutes window
+                                canStartShift = nowMsk >= shiftStartMsk && nowMsk < windowEndMsk;
+                                console.log("Shift window check: nowMsk=", nowMsk, "shiftStartMsk=", shiftStartMsk, "windowEndMsk=", windowEndMsk, "canStartShift=", canStartShift);
+                            }
+                        } catch (e) { console.error("Error parsing shiftStartTimeStr for button state:", e, shiftStartTimeStr); }
+                    } else {
+                        console.log("shiftStartTimeStr is empty or invalid, cannot start shift based on time.");
+                    }
+                    startShiftButton.disabled = !canStartShift;
+                }
+            }
+
+            async function handleStartShift() {
+                if (!startShiftButton) return;
+                startShiftButton.disabled = true; startShiftButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Выход...';
+                shiftDataCache = null;
+                try {
+                    const result = await apiRequest('/api/user/start_shift', 'POST');
+                    showToast(result.message || "Вы успешно вышли на смену!");
+                    shiftDataCache = result.data;
+                    initialUserStatus = `active_${result.data?.type || 'unknown'}`; // Update status
+                    updateShiftButtonState(); // Refresh button visibility
+                    if(shiftDataCache) { displayShiftData(shiftDataCache); openModal('shift-data-modal');}
+                } catch (error) {
+                    // Error already shown by apiRequest. Revert button state.
+                    startShiftButton.innerHTML = '<i class="fas fa-sign-in-alt"></i> Выйти на смену';
+                    updateShiftButtonState(); // Recalculate disabled state
+                }
+            }
+
+            async function getAndShowShiftData() {
+                 if (shiftDataCache) { displayShiftData(shiftDataCache); openModal('shift-data-modal'); return; }
+                 document.getElementById('shift-data-naumen').style.display = 'none';
+                 document.getElementById('shift-data-justcall').style.display = 'none';
+                 document.getElementById('shift-data-resources').style.display = 'none';
+                 document.getElementById('shift-data-error').style.display = 'none';
+                 document.getElementById('shift-data-loading').style.display = 'block';
+                 openModal('shift-data-modal');
+                 try {
+                     const result = await apiRequest('/api/user/get_shift_data', 'GET');
+                     shiftDataCache = result.data; displayShiftData(shiftDataCache);
+                 } catch (error) {
+                     document.getElementById('shift-data-loading').style.display = 'none';
+                     document.getElementById('shift-data-error').style.display = 'block';
+                 }
+            }
+
+            function displayShiftData(data) {
+                 document.getElementById('shift-data-naumen').style.display = 'none';
+                 document.getElementById('shift-data-justcall').style.display = 'none';
+                 document.getElementById('shift-data-resources').style.display = 'none';
+                 document.getElementById('shift-data-error').style.display = 'none';
+                 document.getElementById('shift-data-loading').style.display = 'none';
+                 if (!data || !data.type) { document.getElementById('shift-data-error').style.display = 'block'; return; }
+
+                 if (data.type === 'naumen') {
+                     document.getElementById('checkpoint-login').textContent = data.checkpoint_login || 'N/A';
+                     document.getElementById('checkpoint-password').textContent = data.checkpoint_password || 'N/A';
+                     document.getElementById('ip-address').textContent = data.ip_address || 'N/A';
+                     document.getElementById('shift-data-naumen').style.display = 'block';
+                 } else if (data.type === 'justcall') {
+                     document.getElementById('justcall-login').textContent = data.justcall_login || 'N/A';
+                     document.getElementById('justcall-password').textContent = data.justcall_password || 'N/A';
+                     document.getElementById('shift-data-justcall').style.display = 'block';
+                 } else if (data.type === 'resources') {
+                     document.getElementById('shift-data-resources').style.display = 'block';
+                 } else {
+                      document.getElementById('shift-data-error').textContent = `Неизвестный тип данных: ${data.type}`;
+                      document.getElementById('shift-data-error').style.display = 'block';
+                 }
+            }
+
+            async function handleIpBusy() {
+                 if (!ipBusyButton) return;
+                 ipBusyButton.disabled = true; ipBusyButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                 try {
+                     const result = await apiRequest('/api/user/request_new_ip', 'POST');
+                     showToast(result.message || "Запрос обработан.");
+                     shiftDataCache = result.data; displayShiftData(shiftDataCache);
+                 } catch (error) { /* Handled by apiRequest */ }
+                 finally { ipBusyButton.disabled = false; ipBusyButton.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Занято?'; }
+            }
+
+            async function updateMeetingButtonState() {
+                 if (!meetingsButton) return;
+                 try {
+                     const meetings = await apiRequest('/api/user/meetings/today', 'GET');
+                     meetingsButton.disabled = !(Array.isArray(meetings) && meetings.length > 0);
+                 } catch (error) { meetingsButton.disabled = true; }
+            }
+
+            async function loadAndShowMeetings() {
+                if (!meetingsListDiv) return;
+                meetingsListDiv.innerHTML = '<p class="no-meetings-message"><i class="fas fa-spinner fa-spin"></i> Загрузка мероприятий...</p>';
+                openModal('meetings-modal');
+                try {
+                    const meetings = await apiRequest('/api/user/meetings/today', 'GET');
+                    renderMeetingsList(meetings);
+                } catch (error) { meetingsListDiv.innerHTML = '<p class="no-meetings-message" style="color: var(--danger-color);">Ошибка загрузки мероприятий.</p>'; }
+            }
+
+            function renderMeetingsList(meetings) {
+                 if (!Array.isArray(meetings) || meetings.length === 0) {
+                     meetingsListDiv.innerHTML = '<p class="no-meetings-message">На сегодня мероприятий нет или они уже завершились.</p>'; return;
+                 }
+                 meetingsListDiv.innerHTML = '';
+                 meetings.forEach(m => {
+                     const item = document.createElement('div'); item.className = 'meeting-item'; item.dataset.meetingId = m.id;
+                     const infoDiv = document.createElement('div'); infoDiv.className = 'meeting-info';
+                     const startTimeFormatted = formatDateTime(m.start_time);
+                     const endTimeFormatted = m.end_time ? formatDateTime(m.end_time) : 'Не завершена';
+                     infoDiv.innerHTML = `<span class="meeting-name">${escapeHTML(m.name)}</span><span class="meeting-time">Начало: ${startTimeFormatted} | Конец: ${endTimeFormatted}</span>`;
+
+                     const actionButton = document.createElement('button'); actionButton.className = 'modal-button meeting-action-button'; actionButton.disabled = true;
+                     const now = new Date(); const startTime = new Date(m.start_time); const endTime = m.end_time ? new Date(m.end_time) : null;
+                     const attendWindowEnd = new Date(startTime.getTime() + 10 * 60000);
+                     const leaveWindowEnd = endTime ? new Date(endTime.getTime() + 10 * 60000) : null;
+
+                     if (!m.attended && now >= startTime && now < attendWindowEnd) {
+                         actionButton.innerHTML = '<i class="fas fa-sign-in-alt"></i> Зайти'; actionButton.classList.add('meeting-attend-btn'); actionButton.disabled = false;
+                         actionButton.onclick = () => handleAttendMeeting(m.id, m.meeting_link, actionButton);
+                     } else if (m.attended && !m.left_on_time && endTime && now >= endTime && now < leaveWindowEnd) {
+                         actionButton.innerHTML = '<i class="fas fa-sign-out-alt"></i> Вышел'; actionButton.classList.add('meeting-leave-btn'); actionButton.disabled = false;
+                         actionButton.onclick = () => handleLeaveMeeting(m.id, actionButton);
+                     } else if (m.attended && m.left_on_time) {
+                         actionButton.innerHTML = '<i class="fas fa-check-double"></i> Выход отмечен'; actionButton.classList.add('task-button','active'); actionButton.disabled = true;
+                     } else if (m.attended) {
+                         actionButton.innerHTML = '<i class="fas fa-check"></i> Присутствие отмечено'; actionButton.classList.add('task-button','active'); actionButton.disabled = true; // No further action if only attended
+                         // Check if leave window is active for already attended meeting
+                         if (!m.left_on_time && endTime && now >= endTime && now < leaveWindowEnd) {
+                            actionButton.innerHTML = '<i class="fas fa-sign-out-alt"></i> Вышел'; actionButton.classList.remove('task-button','active'); actionButton.classList.add('meeting-leave-btn'); actionButton.disabled = false;
+                            actionButton.onclick = () => handleLeaveMeeting(m.id, actionButton);
+                         }
+                     } else if (now < startTime) {
+                         actionButton.innerHTML = '<i class="far fa-clock"></i> Еще не началась'; actionButton.classList.add('task-button'); actionButton.style.opacity = '0.7'; actionButton.disabled = true;
+                     } else if (endTime && now >= leaveWindowEnd){
+                         actionButton.innerHTML = '<i class="fas fa-times-circle"></i> Завершено'; actionButton.classList.add('task-button'); actionButton.style.opacity = '0.7'; actionButton.disabled = true;
+                     } else {
+                         actionButton.innerHTML = '<i class="fas fa-ban"></i> Недоступно'; actionButton.classList.add('task-button'); actionButton.style.opacity = '0.7'; actionButton.disabled = true;
+                     }
+                     item.appendChild(infoDiv); item.appendChild(actionButton); meetingsListDiv.appendChild(item);
+                 });
+            }
+
+            async function handleAttendMeeting(meetingId, meetingLink, buttonElement) {
+                 buttonElement.disabled = true; buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отметка...';
+                try {
+                     const result = await apiRequest(`/api/user/meetings/${meetingId}/attend`, 'POST');
+                     showToast(result.message || "Отметка о посещении установлена.");
+                     // Instead of just changing the button, reload the list to reflect the new state accurately
+                     loadAndShowMeetings();
+                     if (meetingLink) {
+                          if (!meetingLink.startsWith('http://') && !meetingLink.startsWith('https://')) { meetingLink = 'https://' + meetingLink; }
+                         window.open(meetingLink, '_blank');
+                     } else { showToast("Ссылка на мероприятие отсутствует.", true); }
+                 } catch(error) {
+                     // Re-enable button on error only if it was the attend button
+                     if (buttonElement.classList.contains('meeting-attend-btn')) {
+                        buttonElement.disabled = false;
+                        buttonElement.innerHTML = '<i class="fas fa-sign-in-alt"></i> Зайти';
+                     }
+                     // If it was another type of button that failed, its state might be complex, rely on reload.
+                 }
+            }
+
+            async function handleLeaveMeeting(meetingId, buttonElement) {
+                  buttonElement.disabled = true; buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отметка...';
+                  try {
+                       const result = await apiRequest(`/api/user/meetings/${meetingId}/leave`, 'POST');
+                       showToast(result.message || "Отметка о выходе установлена.");
+                       loadAndShowMeetings(); // Reload to show "Выход отмечен"
+                  } catch (error) {
+                      buttonElement.disabled = false; buttonElement.innerHTML = '<i class="fas fa-sign-out-alt"></i> Вышел';
+                  }
+            }
+
+            function checkScheduleRequestAvailability() {
+                 if (!scheduleRequestButton) return;
+                 const nowMsk = new Date(new Date().toLocaleString("en-US", {timeZone: "Europe/Moscow"}));
+                 const mskHours = nowMsk.getHours();
+                 const isTimeWindowOk = mskHours >= 12 && mskHours < 18;
+                 const isPermissionOk = canRequestScheduleChange;
+                 const canRequest = isTimeWindowOk && isPermissionOk;
+                 scheduleRequestButton.disabled = !canRequest;
+                 if (!isTimeWindowOk) scheduleRequestButton.title = 'Доступно только с 12:00 до 18:00 по МСК';
+                 else if (!isPermissionOk) scheduleRequestButton.title = 'Подача новых заявок на завтра запрещена администратором';
+                 else scheduleRequestButton.title = 'Подать заявку на изменение графика на завтра';
+            }
+
+            function toggleTimeFieldsVisibility() {
+                const selectedType = document.querySelector('input[name="request_type"]:checked').value;
+                const timeFromInput = document.getElementById('time-from');
+                const timeToInput = document.getElementById('time-to');
+                if (selectedType === 'time_change') {
+                    timeFieldsGroup.style.display = 'block';
+                    timeFromInput.required = true; timeToInput.required = true;
+                } else {
+                    timeFieldsGroup.style.display = 'none';
+                    timeFromInput.required = false; timeToInput.required = false;
+                }
+            }
+            requestTypeRadios.forEach(radio => radio.addEventListener('change', toggleTimeFieldsVisibility));
+
+            async function handleScheduleRequestSubmit(event) {
+                event.preventDefault();
+                if (!scheduleRequestForm || !submitScheduleRequestBtn) return;
+                const requestType = document.querySelector('input[name="request_type"]:checked').value;
+                const reason = document.getElementById('reason').value.trim();
+                let timeFrom = document.getElementById('time-from').value;
+                let timeTo = document.getElementById('time-to').value;
+
+                if (!reason) { showToast("Пожалуйста, укажите причину.", true); return; }
+                const payload = { request_type: requestType, reason: reason };
+
+                if (requestType === 'time_change') {
+                    if (!timeFrom || !timeTo) { showToast("Пожалуйста, заполните время.", true); return; }
+                    const timeRegex = /^[0-2][0-9]:[0-5][0-9]$/;
+                    if (!timeRegex.test(timeFrom) || !timeRegex.test(timeTo)) { showToast("Неверный формат времени ЧЧ:ММ.", true); return; }
+                    if (timeFrom >= timeTo) { showToast("Время 'С' должно быть раньше 'ПО'.", true); return; }
+                    payload.time_from = timeFrom; payload.time_to = timeTo;
+                } else { payload.time_from = null; payload.time_to = null; }
+
+                checkScheduleRequestAvailability();
+                if (scheduleRequestButton.disabled) { showToast(scheduleRequestButton.title || "Подача заявок сейчас недоступна.", true); return; }
+
+                submitScheduleRequestBtn.disabled = true; submitScheduleRequestBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Отправка...';
+                try {
+                    const result = await apiRequest('/api/user/schedule_request', 'POST', payload);
+                    showToast(result.message || "Заявка успешно отправлена!");
+                    closeModal('schedule-request-modal'); scheduleRequestForm.reset(); toggleTimeFieldsVisibility();
+                } catch (error) { /* Handled by apiRequest */ }
+                finally { submitScheduleRequestBtn.disabled = false; submitScheduleRequestBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Отправить заявку'; }
+            }
+
+            function initializeTaskButtons() {
+                 document.querySelectorAll('.take-task').forEach(button => {
+                     const isTaken = button.dataset.status === 'True';
+                     const taskId = button.dataset.task;
+                     const completeButton = document.querySelector(`.complete-task[data-task="${taskId}"]`);
+                     if (isTaken) {
+                         button.classList.add('active'); button.innerHTML = '<i class="far fa-hourglass"></i> Взят';
+                         button.disabled = true; // Once taken, disable take button
+                         if (completeButton) completeButton.disabled = (completeButton.dataset.status === 'True');
+                     } else {
+                         if (completeButton) completeButton.disabled = true;
+                         button.disabled = false; // Ensure take button is enabled if not taken
+                     }
+                 });
+                 document.querySelectorAll('.complete-task').forEach(button => {
+                      const isCompleted = button.dataset.status === 'True';
+                      const taskId = button.dataset.task;
+                      const takeButton = document.querySelector(`.take-task[data-task="${taskId}"]`);
+                      if (isCompleted) {
+                          button.classList.add('active'); button.innerHTML = '<i class="fas fa-check-double"></i> Завершен';
+                          if (takeButton) takeButton.disabled = true; // Also disable take button
+                          button.disabled = true; // Disable complete button itself
+                      } else {
+                          // Disabled by default or if takeButton is not active
+                          button.disabled = !(takeButton && takeButton.dataset.status === 'True');
+                      }
+                 });
+            }
+
+            function initializeCommentButtons() {
+                const acknowledgedButton = document.getElementById('acknowledged-button');
+                const questionsButton = document.getElementById('questions-button');
+                if (!acknowledgedButton || !questionsButton) return;
+                const isAcknowledged = acknowledgedButton.dataset.status === 'True';
+                const hasQuestions = questionsButton.dataset.status === 'True';
+
+                if (isAcknowledged) {
+                    acknowledgedButton.classList.add('active');
+                    questionsButton.disabled = true;
+                    acknowledgedButton.disabled = true;
+                } else if (hasQuestions) {
+                    questionsButton.classList.add('active');
+                    acknowledgedButton.disabled = true;
+                    questionsButton.disabled = true;
+                } else { // Neither is active, both enabled
+                    acknowledgedButton.disabled = false;
+                    questionsButton.disabled = false;
+                }
+            }
+
+            async function handleTaskAction(taskId, action, button) {
+                 const completeButton = document.querySelector(`.complete-task[data-task="${taskId}"]`);
+                 const takeButton = document.querySelector(`.take-task[data-task="${taskId}"]`);
+                 const originalHTML = button.innerHTML;
+                 button.disabled = true; button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                 try {
+                      const payload = { task_id: parseInt(taskId), action: action };
+                      const result = await apiRequest('/api/user/update_task_status', 'POST', payload);
+                      showToast(result.message || "Статус задачи обновлен.");
+                      button.dataset.status = 'True';
+                      if (action === 'take') {
+                           button.classList.add('active'); button.innerHTML = '<i class="far fa-hourglass"></i> Взят';
+                           // button.disabled = true; // Keep it disabled as it's "taken"
+                           if (completeButton && completeButton.dataset.status !== 'True') completeButton.disabled = false;
+                      } else if (action === 'complete') {
+                           button.classList.add('active'); button.innerHTML = '<i class="fas fa-check-double"></i> Завершен';
+                           if (takeButton) takeButton.disabled = true;
+                           // button.disabled = true; // Already disabled at start of function
+                      }
+                 } catch(error) {
+                     button.disabled = false; // Re-enable on error
+                     button.innerHTML = originalHTML; // Restore original content
+                 }
+            }
+
+            async function handleCommentAction(action, button) {
+                 const acknowledgedButton = document.getElementById('acknowledged-button');
+                 const questionsButton = document.getElementById('questions-button');
+                 const originalAckHTML = acknowledgedButton.innerHTML;
+                 const originalQsHTML = questionsButton.innerHTML;
+
+                 acknowledgedButton.disabled = true; acknowledgedButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                 questionsButton.disabled = true; questionsButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                  try {
+                       const payload = { action: action };
+                       const result = await apiRequest('/api/user/update_comment_status', 'POST', payload);
+                       showToast(result.message || "Статус комментария обновлен.");
+                       if (action === 'acknowledged') {
+                           acknowledgedButton.classList.add('active'); acknowledgedButton.dataset.status = 'True';
+                           acknowledgedButton.innerHTML = '<i class="fas fa-check"></i> Ознакомлен';
+                           questionsButton.classList.remove('active'); questionsButton.dataset.status = 'False';
+                           questionsButton.innerHTML = originalQsHTML; // Restore other button's text
+                           questionsButton.disabled = true; // Keep other disabled
+                           acknowledgedButton.disabled = true; // Clicked button also disabled
+                       } else if (action === 'questions') {
+                           questionsButton.classList.add('active'); questionsButton.dataset.status = 'True';
+                           questionsButton.innerHTML = '<i class="fas fa-question"></i> Есть вопросы';
+                           acknowledgedButton.classList.remove('active'); acknowledgedButton.dataset.status = 'False';
+                           acknowledgedButton.innerHTML = originalAckHTML; // Restore other button's text
+                           acknowledgedButton.disabled = true; // Keep other disabled
+                           questionsButton.disabled = true; // Clicked button also disabled
+                       }
+                  } catch(error) {
+                       // Restore buttons to a clickable state based on their last known data-status
+                       acknowledgedButton.innerHTML = originalAckHTML;
+                       questionsButton.innerHTML = originalQsHTML;
+                       initializeCommentButtons(); // Re-run init to set correct disabled states
+                  }
+            }
+
+            themeToggle.addEventListener('click', () => {
+                const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme); localStorage.setItem('theme', newTheme);
+            });
+            if (startShiftButton) startShiftButton.addEventListener('click', handleStartShift);
+            if (getShiftDataButton) getShiftDataButton.addEventListener('click', getAndShowShiftData);
+            if (meetingsButton) meetingsButton.addEventListener('click', loadAndShowMeetings);
+            if (tasksButton) tasksButton.addEventListener('click', () => openModal('tasks-modal'));
+            if (scheduleRequestButton) scheduleRequestButton.addEventListener('click', () => {
+                scheduleRequestForm.reset(); toggleTimeFieldsVisibility(); openModal('schedule-request-modal');
+            });
+            if (scheduleRequestForm) scheduleRequestForm.addEventListener('submit', handleScheduleRequestSubmit);
+            if (ipBusyButton) ipBusyButton.addEventListener('click', handleIpBusy);
+
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('take-task') && !e.target.disabled) { handleTaskAction(e.target.dataset.task, 'take', e.target); }
+                else if (e.target.classList.contains('complete-task') && !e.target.disabled) { handleTaskAction(e.target.dataset.task, 'complete', e.target); }
+                else if (e.target.id === 'acknowledged-button' && !e.target.disabled) { handleCommentAction('acknowledged', e.target); }
+                else if (e.target.id === 'questions-button' && !e.target.disabled) { handleCommentAction('questions', e.target); }
+            });
+            document.querySelectorAll('.close-button, .modal-button.cancel').forEach(button => {
+                 button.addEventListener('click', () => closeModal(button.closest('.modal-overlay').id));
+            });
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                 overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+            });
+            window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id)); } });
+
+            flatpickr("#time-from", { enableTime: true, noCalendar: true, dateFormat: "H:i", time_24hr: true, locale: "ru" });
+            flatpickr("#time-to", { enableTime: true, noCalendar: true, dateFormat: "H:i", time_24hr: true, locale: "ru" });
+
+            initializeUI(); // Initialize all UI elements and states
+            setInterval(updateShiftButtonState, 30 * 1000); // Periodically check shift button state
+        });
+    </script>
+</body>
+</html>

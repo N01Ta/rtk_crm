@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документ {{ category }}</title>
+    <style>
+        :root {
+            --bg-primary: #1e1e1e;
+            --bg-secondary: rgba(30, 30, 30, 0.7);
+            --text-primary: #d4d4d4;
+            --text-secondary: #9cdcfe;
+            --accent-color: #007acc;
+            --accent-hover: #569cd6;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(0, 122, 204, 0.3);
+            --gradient-1: rgba(0, 122, 204, 0.15);
+            --gradient-2: rgba(0, 122, 204, 0.1);
+            --code-bg: rgba(30, 30, 30, 0.8);
+            --table-header-bg: rgba(0, 122, 204, 0.3);
+            --table-cell-bg: rgba(60, 60, 60, 0.3);
+            --table-hover-bg: rgba(60, 60, 60, 0.5);
+            --blockquote-bg: rgba(0, 122, 204, 0.1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5;
+            --bg-secondary: rgba(255, 255, 255, 0.7);
+            --text-primary: #333333;
+            --text-secondary: #0066b3;
+            --accent-color: #0078d4;
+            --accent-hover: #106ebe;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(0, 120, 212, 0.2);
+            --gradient-1: rgba(0, 120, 212, 0.1);
+            --gradient-2: rgba(0, 120, 212, 0.05);
+            --code-bg: rgba(240, 240, 240, 0.8);
+            --table-header-bg: rgba(0, 120, 212, 0.2);
+            --table-cell-bg: rgba(240, 240, 240, 0.5);
+            --table-hover-bg: rgba(220, 220, 220, 0.7);
+            --blockquote-bg: rgba(0, 120, 212, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image:
+                radial-gradient(circle at 80% 20%, var(--gradient-1) 0%, transparent 25%),
+                radial-gradient(circle at 20% 80%, var(--gradient-2) 0%, transparent 25%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            min-height: calc(100vh - 40px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .header:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .header h1 {
+            color: var(--text-primary);
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 8px 15px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; text-decoration: none; display: flex; align-items: center; gap: 5px;}
+        .action-button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        .main-content {
+            display: flex;
+            flex-grow: 1;
+            gap: 20px;
+        }
+
+        .sidebar {
+            width: 25%; /* Fixed proportion - 25% of the container width */
+            min-width: 280px; /* Minimum width to ensure readability */
+            flex-shrink: 0; /* Prevent sidebar from shrinking */
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            padding: 20px;
+            transition: all 0.3s ease;
+            height: fit-content;
+            max-height: calc(100vh - 150px);
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .sidebar h2 {
+            color: var(--text-primary);
+            font-size: 20px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .back-link-container {
+            width: 100%;
+            height: 44px;
+            margin-bottom: 15px;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(60, 60, 60, 0.5);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        [data-theme="light"] .back-link {
+            background: rgba(240, 240, 240, 0.5);
+        }
+
+        .back-link-icon {
+            flex-shrink: 0;
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .back-link-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .back-link:hover {
+            background: rgba(0, 122, 204, 0.2);
+            border: 1px solid rgba(0, 122, 204, 0.3);
+            color: var(--text-primary);
+            box-shadow: 0 4px 12px var(--accent-glow);
+            transform: translateX(-5px);
+        }
+
+        .content {
+            flex: 1; /* Take up remaining space */
+            min-width: 0; /* Allow content to shrink below its min-content width */
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            padding: 30px;
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease-in-out;
+            overflow: auto;
+        }
+
+        .content:hover {
+            box-shadow: 0 8px 32px var(--accent-glow);
+            border: 1px solid rgba(0, 122, 204, 0.2);
+        }
+
+        .document-content {
+            line-height: 1.6;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        /* Styling for document content from Word */
+        .document-content h1,
+        .document-content h2,
+        .document-content h3,
+        .document-content h4,
+        .document-content h5,
+        .document-content h5,
+        .document-content h6 {
+            color: var(--text-secondary);
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+
+        .document-content p {
+            margin-bottom: 1em;
+        }
+
+        .document-content ul,
+        .document-content ol {
+            margin-bottom: 1em;
+            padding-left: 2em;
+        }
+
+        .document-content li {
+            margin-bottom: 0.5em;
+        }
+
+        .document-content a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .document-content a:hover {
+            color: var(--accent-hover);
+            text-decoration: underline;
+        }
+
+        .document-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 1em 0;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: all 0.3s;
+        }
+
+        .document-content img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 16px var(--accent-glow);
+        }
+
+        .document-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1em 0;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .document-content th {
+            background: var(--table-header-bg);
+            color: var(--text-primary);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .document-content td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            background: var(--table-cell-bg);
+        }
+
+        .document-content tr:hover td {
+            background: var(--table-hover-bg);
+        }
+
+        .document-content blockquote {
+            border-left: 4px solid var(--accent-color);
+            padding-left: 1em;
+            margin-left: 0;
+            margin-right: 0;
+            font-style: italic;
+            background: var(--blockquote-bg);
+            padding: 1em;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .document-content code {
+            font-family: 'Consolas', 'Monaco', monospace;
+            background: rgba(60, 60, 60, 0.5);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        [data-theme="light"] .document-content code {
+            background: rgba(220, 220, 220, 0.7);
+        }
+
+        .document-content pre {
+            background: var(--code-bg);
+            padding: 1em;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1em 0;
+            border: 1px solid rgba(0, 122, 204, 0.3);
+        }
+
+        .document-content pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        .toc-list {
+            margin-top: 15px;
+        }
+
+        .toc-item {
+            display: block;
+            padding: 5px 15px;
+            margin-bottom: 5px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 2px solid transparent;
+        }
+
+        .toc-item:hover {
+            background: rgba(0, 122, 204, 0.2);
+            border-left: 2px solid rgba(0, 122, 204, 0.5);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .toc-item.level-2 {
+            padding-left: 25px;
+        }
+
+        .toc-item.level-3 {
+            padding-left: 35px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            background: rgba(0, 122, 204, 0.7);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; }
+        .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; }
+        .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; }
+        .theme-toggle-icon.moon { display: block; }
+        .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;}
+        .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; }
+        [data-theme="light"] .theme-toggle-icon.moon { display: none; }
+        [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        .kb-icon {
+            width: 24px;
+            height: 24px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kb-icon svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+            color: #fff;
+        }
+
+        [data-theme="light"] .kb-icon svg {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 100%;
+                margin-bottom: 20px;
+                display: none;
+                max-height: 300px;
+                position: static;
+            }
+
+            .sidebar.active {
+                display: block;
+                animation: fadeIn 0.3s ease-in-out;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+                margin-bottom: 20px;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .header-buttons {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="container">
+        <div class="header">
+            <h1>{{ category }}</h1>
+            <div class="header-buttons">
+
+                <div class="theme-toggle">
+                    <div class="theme-toggle-button" id="theme-toggle">
+                        <div class="theme-toggle-icon sun"></div>
+                        <div class="theme-toggle-icon moon"></div>
+                    </div>
+                </div>
+
+                <a href="/dashboard" class="action-button back-button">
+                    Назад
+                </a>
+
+            </div>
+        </div>
+
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle">Показать навигацию</button>
+
+        <div class="main-content">
+            <div class="sidebar" id="sidebar">
+                <h2>Навигация</h2>
+                <div class="back-link-container">
+                    <a href="/docs" class="back-link">
+                        <span class="back-link-icon">←</span>
+                        <span class="back-link-text">Назад к списку</span>
+                    </a>
+                </div>
+
+                <div id="toc">
+                    <!-- Table of contents will be generated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="document-content">
+                    {{ content | safe }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+
+            // Check for saved theme preference or use default dark theme
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+
+            // Toggle theme when button is clicked
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+
+            // Mobile menu toggle functionality
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            mobileMenuToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('active');
+                mobileMenuToggle.textContent = sidebar.classList.contains('active')
+                    ? 'Скрыть навигацию'
+                    : 'Показать навигацию';
+            });
+
+            // Generate table of contents from headings
+            const toc = document.getElementById('toc');
+            const headings = document.querySelectorAll('.document-content h2, .document-content h3, .document-content h4');
+
+            if (headings.length > 0) {
+                const tocTitle = document.createElement('h3');
+                tocTitle.textContent = 'Содержание';
+                tocTitle.style.marginTop = '20px';
+                tocTitle.style.marginBottom = '10px';
+                toc.appendChild(tocTitle);
+
+                const tocList = document.createElement('div');
+                tocList.className = 'toc-list';
+
+                headings.forEach((heading, index) => {
+                    // Create an ID for the heading if it doesn't have one
+                    if (!heading.id) {
+                        heading.id = 'heading-' + index;
+                    }
+
+                    const tocItem = document.createElement('a');
+                    tocItem.href = '#' + heading.id;
+                    tocItem.textContent = heading.textContent;
+                    tocItem.className = 'toc-item';
+
+                    // Add level class based on heading tag
+                    if (heading.tagName === 'H3') {
+                        tocItem.classList.add('level-2');
+                    } else if (heading.tagName === 'H4') {
+                        tocItem.classList.add('level-3');
+                    }
+
+                    tocItem.addEventListener('click', function(e) {
+                        e.preventDefault();
+
+                        const targetId = this.getAttribute('href');
+                        const targetElement = document.querySelector(targetId);
+
+                        if (targetElement) {
+                            window.scrollTo({
+                                top: targetElement.offsetTop - 100,
+                                behavior: 'smooth'
+                            });
+
+                            // Highlight the target heading temporarily
+                            targetElement.style.transition = 'background-color 0.5s ease';
+                            targetElement.style.backgroundColor = 'rgba(0, 122, 204, 0.2)';
+                            targetElement.style.borderRadius = '4px';
+                            targetElement.style.padding = '5px';
+
+                            setTimeout(() => {
+                                targetElement.style.backgroundColor = 'transparent';
+                            }, 1500);
+                        }
+                    });
+
+                    tocList.appendChild(tocItem);
+                });
+
+                toc.appendChild(tocList);
+            }
+
+            // Parse document title to extract prefix and title
+            function parseDocumentTitle() {
+                const category = "{{ category }}";
+                const match = category.match(/^(\d+(?:\.\d+)*)?\.?\s*(.+)$/);
+
+                if (match) {
+                    const prefix = match[1] || '';
+                    const title = match[2] || category;
+
+                    // Update the header title to show only the title part without the numeric prefix
+                    const headerTitle = document.querySelector('.header h1');
+                    if (headerTitle) {
+                        headerTitle.textContent = title;
+                    }
+                }
+            }
+
+            parseDocumentTitle();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!-- START OF FILE templates/user_shoutbox.html -->
+<!DOCTYPE html>
+<!-- Устанавливаем data-theme="dark" по умолчанию -->
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Чат Команды</title>
+    <!-- Подключаем Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- СТИЛИ ОСТАЮТСЯ ТЕ ЖЕ --- */
+        :root { /* Dark Theme Variables (Default) */
+            --bg-primary: #1e1e1e;
+            --bg-secondary: #2a2a2e;
+            --bg-tertiary: #333337;
+            --text-primary: #e0e0e0;
+            --text-secondary: #b0b0b0;
+            --text-placeholder: #757575;
+            --accent-color: #007acc;
+            --accent-hover: #013873;
+            --accent-active: #005c99;
+            --border-color: #444448;
+            --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(0, 122, 204, 0.25);
+            --danger-color: #d9534f;
+            --danger-hover: #c9302c;
+            --danger-glow: rgba(217, 83, 79, 0.3);
+            --success-color: #5cb85c;
+            --success-hover: #4cae4c;
+            --success-glow: rgba(92, 184, 92, 0.3);
+            --admin-name-color-1: #ff8a65;
+            --admin-name-color-2: #ffb74d;
+            --creator-name-color-1: #ffd54f;
+            --creator-name-color-2: #fff176;
+            --role-user-color: var(--text-primary); /* Цвет для обычных пользователей */
+            --role-zavodchik-color: #ba68c8;
+            --role-supervisor-color: #4db6ac;
+            --role-expert-color: #7986cb;
+            --system-message-color: #828282;
+            --scrollbar-thumb-color: #555;
+            --scrollbar-track-color: var(--bg-tertiary);
+            --theme-toggle-icon-moon: #f0f0f0;
+            --theme-toggle-icon-moon-shadow: #d0d0d0;
+            --theme-toggle-icon-sun: #ffd700;
+            --theme-toggle-icon-sun-glow: rgba(255, 215, 0, 0.5);
+        }
+
+        [data-theme="light"] { /* Light Theme Variables */
+            --bg-primary: #f4f6f8;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --text-placeholder: #adb5bd;
+            --accent-color: #3c7fc7;
+            --accent-hover: #3997fa;
+            --accent-active: #85baf2;
+            --border-color: #dee2e6;
+            --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(0, 123, 255, 0.2);
+            --danger-color: #dc3545;
+            --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.2);
+            --success-color: #28a745;
+            --success-hover: #218838;
+            --success-glow: rgba(40, 167, 69, 0.2);
+            --admin-name-color-1: #e57373;
+            --admin-name-color-2: #ffab91;
+            --creator-name-color-1: #ffb74d;
+            --creator-name-color-2: #ffd54f;
+            --role-user-color: var(--text-primary);
+            --role-zavodchik-color: #ab47bc;
+            --role-supervisor-color: #26a69a;
+            --role-expert-color: #5c6bc0;
+            --system-message-color: #6c757d;
+            --scrollbar-thumb-color: #ced4da;
+            --scrollbar-track-color: var(--bg-tertiary);
+            --theme-toggle-icon-moon: #505050;
+            --theme-toggle-icon-moon-shadow: #707070;
+            --theme-toggle-icon-sun: #ffb700;
+            --theme-toggle-icon-sun-glow: rgba(255, 183, 0, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); display: flex; flex-direction: column; min-height: 100vh; font-size: 14px; line-height: 1.6; transition: background-color 0.3s, color 0.3s; }
+
+        .chat-container { display: flex; flex-direction: column; height: 100vh; max-width: 1200px; margin: 0 auto; width: 100%; border-left: 1px solid var(--border-color); border-right: 1px solid var(--border-color); background-color: var(--bg-secondary); box-shadow: 0 0 20px var(--shadow-color); transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s; }
+        .chat-header { padding: 15px 20px; background-color: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; transition: background-color 0.3s, border-color 0.3s; }
+        .chat-header h1 { font-size: 1.25rem; color: var(--text-primary); margin: 0; transition: color 0.3s; }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .action-button { background-color: var(--accent-color); color: white; border: none; border-radius: 5px; padding: 8px 15px; font-size: 0.9rem; cursor: pointer; transition: background-color 0.2s, opacity 0.2s, transform 0.1s; display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+        .action-button:hover:not(:disabled) { background-color: var(--accent-hover); transform: translateY(-1px); }
+        .action-button:active:not(:disabled) { transform: translateY(0); }
+        .action-button:disabled { cursor: not-allowed; opacity: 0.6; }
+        .action-button i { line-height: 1; }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        .chat-main { display: flex; flex-grow: 1; overflow: hidden; }
+        .chat-messages-area { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb-color) var(--scrollbar-track-color); }
+        .chat-messages-area::-webkit-scrollbar { width: 8px; }
+        .chat-messages-area::-webkit-scrollbar-track { background: var(--scrollbar-track-color); border-radius: 4px; }
+        .chat-messages-area::-webkit-scrollbar-thumb { background-color: var(--scrollbar-thumb-color); border-radius: 4px; border: 2px solid var(--scrollbar-track-color); }
+        .chat-messages-wrapper { display: flex; flex-direction: column; gap: 12px; padding-bottom: 10px; margin-top: auto; }
+
+        .message-item { display: flex; flex-direction: column; max-width: 85%; padding: 8px 12px; border-radius: 12px; position: relative; transition: background-color 0.2s, opacity 0.3s; }
+        .message-item.deleted { opacity: 0.7; background-color: transparent !important; border: 1px dashed var(--border-color); padding: 5px 10px; margin-bottom: 5px; pointer-events: none; }
+        .message-item.deleted .message-author, .message-item.deleted .message-content, .message-item.deleted .message-actions, .message-item.deleted .message-timestamp { display: none !important; }
+        .message-item.deleted .system-message-content { display: block !important; font-style: italic; color: var(--text-secondary); font-size: 0.85rem; text-align: left; }
+
+        @keyframes message-appear { from { opacity: 0; transform: translateY(15px) scale(0.98); max-height: 0; margin-bottom: 0; overflow: hidden; } to { opacity: 1; transform: translateY(0) scale(1); max-height: 500px; margin-bottom: 12px; overflow: visible; } }
+        .message-item.new-message { animation: message-appear 0.35s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
+
+        .message-item.current-user { background-color: var(--accent-active); align-self: flex-end; border-bottom-right-radius: 2px; }
+        .message-item:not(.current-user) { background-color: var(--bg-tertiary); align-self: flex-start; border-bottom-left-radius: 2px; }
+        .message-item:not(.deleted):hover { background-color: rgba(120, 120, 120, 0.1); }
+        .message-item.current-user:not(.deleted):hover { background-color: var(--accent-hover); }
+
+        .message-author { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; display: flex; align-items: center; cursor: default; }
+        .message-author .author-name { display: inline-block; transition: color 0.3s; }
+        .message-author .author-role { font-size: 0.75rem; color: var(--text-secondary); margin-left: 6px; font-weight: normal; transition: color 0.3s; }
+        .message-content { font-size: 0.95rem; white-space: pre-wrap; word-wrap: break-word; color: var(--text-primary); transition: color 0.3s; }
+        .message-timestamp { font-size: 0.7rem; color: var(--text-secondary); text-align: right; margin-top: 5px; transition: color 0.3s; }
+        .message-actions { display: none; position: absolute; top: 2px; gap: 5px; background-color: rgba(0,0,0,0.15); backdrop-filter: blur(2px); padding: 3px 5px; border-radius: 5px; z-index: 1; }
+        .message-item:not(.deleted):hover .message-actions { display: flex; }
+        .message-item.current-user .message-actions { right: 5px; }
+        .message-item:not(.current-user) .message-actions { right: 5px; }
+        .message-action-btn { background: none; border: none; color: var(--text-secondary); cursor: pointer; font-size: 0.8rem; padding: 2px 4px; transition: color 0.2s; }
+        .message-action-btn:hover { color: var(--text-primary); }
+        .message-action-btn.delete:hover { color: var(--danger-color); }
+
+        .author-name.role-admin { animation: admin-shimmer 2s infinite; background: linear-gradient(to right, var(--admin-name-color-1) 20%, var(--admin-name-color-2) 40%, var(--admin-name-color-2) 60%, var(--admin-name-color-1) 80%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-fill-color: transparent; }
+        .author-name.role-creator { animation: creator-shimmer 2.5s infinite; background: linear-gradient(to right, var(--creator-name-color-1) 20%, var(--creator-name-color-2) 40%, var(--creator-name-color-2) 60%, var(--creator-name-color-1) 80%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; text-fill-color: transparent; font-style: italic; }
+        .author-name.role-user { color: var(--role-user-color); }
+        .author-name.role-zavodchik { color: var(--role-zavodchik-color); }
+        .author-name.role-supervisor { color: var(--role-supervisor-color); }
+        .author-name.role-expert { color: var(--role-expert-color); }
+        @keyframes admin-shimmer { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes creator-shimmer { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+        .system-message { text-align: center; font-size: 0.8rem; color: var(--system-message-color); margin: 8px 0; font-style: italic; transition: color 0.3s; }
+        .system-message-content { display: none; }
+        .loading-indicator { text-align: center; padding: 20px; font-style: italic; color: var(--text-secondary); transition: color 0.3s; }
+
+        .chat-input-area { display: flex; padding: 15px; border-top: 1px solid var(--border-color); background-color: var(--bg-tertiary); flex-shrink: 0; transition: background-color 0.3s, border-color 0.3s; }
+        .chat-input-wrapper { display: flex; flex-direction: column; flex-grow: 1; }
+        .chat-input-area textarea { flex-grow: 1; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 6px; background-color: var(--bg-secondary); color: var(--text-primary); resize: none; font-size: 0.95rem; line-height: 1.4; max-height: 100px; outline: none; transition: border-color 0.2s, box-shadow 0.2s, background-color 0.3s, color 0.3s; }
+        .chat-input-area textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .chat-input-area textarea::placeholder { color: var(--text-placeholder); transition: color 0.3s; }
+        .chat-input-area button { background-color: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 0 20px; margin-left: 10px; font-size: 0.95rem; cursor: pointer; transition: background-color 0.2s, opacity 0.2s, transform 0.1s; display: flex; align-items: center; justify-content: center; }
+        .chat-input-area button:hover:not(:disabled) { background-color: var(--accent-hover); transform: translateY(-1px); }
+        .chat-input-area button:active:not(:disabled) { transform: translateY(0); }
+        .chat-input-area button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.7; }
+        .char-counter { font-size: 0.75rem; color: var(--text-secondary); text-align: right; margin-top: 3px; height: 1em; transition: color 0.3s; }
+
+        /* Theme Toggle Button */
+        .theme-toggle-button { width: 36px; height: 36px; border-radius: 50%; background: var(--bg-tertiary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 2px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 6px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 16px; height: 16px; position: relative; }
+        .theme-toggle-icon .icon-shape { position: absolute; width: 12px; height: 12px; border-radius: 50%; top: 2px; left: 2px; transition: background-color 0.3s, box-shadow 0.3s; }
+        .theme-toggle-icon .icon-glow { position: absolute; width: 16px; height: 16px; border-radius: 50%; top: 0; left: 0; border: none; transition: box-shadow 0.3s; }
+        .theme-toggle-icon.moon .icon-shape { background: var(--theme-toggle-icon-moon); box-shadow: inset -2.5px -1.5px 0 0px var(--theme-toggle-icon-moon-shadow); }
+        .theme-toggle-icon.moon .icon-glow { box-shadow: none; }
+        .theme-toggle-icon.sun .icon-shape { background: var(--theme-toggle-icon-sun); box-shadow: none; }
+        .theme-toggle-icon.sun .icon-glow { box-shadow: 0 0 3px 1px var(--theme-toggle-icon-sun-glow); }
+        :root .theme-toggle-icon.sun { display: none; } :root .theme-toggle-icon.moon { display: block; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; }
+
+        /* Toast Notifications */
+        .toast-notification { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--success-color); color: white; padding: 12px 20px; border-radius: 6px; z-index: 1100; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s ease, bottom 0.3s ease; white-space: pre-wrap; text-align: center; max-width: 90%; pointer-events: none; }
+        .toast-notification.error { background-color: var(--danger-color); }
+        .toast-notification.info { background-color: var(--accent-color); }
+        .toast-notification.show { opacity: 1; bottom: 30px; }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) { .chat-header h1 { font-size: 1.1rem; } .action-button { padding: 7px 12px; font-size: 0.85rem; } .chat-messages-area { padding: 10px; } .message-item { max-width: 90%; } .chat-input-area { padding: 10px; } .chat-input-area textarea { max-height: 80px; } }
+        @media (max-width: 480px) { .chat-header { padding: 10px 15px; } .chat-header h1 { font-size: 1rem; } .header-actions { gap: 5px; } .action-button { padding: 6px 10px; font-size: 0.8rem; } .chat-input-area { padding: 8px; } .chat-input-area textarea { padding: 8px 10px; } .chat-input-area button { padding: 0 15px; } .message-author { font-size: 0.85rem; } .message-content { font-size: 0.9rem; } }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <header class="chat-header">
+            <h1>Чат Команды: <span id="team-name-display">Загрузка...</span></h1>
+            <div class="header-actions">
+                <div class="theme-toggle-button" id="theme-toggle" title="Сменить тему">
+                    <div class="theme-toggle-icon sun"><div class="icon-shape"></div><div class="icon-glow"></div></div>
+                    <div class="theme-toggle-icon moon"><div class="icon-shape"></div><div class="icon-glow"></div></div>
+                </div>
+                <a href="/dashboard" class="action-button back-button" title="Назад на дашборд">
+                    <i class="fas fa-arrow-left"></i> Назад
+                </a>
+            </div>
+        </header>
+
+        <main class="chat-main">
+            <div class="chat-messages-area" id="chat-messages-area">
+                <div class="chat-messages-wrapper" id="chat-messages-wrapper">
+                    <div class="loading-indicator" id="loading-indicator"><i class="fas fa-spinner fa-spin"></i> Загрузка сообщений...</div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <textarea id="message-input" placeholder="Введите ваше сообщение..." rows="1" maxlength="500"></textarea>
+                <div class="char-counter" id="char-counter">0/500</div>
+            </div>
+            <button id="send-button" title="Отправить сообщение" disabled><i class="fas fa-paper-plane"></i></button>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Constants, DOM Elements, State (без изменений) ---
+            const MAX_MESSAGE_LENGTH = 500; const WS_RECONNECT_TIMEOUT = 5000; const MESSAGE_HISTORY_LIMIT = 50; const ANIMATION_DURATION = 350; const AUTOSCROLL_THRESHOLD = 60;
+            const teamNameDisplay = document.getElementById('team-name-display'); const chatMessagesArea = document.getElementById('chat-messages-area'); const chatMessagesWrapper = document.getElementById('chat-messages-wrapper'); const messageInput = document.getElementById('message-input'); const sendButton = document.getElementById('send-button'); const charCounter = document.getElementById('char-counter'); const themeToggle = document.getElementById('theme-toggle'); const loadingIndicator = document.getElementById('loading-indicator');
+            let socket = null; let currentUser = { id: null, fio: "Пользователь", role: "user", team_id: null, team_name: "Неизвестно", auth_token: null }; let isConnecting = false; let reconnectTimeoutId = null; let isMutedLocally = false;
+
+            // --- Inject User Data (без изменений) ---
+            try { const injectedUserData = JSON.parse('{{ user_chat_data | tojson | safe }}'); currentUser.id = injectedUserData.id || null; currentUser.fio = injectedUserData.fio || "Пользователь"; currentUser.role = injectedUserData.role || "user"; currentUser.team_id = injectedUserData.team_id || null; currentUser.team_name = injectedUserData.team_name || "Неизвестно"; currentUser.auth_token = injectedUserData.auth_token || null; console.log("Injected User Data:", currentUser); } catch (e) { console.error("Error parsing injected user data:", e); alert("Критическая ошибка: Не удалось загрузить данные пользователя для чата."); }
+
+            // --- Utility Functions (escapeHTML, formatTimestamp, showToast - без изменений) ---
+            const escapeHTML = (str) => { if (str === null || str === undefined) return ''; let div = document.createElement('div'); div.appendChild(document.createTextNode(str)); return div.innerHTML; };
+            const formatTimestamp = (isoString) => { if (!isoString) return ''; try { const date = new Date(isoString); if (isNaN(date.getTime())) return 'Неверная дата'; return date.toLocaleString('ru-RU', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year:'2-digit' }); } catch (e) { return 'Ошибка даты'; } };
+            const showToast = (message, type = 'success') => { const toastId = `toast-${Date.now()}`; const toastElement = document.createElement('div'); toastElement.id = toastId; toastElement.className = `toast-notification ${type}`; toastElement.innerHTML = escapeHTML(message).replace(/\n/g, '<br>'); document.body.appendChild(toastElement); void toastElement.offsetWidth; toastElement.classList.add('show'); const duration = type === 'error' ? 6000 : 4000; setTimeout(() => { toastElement.classList.remove('show'); setTimeout(() => { if (toastElement.parentNode) toastElement.parentNode.removeChild(toastElement); }, 300); }, duration); };
+
+            // --- Theme Toggle (без изменений) ---
+            function applyTheme(theme) { document.documentElement.setAttribute('data-theme', theme); localStorage.setItem('theme', theme); }
+            if (themeToggle) { const savedTheme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); applyTheme(savedTheme); themeToggle.addEventListener('click', () => { applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }); }
+
+            // --- Update UI Elements, Char Counter, Add Message, System Message, Scroll (без изменений) ---
+            function updateUserInfoDisplay() { if (teamNameDisplay) teamNameDisplay.textContent = escapeHTML(currentUser.team_name) || "Неизвестно"; }
+            function updateCharCounter() { if (!messageInput || !charCounter || !sendButton) return; const cl = messageInput.value.length; charCounter.textContent = `${cl}/${MAX_MESSAGE_LENGTH}`; const iol = cl > MAX_MESSAGE_LENGTH; const ie = cl === 0; charCounter.style.color = iol ? 'var(--danger-color)' : 'var(--text-secondary)'; sendButton.disabled = ie || iol || isMutedLocally || !socket || socket.readyState !== WebSocket.OPEN; messageInput.disabled = isMutedLocally || !socket || socket.readyState !== WebSocket.OPEN; messageInput.placeholder = isMutedLocally ? "Вы не можете отправлять сообщения (замьючены)" : "Введите ваше сообщение..."; }
+            function addMessageToDOM(message, isHistory = false) { if (!chatMessagesWrapper || !message || !message.id) return; if (document.querySelector(`.message-item[data-message-id="${message.id}"]`)) return; const isnb = chatMessagesArea.scrollHeight - chatMessagesArea.scrollTop - chatMessagesArea.clientHeight < AUTOSCROLL_THRESHOLD; const mi = document.createElement('div'); mi.classList.add('message-item'); mi.dataset.messageId = message.id; mi.dataset.authorId = message.author_id; mi.dataset.authorRole = message.author_role_enum; const icm = message.author_role_enum === currentUser.role && message.author_id === currentUser.id; if (icm) mi.classList.add('current-user'); let art = ''; let anc = `author-name role-${message.author_role_enum}`; switch (message.author_role_enum) { case 'admin': art = '(Администратор)'; break; case 'creator': art = '(Создатель)'; break; case 'zavodchik': art = '(Заводчик)'; break; case 'supervisor': art = '(Супервайзер)'; break; case 'expert': art = '(Эксперт)'; break; } let mah = ''; /*if (icm) {mah += `<button class="message-action-btn delete" title="Удалить сообщение" data-message-id="${message.id}"><i class="fas fa-trash-alt"></i></button>`;}*/ mi.innerHTML = `<div class="message-author"><span class="${anc}">${escapeHTML(message.author_display_name)}</span>${art ? `<span class="author-role">${art}</span>` : ''}</div><div class="message-content">${escapeHTML(message.content)}</div><div class="message-timestamp">${formatTimestamp(message.timestamp)}</div><div class="system-message-content">[Сообщение удалено]</div>${mah ? `<div class="message-actions">${mah}</div>` : ''}`; chatMessagesWrapper.appendChild(mi); if (!isHistory) { mi.classList.add('new-message'); setTimeout(() => { mi.classList.remove('new-message'); }, ANIMATION_DURATION + 50); if (isnb) { setTimeout(() => scrollToBottom(true), 50); } } }
+            function addSystemMessage(text) { if (!chatMessagesWrapper) return; const isnb = chatMessagesArea.scrollHeight - chatMessagesArea.scrollTop - chatMessagesArea.clientHeight < AUTOSCROLL_THRESHOLD; const mi = document.createElement('div'); mi.className = 'system-message'; mi.textContent = escapeHTML(text); chatMessagesWrapper.appendChild(mi); if (isnb) { scrollToBottom(true); } }
+            function scrollToBottom(smooth = true) { if (chatMessagesArea) chatMessagesArea.scrollTo({ top: chatMessagesArea.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); }
+
+            // --- WebSocket Logic (без изменений - использует токен из currentUser) ---
+            function connectWebSocket() { if (isConnecting || (socket && socket.readyState === WebSocket.OPEN)) return; const token = currentUser.auth_token; if (!currentUser.team_id || !token) { console.error("WebSocket: Cannot connect without team_id or auth token (from currentUser)."); showToast("Ошибка: Не удалось получить данные для подключения к чату.", "error"); if (loadingIndicator) loadingIndicator.textContent = "Ошибка подключения."; return; } isConnecting = true; if (loadingIndicator) { loadingIndicator.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Подключение к чату...'; loadingIndicator.style.display = 'block'; } addSystemMessage(`Подключение к чату команды ${escapeHTML(currentUser.team_name)}...`); const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws'; const wsUrl = `${wsProtocol}://${window.location.host}/ws/chat/${currentUser.team_id}?token=${encodeURIComponent(token)}`; console.log("WebSocket: Connecting to", wsUrl); socket = new WebSocket(wsUrl); socket.onopen = (event) => { isConnecting = false; clearTimeout(reconnectTimeoutId); reconnectTimeoutId = null; console.log("WebSocket: Connection opened"); showToast("Чат подключен.", "success"); if (loadingIndicator) loadingIndicator.style.display = 'none'; addSystemMessage(`Вы вошли в чат.`); loadInitialMessages(); checkMyMuteStatus(); updateCharCounter(); }; socket.onmessage = (event) => { console.debug("WebSocket: Message received:", event.data); try { const md = JSON.parse(event.data); if (md && md.id && md.content && md.author_id) { addMessageToDOM(md, false); } else { handleSystemWebSocketMessage(md); } } catch (e) { console.error("WebSocket: Error parsing message data:", e); } }; socket.onerror = (event) => { console.error("WebSocket: Error occurred:", event); showToast("Ошибка WebSocket соединения.", "error"); }; socket.onclose = (event) => { isConnecting = false; const wc = !!socket; socket = null; console.log("WebSocket: Connection closed.", event.code, event.reason); if (wc) { showToast("Соединение с чатом потеряно. Переподключение...", "info"); if (loadingIndicator) { loadingIndicator.innerHTML = '<i class="fas fa-exclamation-circle"></i> Соединение потеряно. Переподключение...'; loadingIndicator.style.display = 'block'; } scheduleReconnect(); } else { if (loadingIndicator) loadingIndicator.textContent = `Ошибка подключения к чату (${event.code}). Обновите страницу.`; console.error("WebSocket: Initial connection failed or closed immediately. Reason:", event.reason); } updateCharCounter(); }; }
+            function scheduleReconnect() { clearTimeout(reconnectTimeoutId); if (!isConnecting && (!socket || socket.readyState === WebSocket.CLOSED)) { console.log(`WebSocket: Scheduling reconnect in ${WS_RECONNECT_TIMEOUT / 1000}s`); reconnectTimeoutId = setTimeout(connectWebSocket, WS_RECONNECT_TIMEOUT); } }
+            function handleSystemWebSocketMessage(data) { console.log("Handling system WS message:", data); if (!data || !data.type) return; switch(data.type) { case 'error': showToast(`Ошибка от сервера: ${escapeHTML(data.detail || 'Неизвестная ошибка')}`, 'error'); break; case 'mute_notification': if (data.user_id === currentUser.id && data.role === currentUser.role) { isMutedLocally = true; showToast(`Вы были замьючены. Причина: ${escapeHTML(data.reason || 'Не указана')}`, 'error'); updateCharCounter(); } break; case 'unmute_notification': if (data.user_id === currentUser.id && data.role === currentUser.role) { isMutedLocally = false; showToast(`Мьют снят. Вы снова можете отправлять сообщения.`, 'success'); updateCharCounter(); } break; case 'message_deleted': const me = chatMessagesWrapper.querySelector(`.message-item[data-message-id="${data.message_id}"]`); if (me && !me.classList.contains('deleted')) { me.classList.add('deleted'); console.log(`Message ${data.message_id} marked as deleted via WS.`); } break; default: console.warn("WebSocket: Received unknown system message type:", data.type, data); } }
+
+            // --- Message Sending (без изменений) ---
+            function sendMessage() { const ct = messageInput.value.trim(); if (!socket || socket.readyState !== WebSocket.OPEN) { showToast("Нет соединения с чатом.", "error"); return; } if (isMutedLocally) { showToast("Вы не можете отправлять сообщения (замьючены).", "error"); return; } if (!ct || ct.length > MAX_MESSAGE_LENGTH) { showToast("Сообщение пустое или слишком длинное.", "error"); return; } const mp = { content: ct }; console.debug("WebSocket: Sending message:", mp); try { socket.send(JSON.stringify(mp)); messageInput.value = ''; messageInput.style.height = 'auto'; messageInput.dispatchEvent(new Event('input')); updateCharCounter(); messageInput.focus(); } catch (error) { console.error("WebSocket: Send error:", error); showToast("Не удалось отправить сообщение.", "error"); } }
+
+             // --- ИЗМЕНЕННАЯ ФУНКЦИЯ: checkMyMuteStatus с логированием ---
+            async function checkMyMuteStatus() {
+                 if (!currentUser || !currentUser.team_id || !currentUser.id || !currentUser.role) {
+                    console.warn("checkMyMuteStatus: Missing currentUser data.");
+                    return;
+                 }
+                 isMutedLocally = false; // Reset local state initially
+
+                 const apiUrl = `/chat/api/chat/mute_status`; // URL эндпоинта
+                 const token = currentUser.auth_token; // Берем токен из currentUser
+
+                 console.debug(`checkMyMuteStatus: Fetching from ${apiUrl}`); // Лог URL
+                 if (!token) {
+                     console.error("checkMyMuteStatus: Auth token is missing in currentUser.auth_token!");
+                     // Можно показать ошибку пользователю или просто выйти
+                     // showToast("Ошибка аутентификации для проверки статуса мьюта.", "error");
+                     updateCharCounter(); // Обновляем UI с isMutedLocally = false
+                     return;
+                 }
+                 // console.debug("checkMyMuteStatus: Using token:", token); // Лог токена (осторожно, не в продакшене!)
+
+                 try {
+                     const response = await fetch(apiUrl, {
+                         headers: { 'Authorization': `Bearer ${token}` }
+                     });
+
+                     console.debug(`checkMyMuteStatus: Response status: ${response.status}`); // Лог статуса ответа
+
+                     // --- Логируем тело ответа ПЕРЕД .json() ---
+                     const responseText = await response.text(); // Читаем как текст
+                     console.debug(`checkMyMuteStatus: Raw response body:`, responseText);
+
+                     if (!response.ok) {
+                         // Если статус не 2xx, генерируем ошибку, которая попадет в catch
+                         throw new Error(`Server returned status ${response.status} ${response.statusText}. Body: ${responseText}`);
+                     }
+
+                     // Пытаемся парсить JSON, теперь мы уверены, что статус 2xx
+                     let statusData;
+                     try {
+                         statusData = JSON.parse(responseText); // Парсим текст, который уже прочитали
+                         console.debug("checkMyMuteStatus: Parsed status data:", statusData);
+                     } catch (jsonError) {
+                         console.error("checkMyMuteStatus: Failed to parse JSON response:", jsonError);
+                         throw new Error(`Invalid JSON received from server. Body: ${responseText}`);
+                     }
+                     // --- Конец логирования тела ответа ---
+
+                     if (statusData && statusData.is_muted === true) {
+                         isMutedLocally = true;
+                         console.log("checkMyMuteStatus: User IS muted. Reason:", statusData.reason);
+                         showToast(`Вы замьючены в этом чате.${statusData.reason ? ` Причина: ${escapeHTML(statusData.reason)}` : ''}`, "info");
+                     } else {
+                         console.log("checkMyMuteStatus: User is NOT muted.");
+                         isMutedLocally = false; // Убедимся, что сброшено
+                     }
+                 } catch (error) {
+                     // --- Логируем ПОЛНУЮ ошибку ---
+                     console.error("Error checking mute status:", error);
+                     // Показываем пользователю общее сообщение
+                     // showToast("Не удалось проверить статус мьюта.", "error"); // Можно раскомментировать, если нужно
+                 } finally {
+                     updateCharCounter(); // Обновляем UI в любом случае
+                 }
+             }
+
+
+            // --- ИЗМЕНЕННАЯ ФУНКЦИЯ: loadInitialMessages с логированием ---
+            async function loadInitialMessages() {
+                if (!currentUser.team_id || !chatMessagesWrapper) {
+                    console.warn("loadInitialMessages: Missing team_id or chat wrapper.");
+                    return;
+                }
+                console.log("Loading initial messages for team", currentUser.team_id);
+                if (loadingIndicator) loadingIndicator.style.display = 'block';
+                chatMessagesWrapper.innerHTML = ''; // Очищаем перед загрузкой
+
+                const apiUrl = `/chat/api/chat/messages?limit=${MESSAGE_HISTORY_LIMIT}`;
+                const token = currentUser.auth_token; // Берем токен
+
+                console.debug(`loadInitialMessages: Fetching from ${apiUrl}`);
+                if (!token) {
+                    console.error("loadInitialMessages: Auth token is missing in currentUser.auth_token!");
+                    addSystemMessage("Ошибка аутентификации для загрузки истории.");
+                    if (loadingIndicator) loadingIndicator.style.display = 'none';
+                    return;
+                }
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    console.debug(`loadInitialMessages: Response status: ${response.status}`);
+
+                     // --- Логируем тело ответа ПЕРЕД .json() ---
+                    const responseText = await response.text();
+                    console.debug(`loadInitialMessages: Raw response body:`, responseText); // Может быть длинным!
+
+                    if (!response.ok) {
+                        throw new Error(`Server returned status ${response.status} ${response.statusText}. Body: ${responseText}`);
+                    }
+
+                    let history;
+                     try {
+                         history = JSON.parse(responseText);
+                         console.debug("loadInitialMessages: Parsed history data sample:", history.slice(0, 2));
+                     } catch (jsonError) {
+                         console.error("loadInitialMessages: Failed to parse JSON response:", jsonError);
+                         throw new Error(`Invalid JSON received from server. Body: ${responseText}`);
+                     }
+                    // --- Конец логирования тела ответа ---
+
+
+                    if (history && Array.isArray(history)) {
+                        if (history.length > 0) {
+                            history.forEach(msg => addMessageToDOM(msg, true));
+                            addSystemMessage(`Загружено ${history.length} последних сообщений.`);
+                        } else {
+                            addSystemMessage("В этом чате пока нет сообщений.");
+                        }
+                        // Прокрутка вниз ПОСЛЕ добавления всех сообщений
+                        setTimeout(() => scrollToBottom(false), 50);
+                    } else {
+                        console.warn("loadInitialMessages: Received non-array data or null/undefined.");
+                        addSystemMessage("Не удалось корректно загрузить историю сообщений (неверный формат).");
+                    }
+                } catch (error) {
+                    console.error("Error loading initial messages:", error);
+                    addSystemMessage(`Ошибка загрузки истории сообщений: ${error.message}`);
+                } finally {
+                    if (loadingIndicator) loadingIndicator.style.display = 'none';
+                }
+            }
+
+            // --- Event Listeners Setup (без изменений) ---
+            function setupEventListeners() { if (sendButton && messageInput) { sendButton.addEventListener('click', sendMessage); messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }); messageInput.addEventListener('input', () => { updateCharCounter(); messageInput.style.height = 'auto'; messageInput.style.height = (messageInput.scrollHeight) + 'px'; }); } else { console.error("Critical: Send button or message input not found."); } }
+
+            // --- Initialization (без изменений) ---
+            function initializeChat() {
+                console.log("Initializing User Chat with data:", currentUser);
+                if (!currentUser.id || !currentUser.team_id || !currentUser.role || !currentUser.auth_token) { const errorMsg = "Критическая ошибка: Не удалось получить данные пользователя или токен для чата."; alert(errorMsg); console.error("User ID, Team ID, Role or Auth Token is missing.", currentUser); if(loadingIndicator) loadingIndicator.textContent = errorMsg; if (messageInput) messageInput.disabled = true; if (sendButton) sendButton.disabled = true; return; }
+                updateUserInfoDisplay(); updateCharCounter(); setupEventListeners(); connectWebSocket();
+            }
+
+            // --- Start Everything ---
+            initializeChat();
+
+        });
+    </script>
+</body>
+</html>
+<!-- END OF FILE templates/user_shoutbox.html -->

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мое Обучение</title> <!-- Changed Title -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <style>
+        /* --- Styles (Mostly same as admin adaptation, but simplify/adjust as needed) --- */
+        :root {
+            --bg-primary: #1e1e1e; --bg-secondary: rgba(30, 30, 30, 0.7);
+            --text-primary: #d4d4d4; --text-secondary: #9cdcfe;
+            --accent-color: #007acc; --accent-hover: #569cd6;
+            --border-color: rgba(255, 255, 255, 0.1); --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(0, 122, 204, 0.3); --gradient-1: rgba(0, 122, 204, 0.15);
+            --gradient-2: rgba(0, 122, 204, 0.1); --danger-color: rgba(204, 51, 51, 0.7);
+            --success-color: rgba(76, 175, 80, 0.7); --success-hover: rgba(76, 175, 80, 0.9);
+            --completed-color: rgba(255, 165, 0, 0.7); /* Orange for awaiting confirmation */
+            --info-color: #17a2b8; /* Teal for info */
+            /* Status Colors */
+             --status-pending-bg: rgba(108, 117, 125, 0.2);
+             --status-pending-text: #ced4da;
+             --status-completed-bg: rgba(255, 165, 0, 0.2);
+             --status-completed-text: var(--completed-color); /* Use base color for text */
+             --status-confirmed-bg: rgba(76, 175, 80, 0.2);
+             --status-confirmed-text: var(--success-color); /* Use base color for text */
+
+             --completed-color: #ffa426; /* Keep orange for base color */
+            --completed-bg: rgba(255, 165, 0, 0.15); /* Background for indicator */
+            --completed-icon-color: #ffc107; /* Lighter orange for icon */
+
+            --confirmed-color: #63ed7a; /* Keep green for base color */
+            --confirmed-bg: rgba(99, 237, 122, 0.15);
+            --confirmed-icon-color: #85f5a3; /* Lighter green for icon */
+
+            --spinner-color: var(--text-secondary); /* Color for spinner */
+        }
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5; --bg-secondary: rgba(255, 255, 255, 0.7);
+            --text-primary: #333333; --text-secondary: #0066b3;
+            --accent-color: #0078d4; --accent-hover: #106ebe;
+            --border-color: rgba(0, 0, 0, 0.1); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(0, 120, 212, 0.2); --gradient-1: rgba(0, 120, 212, 0.1);
+            --gradient-2: rgba(0, 120, 212, 0.05); --danger-color: rgba(204, 51, 51, 0.6);
+            --success-color: rgba(40, 167, 69, 0.8); --success-hover: rgba(33, 136, 56, 1);
+            --completed-color: rgba(255, 150, 0, 0.8); /* Adjusted orange for light */
+             --info-color: #1890a3;
+            /* Light Theme Adaptation Status */
+             --status-pending-bg: rgba(108, 117, 125, 0.1);
+             --status-pending-text: #495057;
+             --status-completed-bg: rgba(255, 165, 0, 0.1);
+             --status-completed-text: #d98e00; /* Darker orange/yellow */
+             --status-confirmed-bg: rgba(76, 175, 80, 0.1);
+             --status-confirmed-text: #1e7e34; /* Darker green */
+
+             --completed-color: #e69500; /* Darker orange for light theme text */
+             --completed-bg: rgba(255, 165, 0, 0.1);
+             --completed-icon-color: #f6c23e; /* Standard warning */
+
+             --confirmed-color: #16a26e; /* Darker green for light theme text */
+             --confirmed-bg: rgba(28, 200, 138, 0.1);
+             --confirmed-icon-color: #1cc88a; /* Standard success */
+
+             --spinner-color: var(--text-secondary);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 15px; }
+        .container { max-width: 900px; margin: 20px auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;}
+        .header h1 { font-size: 24px; color: var(--text-primary); font-weight: 600; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s; white-space: nowrap; text-decoration: none; display: flex; align-items: center; gap: 5px;}
+        .action-button i { font-size: 1.1em; }
+        .action-button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 4px 12px var(--accent-glow); }
+        .info-button { background: var(--info-color); }
+        .info-button:hover { background: #138496; }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; }
+        .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; }
+        .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; }
+        .theme-toggle-icon.moon { display: block; }
+        .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;}
+        .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; }
+        [data-theme="light"] .theme-toggle-icon.moon { display: none; }
+        [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* Program Selection for User */
+        .program-selection-area { display: flex; align-items: center; gap: 10px; margin-bottom: 25px; background: var(--bg-secondary);backdrop-filter: blur(5px); border: 1px solid var(--border-color); padding: 10px 15px; border-radius: 8px; transition: box-shadow 0.3s ease;}
+        .program-selection-area label { font-weight: 500; color: var(--text-secondary); white-space: nowrap; font-size: 14px; }
+        .program-selection-area:hover { box-shadow: 0 0 10px var(--accent-glow); }
+        .user-program-select { flex-grow: 1; min-width: 200px; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; color: var(--text-primary); font-size: 15px; outline: none; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23d4d4d4' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 12px; padding-right: 30px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        [data-theme="light"] .user-program-select { background-color: var(--bg-tertiary); color: var(--text-primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333333' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .user-program-select:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .user-program-select option { background-color: var(--bg-secondary) !important; color: var(--text-primary) !important; }
+        [data-theme="light"] .user-program-select option { background-color: var(--bg-secondary) !important; color: var(--text-primary) !important; }
+
+        /* Task List */
+        #task-list-container { display: flex; flex-direction: column; gap: 10px; }
+        .task-block { background: var(--bg-secondary); backdrop-filter: blur(5px); border: 1px solid var(--border-color); border-radius: 10px; padding: 15px; margin-bottom: 10px; position: relative; transition: box-shadow 0.3s ease; }
+        .task-block:hover { box-shadow: 0 0 10px var(--accent-glow); }
+        .task-header { display: flex; align-items: center; gap: 15px; cursor: pointer; }
+        .task-order-display { font-weight: bold; color: var(--text-secondary); min-width: 30px; text-align: center; font-size: 18px; }
+        .task-name-display { flex-grow: 1; color: var(--text-primary); font-size: 17px; font-weight: 500; }
+        .task-user-controls { display: flex; gap: 8px; margin-left: auto; align-items: center; pointer-events: none; }
+        .task-header .control-button { pointer-events: auto; }
+        .control-button { background: rgba(60, 60, 60, 0.7); border: 1px solid var(--border-color); color: var(--text-secondary); border-radius: 6px; padding: 6px 10px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; height: 36px; font-size: 14px; }
+        .control-button:hover:not(:disabled) { background: var(--accent-color); color: white; border-color: var(--accent-hover); }
+        .control-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .control-button i { pointer-events: none; font-size: 14px; margin-right: 5px; }
+        [data-theme="light"] .control-button { background: rgba(220, 220, 220, 0.7); color: var(--text-secondary); }
+        [data-theme="light"] .control-button:hover:not(:disabled) { background: var(--accent-color); color: white; }
+        .complete-task-btn { background: var(--success-color); color: white; padding: 8px 15px; width: auto; }
+        .complete-task-btn:hover:not(:disabled) { background: var(--success-hover); }
+        .completed-task-btn { background: var(--completed-color); color: #fff; padding: 6px 12px; width: auto; cursor: default; border: 1px solid var(--border-color); }
+        .confirmed-task-btn { background: var(--success-color); color: #fff; padding: 6px 12px; width: auto; cursor: default; border: 1px solid var(--border-color); }
+        .completed-task-btn i, .confirmed-task-btn i { margin-right: 5px; }
+
+        .task-description { border-top: 1px solid transparent; margin-top: 0; padding-top: 0; display: block; overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.5s ease-out, opacity 0.3s ease-out, padding-top 0.5s ease-out, margin-top 0.5s ease-out, border-top-color 0.5s ease-out; }
+        .task-description.active { max-height: 1500px; opacity: 1; padding-top: 15px; margin-top: 15px; border-top-color: var(--border-color); }
+        .description-content { background: rgba(0,0,0,0.15); border-radius: 8px; padding: 15px 20px; min-height: 50px; line-height: 1.7; }
+        .description-content img { max-width: 100%; height: auto; border-radius: 4px; margin: 10px 0; border: 1px solid var(--border-color); }
+        [data-theme="light"] .description-content { background: rgba(0,0,0,0.03); }
+        .task-completion-action { text-align: right; margin-top: 15px; padding-bottom: 15px; }
+        .toggle-description-btn { width: 34px; height: 34px; padding: 0; } /* Icon only button */
+        .toggle-description-btn i { transition: transform 0.3s ease-in-out; margin: 0;}
+        .task-flow-arrow { text-align: center; font-size: 24px; color: var(--border-color); margin: 5px 0 5px 0; user-select: none;}
+
+        .task-status-indicator {
+            font-size: 13px;
+            padding: 5px 12px; /* Slightly more padding */
+            border-radius: 15px; /* More rounded */
+            font-weight: 500;
+            white-space: nowrap;
+            margin-right: 8px;
+            display: none; /* Hidden by default */
+            align-items: center; /* Align icon and text */
+            gap: 6px; /* Space between icon and text */
+            border: 1px solid transparent; /* Base border */
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .task-status-indicator i { /* Style for icons within indicator */
+            font-size: 0.9em; /* Slightly smaller icon */
+            line-height: 1;
+        }
+
+                /* Specific Status Styles */
+        .task-status-indicator.status-completed {
+            background-color: var(--completed-bg);
+            color: var(--completed-color);
+            border-color: rgba(255, 165, 0, 0.3);
+            display: inline-flex; /* Use inline-flex to show */
+        }
+        .task-status-indicator.status-completed i {
+            color: var(--completed-icon-color);
+            animation: spin 1.5s linear infinite; /* Spinner animation */
+        }
+
+        .task-status-indicator.status-confirmed {
+            background-color: var(--confirmed-bg);
+            color: var(--confirmed-color);
+            border-color: rgba(76, 175, 80, 0.3);
+            display: inline-flex; /* Use inline-flex to show */
+        }
+        .task-status-indicator.status-confirmed i {
+            color: var(--confirmed-icon-color);
+        }
+
+        /* Spinner Animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+
+        /* Info Modal */
+        #task-info-modal .modal { max-width: 600px; }
+        #all-tasks-status-list { list-style: none; max-height: 60vh; overflow-y: auto; padding-right: 5px; }
+        .task-status-info-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-tertiary); padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .task-status-info-item { background: #f8f9fa; }
+        .task-status-info-item span:first-child { font-weight: 500; }
+        .task-status-info-item span:last-child { font-size: 13px; padding: 3px 8px; border-radius: 4px; font-weight: 500; white-space: nowrap; }
+        .info-status-pending { background-color: var(--status-pending-bg); color: var(--status-pending-text); }
+        .info-status-completed { background-color: var(--status-completed-bg); color: var(--status-completed-text); }
+        .info-status-confirmed { background-color: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+
+        /* Base Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { width: 90%; background: var(--bg-secondary); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 15px 35px var(--shadow-color); padding: 25px 30px; transform: scale(0.95) translateY(10px); opacity: 0; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); position: relative; max-height: 90vh; display: flex; flex-direction: column; }
+        [data-theme="light"] .modal { background: var(--bg-secondary); box-shadow: 0 15px 35px var(--shadow-color);}
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; }
+        .modal-title { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 26px; cursor: pointer; transition: all 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); transform: scale(1.1); }
+        .modal-body { margin-bottom: 20px; overflow-y: auto; flex-grow: 1; padding-right: 10px;}
+        .modal-footer { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; border-top: 1px solid var(--border-color); padding-top: 20px;}
+        .cancel-button { background: #6c757d; }
+        .cancel-button:hover { background: #5a6268; box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Мое Обучение</h1>
+            <div class="header-actions">
+                <button class="action-button info-button" id="show-info-btn"><i class="fas fa-info-circle"></i> Информация</button>
+                <a href="/dashboard" class="action-button back-button">Назад</a>
+                <div class="theme-toggle-button" id="theme-toggle">
+                    <div class="theme-toggle-icon sun"></div>
+                    <div class="theme-toggle-icon moon"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Program Selection for User -->
+        <div class="program-selection-area">
+            <label for="user-program-select">Программа:</label>
+            <select id="user-program-select" class="user-program-select">
+                 {% if assigned_programs %}
+                    {% for program in assigned_programs %}
+                        <option value="{{ program.id }}" {% if program.id == current_program_id %}selected{% endif %}>
+                            {{ program.name }}
+                        </option>
+                    {% endfor %}
+                 {% else %}
+                     <option value="">Нет назначенных программ</option>
+                 {% endif %}
+            </select>
+        </div>
+
+        <div id="task-list-container">
+            <!-- Visible tasks rendered by JS -->
+             {% if not visible_tasks and assigned_programs %} <!-- Show only if programs exist but tasks are done/missing -->
+             <div class="task-block" style="text-align: center; padding: 30px;">
+                 <i class="fas fa-check-circle" style="font-size: 3em; color: var(--success-color); margin-bottom: 15px;"></i>
+                 <p style="font-size: 1.1em; color: var(--text-secondary);">Все задачи этой программы выполнены или она пока пуста.</p>
+             </div>
+             {% elif not assigned_programs %} <!-- Show if no programs assigned -->
+              <div class="task-block" style="text-align: center; padding: 30px;">
+                 <i class="fas fa-info-circle" style="font-size: 3em; color: var(--info-color); margin-bottom: 15px;"></i>
+                 <p style="font-size: 1.1em; color: var(--text-secondary);">Вам пока не назначены программы обучения.</p>
+             </div>
+             {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Task Info Modal -->
+    <div class="modal-overlay" id="task-info-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">Статус задач программы "<span id="info-modal-program-name"></span>"</div>
+                <button class="close-button" data-modal-id="task-info-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <ul id="all-tasks-status-list"></ul>
+            </div>
+             <div class="modal-footer">
+                 <button class="action-button cancel-button" data-modal-id="task-info-modal">Закрыть</button>
+             </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const taskListContainer = document.getElementById('task-list-container');
+            const showInfoBtn = document.getElementById('show-info-btn');
+            const taskInfoModal = document.getElementById('task-info-modal');
+            const allTasksStatusList = document.getElementById('all-tasks-status-list');
+            const infoModalProgramName = document.getElementById('info-modal-program-name');
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const programSelect = document.getElementById('user-program-select');
+
+            // --- Theme Handling ---
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            themeToggle.addEventListener('click', function() { const ct = htmlElement.getAttribute('data-theme'); const nt = ct === 'dark' ? 'light' : 'dark'; htmlElement.setAttribute('data-theme', nt); localStorage.setItem('theme', nt); });
+
+            // --- Initial Data from Backend ---
+            let currentProgramId = {{ current_program_id | tojson | safe }}; // ID of the initially loaded program
+            let visibleTasks = {{ visible_tasks | tojson | safe }}; // Tasks for the initial program
+            let assignedPrograms = {{ assigned_programs | tojson | safe }}; // List of {id, name} for dropdown
+            let allTaskStatusesForInfo = {{ all_task_statuses | tojson | safe }}; // Statuses for initial program info modal
+
+            function createTaskElement(task) {
+            const block = document.createElement('div');
+            block.className = 'task-block';
+            block.dataset.taskId = task.id;
+            block.dataset.taskStatus = task.status;
+
+            const hasDescription = task.description && task.description.trim() !== '';
+            const descriptionActiveClass = '';
+            const toggleIconClass = 'fa-chevron-down';
+
+            let statusIndicatorHtml = '';
+            // *** MODIFIED: Add icons to status indicators ***
+            if (task.status === 'completed') {
+                // Using Font Awesome spinner or hourglass
+                 statusIndicatorHtml = `<span class="task-status-indicator status-completed"><i class="fas fa-spinner fa-spin"></i> На проверке</span>`;
+                 // Alternative hourglass:
+                 // statusIndicatorHtml = `<span class="task-status-indicator status-completed"><i class="fas fa-hourglass-half"></i> На проверке</span>`;
+            } else if (task.status === 'confirmed') {
+                 statusIndicatorHtml = `<span class="task-status-indicator status-confirmed"><i class="fas fa-check-double"></i> Подтверждено</span>`;
+            }
+
+            block.innerHTML = `
+                <div class="task-header">
+                    <span class="task-order-display">${task.order_number}.</span>
+                    <span class="task-name-display">${task.name || 'Задача'}</span>
+                    <div class="task-user-controls">
+                        ${statusIndicatorHtml} <!-- Indicator Added Here -->
+                        <button class="control-button toggle-description-btn" title="Показать/Скрыть Описание" ${!hasDescription ? 'style="display: none;"' : ''}>
+                            <i class="fas ${toggleIconClass}"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="task-description ${descriptionActiveClass}">
+                    <div class="description-content">
+                        ${task.description || '<p><i>Нет описания.</i></p>'}
+                    </div>
+                    ${task.status === 'pending' ? `
+                        <div class="task-completion-action">
+                            <button class="control-button complete-task-btn" title="Отметить как выполненное">
+                                <i class="fas fa-check"></i> Выполнить
+                            </button>
+                        </div>` : ''}
+                </div>
+            `;
+            const descDiv = block.querySelector('.task-description'); if (descDiv) { descDiv.style.maxHeight = '0'; descDiv.style.opacity = '0'; descDiv.style.paddingTop = '0'; descDiv.style.marginTop = '0'; descDiv.style.borderTop = 'none'; }
+            return block;
+        }
+
+
+            // --- Rendering Functions ---
+            function renderVisibleTaskList() {
+                taskListContainer.innerHTML = '';
+                if (!visibleTasks || visibleTasks.length === 0) {
+                     // Check if there are *any* assigned programs. If not, the Jinja message handles it.
+                     // If there *are* programs, but *this* one has no visible tasks:
+                     if (assignedPrograms && assignedPrograms.length > 0 && !taskListContainer.querySelector('.task-block')) {
+                         const noTasksMessage = document.createElement('div');
+                         noTasksMessage.className = 'task-block'; noTasksMessage.style.textAlign = 'center'; noTasksMessage.style.padding = '30px';
+                         noTasksMessage.innerHTML = `<i class="fas fa-check-circle" style="font-size: 3em; color: var(--success-color); margin-bottom: 15px;"></i><p style="font-size: 1.1em; color: var(--text-secondary);">Все задачи этой программы выполнены или она пока пуста.</p>`;
+                         taskListContainer.appendChild(noTasksMessage);
+                     }
+                    return;
+                 }
+                 visibleTasks.forEach((task, index) => { const taskEl = createTaskElement(task); taskListContainer.appendChild(taskEl); if (index < visibleTasks.length - 1) { const arrow = document.createElement('div'); arrow.className = 'task-flow-arrow'; arrow.innerHTML = '↓'; taskListContainer.appendChild(arrow); } });
+                 addTaskListListeners();
+             }
+
+
+            function renderAllTasksStatusList() {
+                allTasksStatusList.innerHTML = ''; if (!allTaskStatusesForInfo || allTaskStatusesForInfo.length === 0) { allTasksStatusList.innerHTML = '<li>Нет задач в этой программе.</li>'; return; }
+                allTaskStatusesForInfo.forEach(ts => { const li = document.createElement('li'); li.className = 'task-status-info-item'; let sClass = '', sText = ''; switch (ts.status) { case 'pending': sClass = 'info-status-pending'; sText = 'В процессе'; break; case 'completed': sClass = 'info-status-completed'; sText = 'На проверке'; break; case 'confirmed': sClass = 'info-status-confirmed'; sText = 'Выполнена'; break; default: sClass = 'info-status-pending'; sText = '?'; } li.innerHTML = `<span>${ts.order_number}. ${ts.name || '?'}</span> <span class="${sClass}">${sText}</span>`; allTasksStatusList.appendChild(li); });
+            }
+
+            // --- Data Fetching for Program Change ---
+            async function fetchProgramData(programId) {
+                 if (!programId) { visibleTasks = []; allTaskStatusesForInfo = []; renderVisibleTaskList(); return; }
+                 console.log(`Fetching data for program ${programId}`); taskListContainer.innerHTML = '<p style="text-align:center; padding:20px;"><i>Загрузка задач...</i></p>';
+                 try {
+                      const response = await fetch(`/training/${programId}/data`); // User endpoint
+                      const data = await handleResponse(response);
+                      visibleTasks = data.visible_tasks || [];
+                      allTaskStatusesForInfo = data.all_task_statuses || [];
+                      currentProgramId = programId;
+                      renderVisibleTaskList(); // Render the new tasks
+                 } catch (error) { handleError(error); taskListContainer.innerHTML = `<p style="text-align:center; padding: 20px; color: var(--danger-color);">Ошибка загрузки задач.</p>`; }
+            }
+
+            // --- Event Handlers ---
+            function handleMarkComplete(button) {
+                const taskBlock = button.closest('.task-block'); const taskId = taskBlock.dataset.taskId; if (!taskId) return;
+                button.disabled = true; button.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Отправка...`;
+                fetch('/mark_training_task_complete', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ task_id: parseInt(taskId) }) })
+                .then(handleResponse).then(data => {
+                    alert(data.message || 'Статус обновлен.');
+                    // --- Update UI ---
+                    const currentTaskBlock = taskListContainer.querySelector(`.task-block[data-task-id="${taskId}"]`); if (!currentTaskBlock) return;
+                    const controlsDiv = currentTaskBlock.querySelector('.task-user-controls'); const descriptionDiv = currentTaskBlock.querySelector('.task-description');
+                    const completionActionDiv = descriptionDiv?.querySelector('.task-completion-action'); const toggleBtn = controlsDiv?.querySelector('.toggle-description-btn'); const toggleIcon = toggleBtn?.querySelector('i');
+                    completionActionDiv?.remove(); // Remove button
+                    let statusIndicator = controlsDiv?.querySelector('.task-status-indicator');
+                    if (!statusIndicator) { statusIndicator = document.createElement('span'); statusIndicator.className = 'task-status-indicator'; if(toggleBtn) controlsDiv.insertBefore(statusIndicator, toggleBtn); else controlsDiv.appendChild(statusIndicator); }
+                    statusIndicator.className = 'task-status-indicator status-completed'; statusIndicator.textContent = 'На проверке'; statusIndicator.style.display = 'inline-block';
+                    // Collapse description
+                    if (descriptionDiv && descriptionDiv.classList.contains('active')) {
+                         descriptionDiv.classList.remove('active'); descriptionDiv.style.maxHeight = '0'; descriptionDiv.style.opacity = '0';
+                         setTimeout(() => { if (!descriptionDiv.classList.contains('active')) { descriptionDiv.style.paddingTop = '0'; descriptionDiv.style.marginTop = '0'; descriptionDiv.style.borderTop = 'none'; } }, 450);
+                         if (toggleIcon) { toggleIcon.classList.remove('fa-chevron-up'); toggleIcon.classList.add('fa-chevron-down'); }
+                    }
+                    // Update local state
+                    taskBlock.dataset.taskStatus = 'completed'; const taskIndex = visibleTasks.findIndex(t => t.id == taskId); if (taskIndex > -1) visibleTasks[taskIndex].status = 'completed'; const allStatusIndex = allTaskStatusesForInfo.findIndex(t => t.id == taskId); if (allStatusIndex > -1) allTaskStatusesForInfo[allStatusIndex].status = 'completed';
+                    // Consider triggering a refresh or check for next task visibility
+                }).catch(err => {
+                    handleError(err);
+                    const btnContainer = taskBlock?.querySelector('.task-completion-action'); const actualButton = btnContainer?.querySelector('.complete-task-btn');
+                    if (actualButton) { actualButton.innerHTML = `<i class="fas fa-check"></i> Выполнить`; actualButton.disabled = false; }
+                });
+            }
+
+            function handleMarkComplete(button) {
+            const taskBlock = button.closest('.task-block'); const taskId = taskBlock.dataset.taskId; if (!taskId) return;
+            button.disabled = true; button.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Отправка...`;
+            fetch('/mark_training_task_complete', { method: 'POST', headers: { 'Content-Type': 'application/json', }, body: JSON.stringify({ task_id: parseInt(taskId) }) })
+            .then(handleResponse).then(data => {
+                alert(data.message || 'Статус обновлен.');
+                // --- Update UI ---
+                const currentTaskBlock = taskListContainer.querySelector(`.task-block[data-task-id="${taskId}"]`); if (!currentTaskBlock) return;
+                const controlsDiv = currentTaskBlock.querySelector('.task-user-controls'); const descriptionDiv = currentTaskBlock.querySelector('.task-description');
+                const completionActionDiv = descriptionDiv?.querySelector('.task-completion-action'); const toggleBtn = controlsDiv?.querySelector('.toggle-description-btn'); const toggleIcon = toggleBtn?.querySelector('i');
+                completionActionDiv?.remove(); // Remove button div
+
+                let statusIndicator = controlsDiv?.querySelector('.task-status-indicator');
+                if (!statusIndicator) { statusIndicator = document.createElement('span'); statusIndicator.className = 'task-status-indicator'; if(toggleBtn) controlsDiv.insertBefore(statusIndicator, toggleBtn); else controlsDiv.appendChild(statusIndicator); }
+                // *** MODIFIED: Update indicator with icon ***
+                statusIndicator.className = 'task-status-indicator status-completed'; // Set class
+                statusIndicator.innerHTML = `<i class="fas fa-spinner fa-spin"></i> На проверке`; // Set text and icon
+                statusIndicator.style.display = 'inline-flex'; // Make sure it's visible
+
+                // Collapse description
+                if (descriptionDiv && descriptionDiv.classList.contains('active')) {
+                     descriptionDiv.classList.remove('active'); descriptionDiv.style.maxHeight = '0'; descriptionDiv.style.opacity = '0';
+                     setTimeout(() => { if (!descriptionDiv.classList.contains('active')) { descriptionDiv.style.paddingTop = '0'; descriptionDiv.style.marginTop = '0'; descriptionDiv.style.borderTop = 'none'; } }, 450);
+                     if (toggleIcon) { toggleIcon.classList.remove('fa-chevron-up'); toggleIcon.classList.add('fa-chevron-down'); }
+                }
+                // Update local state
+                taskBlock.dataset.taskStatus = 'completed'; const taskIndex = visibleTasks.findIndex(t => t.id == taskId); if (taskIndex > -1) visibleTasks[taskIndex].status = 'completed'; const allStatusIndex = allTaskStatusesForInfo.findIndex(t => t.id == taskId); if (allStatusIndex > -1) allTaskStatusesForInfo[allStatusIndex].status = 'completed';
+            }).catch(err => {
+                handleError(err);
+                const btnContainer = taskBlock?.querySelector('.task-completion-action'); const actualButton = btnContainer?.querySelector('.complete-task-btn');
+                if (actualButton) { actualButton.innerHTML = `<i class="fas fa-check"></i> Выполнить`; actualButton.disabled = false; }
+            });
+        }
+
+
+            function handleToggleDescription(toggleButtonOrHeader) {
+                 const taskBlock = toggleButtonOrHeader.closest('.task-block'); const descDiv = taskBlock.querySelector('.task-description'); const icon = taskBlock.querySelector('.toggle-description-btn i'); if (!descDiv) return; const isActive = descDiv.classList.toggle('active'); if (icon) { icon.classList.toggle('fa-chevron-down', !isActive); icon.classList.toggle('fa-chevron-up', isActive); } if (isActive) { descDiv.style.borderTopColor = 'var(--border-color)'; descDiv.style.maxHeight = descDiv.scrollHeight + "px"; descDiv.style.opacity = '1'; descDiv.style.paddingTop = '15px'; descDiv.style.marginTop = '15px'; } else { descDiv.style.maxHeight = '0'; descDiv.style.opacity = '0'; setTimeout(() => { if (!descDiv.classList.contains('active')) { descDiv.style.paddingTop = '0'; descDiv.style.marginTop = '0'; descDiv.style.borderTopColor = 'transparent'; } }, 450); }
+            }
+
+            function handleOpenInfoModal() {
+                const selectedOption = programSelect.options[programSelect.selectedIndex];
+                infoModalProgramName.textContent = selectedOption ? selectedOption.text : 'Текущая'; // Update modal title
+                renderAllTasksStatusList(); // Use the currently loaded status data for this program
+                openModal('task-info-modal');
+            }
+
+            // --- Utility Functions ---
+            function openModal(modalId) { document.getElementById(modalId)?.classList.add('active'); }
+            function closeModal(modalId) { document.getElementById(modalId)?.classList.remove('active'); }
+            async function handleResponse(response, expectedStatusCode = 200) { if (response.status === 204 && expectedStatusCode === 204) return { success: true }; if (!response.ok) { let eDetail = `Err ${response.status}`; try { const eData = await response.json(); console.error("BE Err:", eData); eDetail = eData.detail || eDetail; } catch {} throw new Error(eDetail); } if (response.status === expectedStatusCode || expectedStatusCode === 200) { try { const ct = response.headers.get("content-type"); if (ct?.includes("application/json")) return await response.json(); return { success: true }; } catch (e) { throw new Error("Bad response."); } } else { console.warn(`Unexpected OK status: ${response.status}`); return { success: true, status: response.status }; } }
+            function handleError(error) { console.error('Error:', error); alert(`Error: ${error.message}`); }
+
+            // --- Event Listeners Setup ---
+             function addTaskListListeners() {
+                 taskListContainer.onclick = (e) => { // Use onclick for simplicity after clearing innerHTML
+                    const target = e.target; const header = target.closest('.task-header'); const completeButton = target.closest('.complete-task-btn'); const toggleButton = target.closest('.toggle-description-btn');
+                    if (completeButton) { handleMarkComplete(completeButton); }
+                    else if (toggleButton) { handleToggleDescription(toggleButton); }
+                    else if (header && !target.closest('.task-user-controls')) { const headerToggleButton = header.querySelector('.toggle-description-btn'); if (headerToggleButton) handleToggleDescription(headerToggleButton); }
+                 };
+             }
+
+            programSelect.addEventListener('change', (e) => { fetchProgramData(e.target.value); });
+            showInfoBtn.addEventListener('click', handleOpenInfoModal);
+            document.querySelectorAll('.close-button, .cancel-button').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal-overlay').id)));
+            window.addEventListener('click', (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); });
+
+            // --- Initial Render ---
+            renderVisibleTaskList();
+
+        });
+    </script>
+
+</body>
+</html>

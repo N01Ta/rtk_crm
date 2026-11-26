@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактор Программ Обучения</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <style>
+        :root {
+            --bg-primary: #1a1a1d; --bg-secondary: #2c2c31; --bg-tertiary: rgba(60, 60, 65, 0.6);
+            --text-primary: #e1e1e1; --text-secondary: #9fa8da; --text-placeholder: #6a6a72;
+            --accent-color: #6777ef; --accent-hover: #5062d3;
+            --border-color: rgba(255, 255, 255, 0.1); --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.2); --accent-glow: rgba(103, 119, 239, 0.3);
+            --danger-color: #fc544b; --danger-hover: #e23e35; --danger-glow: rgba(252, 84, 75, 0.3);
+            --success-color: #63ed7a; --success-hover: #4aca60; --success-glow: rgba(99, 237, 122, 0.3);
+            --completed-color: #ffa426; --completed-glow: rgba(255, 164, 38, 0.3);
+            --info-color: #3abaf4;
+             /* Status Colors */
+             --status-pending-bg: rgba(108, 117, 125, 0.2); --status-pending-text: #ced4da;
+             --status-completed-bg: rgba(255, 165, 0, 0.2); --status-completed-text: var(--completed-color);
+             --status-confirmed-bg: rgba(76, 175, 80, 0.2); --status-confirmed-text: var(--success-color);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f9f9f9; --bg-secondary: #ffffff; --bg-tertiary: #f0f2f5;
+            --text-primary: #333333; --text-secondary: #5a5c69; --text-placeholder: #a0a0a0;
+            --accent-color: #4e73df; --accent-hover: #3b5bd6;
+            --border-color: #e3e6f0; --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.08); --accent-glow: rgba(78, 115, 223, 0.2);
+            --danger-color: #e74a3b; --danger-hover: #d03426; --danger-glow: rgba(231, 74, 59, 0.2);
+            --success-color: #1cc88a; --success-hover: #16a26e; --success-glow: rgba(28, 200, 138, 0.2);
+            --completed-color: #f6c23e; --completed-glow: rgba(246, 194, 62, 0.3);
+            --info-color: #36b9cc;
+             /* Light Theme Status */
+             --status-pending-bg: rgba(108, 117, 125, 0.1); --status-pending-text: #495057;
+             --status-completed-bg: rgba(255, 165, 0, 0.1); --status-completed-text: #c88000;
+             --status-confirmed-bg: rgba(28, 200, 138, 0.1); --status-confirmed-text: #16a26e;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 15px; }
+        .container { max-width: 1100px; margin: 20px auto; padding: 20px; }
+        h1, h2, h3 { font-weight: 600; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; }
+        input::placeholder, textarea::placeholder { color: var(--text-placeholder); }
+        button { cursor: pointer; }
+        a { text-decoration: none; color: var(--accent-color); }
+        a:hover { color: var(--accent-hover); }
+        i { line-height: 1; }
+
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;}
+        .header h1 { font-size: 26px; color: var(--text-primary); font-weight: 600; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 9px 18px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .action-button i { font-size: 1em; line-height: 1; }
+        .action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 10px var(--accent-glow); }
+        .action-button:disabled { opacity: 0.6; cursor: not-allowed; background-color: #555; transform: none; box-shadow: none; }
+        .add-program-btn { background: var(--success-color); }
+        .add-program-btn:hover:not(:disabled) { background: var(--success-hover); box-shadow: 0 4px 12px var(--success-glow); }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; }
+        .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; }
+        .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; }
+        .theme-toggle-icon.moon { display: block; }
+        .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;}
+        .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; }
+        [data-theme="light"] .theme-toggle-icon.moon { display: none; }
+        [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* --- NEW: Category Toggle Switch --- */
+        .category-toggle-container { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px; padding: 12px; background: var(--bg-secondary); border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 2px 5px var(--shadow-color); }
+        .toggle-label { color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; flex-shrink: 0; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(60, 60, 60, 0.7); transition: .4s; border-radius: 34px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .toggle-slider { background-color: rgba(220, 220, 220, 0.7); }
+        .toggle-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 3px; background-color: var(--accent-color); transition: .4s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        input:checked + .toggle-slider { background-color: rgba(60, 60, 60, 0.7); } /* Keep bg same, just move slider */
+        [data-theme="light"] input:checked + .toggle-slider { background-color: rgba(220, 220, 220, 0.7); }
+        input:checked + .toggle-slider:before { transform: translateX(24px); background-color: var(--accent-color); }
+        /* --- End Category Toggle --- */
+
+
+        /* Program Selection Area */
+        .program-selection-area { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding: 15px 20px; background: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); flex-wrap: wrap; box-shadow: 0 3px 8px var(--shadow-color); }
+        .program-selection-area label { font-weight: 500; color: var(--text-secondary); white-space: nowrap; font-size: 14px; }
+        .program-select { flex-grow: 1; min-width: 250px; background-color: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 8px; padding: 9px 14px; color: var(--text-primary); font-size: 15px; outline: none; appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23d4d4d4' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px; padding-right: 35px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        [data-theme="light"] .program-select { background-color: var(--bg-tertiary); color: var(--text-primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333333' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .program-select:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 3px var(--accent-glow); }
+        .program-select option { background-color: var(--bg-secondary) !important; /* Important needed for override */ color: var(--text-primary) !important; }
+        [data-theme="light"] .program-select option { background-color: var(--bg-secondary) !important; color: var(--text-primary) !important; }
+
+        .program-controls { display: flex; gap: 8px; }
+        .program-action-button { padding: 8px 10px; font-size: 13px; background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-secondary); }
+        .program-action-button i { font-size: 14px; }
+        .program-action-button:hover:not(:disabled) { background: var(--accent-color); color: white; border-color: var(--accent-color); transform: translateY(-1px); box-shadow: 0 2px 5px var(--accent-glow); }
+        .delete-program-btn { background: var(--bg-tertiary); color: var(--danger-color); border-color: var(--danger-color); }
+        .delete-program-btn:hover:not(:disabled) { background: var(--danger-color); color: white; border-color: var(--danger-color); box-shadow: 0 2px 5px var(--danger-glow); }
+        .program-action-button:disabled { background: var(--bg-tertiary) !important; color: var(--text-placeholder) !important; border-color: var(--border-color) !important; opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* --- Add Task Button --- */
+        .add-task-container { text-align: right; margin-bottom: 25px; }
+        .add-task-main-btn { background: var(--success-color); font-size: 14px; padding: 9px 20px;}
+        .add-task-main-btn:hover:not(:disabled) { background: var(--success-hover); box-shadow: 0 4px 12px var(--success-glow); }
+        .add-task-main-btn:disabled { background: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+
+
+        /* --- Task List --- */
+        #task-list-container { display: flex; flex-direction: column; gap: 12px; min-height: 100px; /* Give some height for placeholder */ }
+        #no-tasks-placeholder { text-align: center; color: var(--text-secondary); padding: 30px 20px; background: var(--bg-secondary); border-radius: 10px; border: 1px dashed var(--border-color); margin-top: 10px;} /* Style placeholder */
+        .task-block { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; position: relative; transition: box-shadow 0.3s ease, border-color 0.3s ease; box-shadow: 0 4px 10px var(--shadow-color); }
+        .task-block:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.15); border-color: var(--accent-color); }
+        [data-theme="light"] .task-block { box-shadow: 0 4px 10px var(--shadow-color);}
+        [data-theme="light"] .task-block:hover { box-shadow: 0 6px 15px rgba(0,0,0,0.1); border-color: var(--accent-color); }
+        .task-header { display: flex; align-items: center; gap: 12px; cursor: pointer;}
+        .task-order-input, .task-name-input { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; padding: 9px 12px; color: var(--text-primary); font-size: 15px; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+        .task-order-input { width: 65px; text-align: center; font-weight: bold; }
+        .task-name-input { flex-grow: 1; font-weight: 500; }
+        input[readonly].task-order-input, input[readonly].task-name-input { background: transparent !important; border-color: transparent !important; box-shadow: none !important; cursor: pointer; padding-left: 0; padding-right: 0; }
+        input[readonly].task-order-input { text-align: center; padding-left: 8px; padding-right: 8px;}
+        input:focus { outline: none; border-color: var(--border-focus-color) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; }
+        .task-controls { display: flex; gap: 6px; margin-left: auto; pointer-events: none;} /* Disable pointer events on container */
+        .task-header .control-button { pointer-events: auto; } /* Re-enable for buttons */
+        .control-button { background: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-secondary); border-radius: 6px; padding: 0; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 14px; }
+        .control-button:hover:not(:disabled) { background: var(--accent-color); color: white; border-color: var(--accent-color); transform: scale(1.05); }
+        .control-button:disabled { opacity: 0.4; cursor: not-allowed; background: var(--bg-tertiary); transform: none; }
+        .control-button i { pointer-events: none; line-height: 1; }
+        [data-theme="light"] .control-button { background: #e9ecef; border-color: #dee2e6; color: #495057; }
+        [data-theme="light"] .control-button:hover:not(:disabled) { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+        .delete-task-btn:hover:not(:disabled) { background: var(--danger-color) !important; border-color: var(--danger-color) !important; color: white !important; box-shadow: 0 2px 5px var(--danger-glow); transform: scale(1.05); }
+        [data-theme="light"] .delete-task-btn:hover:not(:disabled) { background: var(--danger-color) !important; border-color: var(--danger-color) !important; color: white !important; box-shadow: 0 2px 5px var(--danger-glow); transform: scale(1.05);}
+        .edit-save-task-btn:hover:not(:disabled) { background: var(--success-color) !important; border-color: var(--success-color) !important; color: white !important; box-shadow: 0 2px 5px var(--success-glow); transform: scale(1.05); }
+        [data-theme="light"] .edit-save-task-btn:hover:not(:disabled) { background: var(--success-color) !important; border-color: var(--success-color) !important; color: white !important; box-shadow: 0 2px 5px var(--success-glow); transform: scale(1.05);}
+        .task-description { border-top: 1px solid transparent; margin-top: 0; padding-top: 0; display: block; overflow: hidden; max-height: 0; opacity: 0; transition: max-height 0.5s ease-out, opacity 0.3s ease-out, padding-top 0.5s ease-out, margin-top 0.5s ease-out, border-top-color 0.5s ease-out; }
+        .task-description.active { max-height: 1500px; opacity: 1; padding-top: 15px; margin-top: 15px; border-top-color: var(--border-color); }
+        .description-content { background: rgba(0,0,0,0.15); border-radius: 8px; padding: 2px 2px; min-height: 50px; line-height: 1.7;padding-top:12.7pt; }
+        .description-content img { max-width: 100%; height: auto; border-radius: 4px; margin: 10px 0; border: 1px solid var(--border-color); }
+        [data-theme="light"] .description-content { background: rgba(0,0,0,0.03); }
+        .toggle-description-btn i { transition: transform 0.3s ease-in-out; }
+        .task-flow-arrow { text-align: center; font-size: 24px; color: var(--border-color); margin: 5px 0 5px 0; user-select: none;}
+
+        /* --- Modals --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 1050; opacity: 0; visibility: hidden; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { width: 90%; background: var(--bg-secondary); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 15px 35px var(--shadow-color); padding: 25px 30px; transform: scale(0.95) translateY(10px); opacity: 0; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); position: relative; max-height: 90vh; display: flex; flex-direction: column; }
+        [data-theme="light"] .modal { background: var(--bg-secondary); box-shadow: 0 15px 35px var(--shadow-color);}
+        .modal-overlay.active .modal { transform: scale(1) translateY(0); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; flex-shrink: 0; }
+        .modal-title { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 26px; cursor: pointer; transition: all 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); transform: scale(1.1); }
+        .modal-body { margin-bottom: 20px; overflow-y: auto; flex-grow: 1; padding-right: 10px; /* Scrollbar space */ }
+        .modal-footer { margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0; border-top: 1px solid var(--border-color); padding-top: 20px;}
+        .cancel-button { background: #6c757d; }
+        .cancel-button:hover:not(:disabled) { background: #5a6268; box-shadow: 0 4px 10px rgba(108, 117, 125, 0.3); }
+
+        /* User Progress Modal */
+        #user-progress-modal .modal { max-width: 700px; }
+        .modal-controls { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+        .modal-search-box, .modal-filter-select { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; color: var(--text-primary); font-size: 14px; outline: none; }
+        .modal-search-box { flex-grow: 1; min-width: 200px;}
+        .modal-filter-select { min-width: 150px;}
+        #user-status-list { list-style: none; max-height: 45vh; overflow-y: auto; padding-right: 5px; margin: 0; } /* Reset margin */
+        .user-status-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-tertiary); padding: 10px 15px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .user-status-item { background: #f8f9fa; }
+        .user-status-item span:first-child { font-weight: 500; }
+        .user-status-item span:last-child { font-size: 13px; padding: 3px 8px; border-radius: 4px; font-weight: 500; }
+        .status-pending { background-color: var(--status-pending-bg); color: var(--status-pending-text); }
+        .status-completed { background-color: var(--status-completed-bg); color: var(--status-completed-text); display: flex; align-items: center; gap: 10px; }
+        .status-confirmed { background-color: var(--status-confirmed-bg); color: var(--status-confirmed-text); }
+        .confirm-task-btn { background: none; border: none; color: var(--success-color); cursor: pointer; font-size: 1.3em; transition: color 0.2s; padding: 0 5px;}
+        .confirm-task-btn:hover:not(:disabled) { color: var(--success-hover); } .confirm-task-btn:disabled { color: #666; cursor: not-allowed; opacity: 0.5;} /* Added opacity */
+         [data-theme="light"] .confirm-task-btn { color: var(--success-color); } [data-theme="light"] .confirm-task-btn:hover:not(:disabled) { color: var(--success-hover); } [data-theme="light"] .confirm-task-btn:disabled { color: #aaa; }
+
+        /* Program Modals */
+        #add-program-modal .modal, #edit-program-modal .modal { max-width: 500px; }
+        /* --- UPDATED: Add category select to Add/Edit Modals --- */
+        .form-group.category-select-group select { appearance: auto; background-image: none; padding-right: 14px; }
+        /* --- End Update --- */
+
+        #assign-users-modal .modal { max-width: 600px; max-height: 80vh; }
+        #assign-users-modal .modal-body { flex-grow: 1; display: flex; flex-direction: column; min-height: 200px; overflow-y: hidden; }
+        #assign-users-modal .form-group { flex-grow: 1; display: flex; flex-direction: column; margin-bottom: 10px;max-height: 260px; overflow-y: auto !important; }
+        #assign-users-modal .select2-container { width: 100% !important; flex-grow: 1; display: flex; }
+        .select2-results__options { max-height: 260px; overflow-y: auto !important; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-secondary); font-size: 14px; font-weight: 500;}
+        .form-input, .form-textarea, .form-select { /* Added form-select */
+            width: 100%; padding: 10px 14px; background: var(--bg-tertiary);
+            border: 1px solid var(--border-color); border-radius: 8px;
+            font-size: 15px; color: var(--text-primary); outline: none; transition: all 0.3s;
+        }
+        .form-textarea { min-height: 100px; resize: vertical; }
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+             border-color: var(--border-focus-color); box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        /* Style for category select in modals */
+        .form-select {
+            appearance: none; -webkit-appearance: none; -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23d4d4d4' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center; background-size: 12px; padding-right: 35px;
+        }
+        [data-theme="light"] .form-select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23333333' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+        }
+        .form-select:disabled { background-color: rgba(128, 128, 128, 0.2) !important; border-color: rgba(128, 128, 128, 0.3) !important; cursor: not-allowed; opacity: 0.7; } /* Ensure disabled style overrides */
+
+        .submit-button { width: 100%; }
+
+        /* Select2 Styles */
+        .select2-container--bootstrap-5 .select2-selection { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 8px !important; padding: 4px 8px !important; font-size: 15px !important; min-height: 41px !important; }
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-selection { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important;}
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection, .select2-container--bootstrap-5.select2-container--open .select2-selection { border-color: var(--border-focus-color) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice { background-color: var(--accent-color) !important; border: 1px solid var(--accent-hover) !important; color: white !important; padding: 3px 8px !important; margin: 2px !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove { color: rgba(255, 255, 255, 0.7) !important; margin-left: 5px !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove:hover { color: white !important; }
+        .select2-dropdown { background-color: var(--bg-secondary) !important; border: 1px solid var(--border-color) !important; border-radius: 8px !important; color: var(--text-primary) !important; z-index: 1060 !important; }
+        [data-theme="light"] .select2-dropdown { background-color: #fff !important; color: var(--text-primary) !important; }
+        .select2-container--bootstrap-5 .select2-results__option { padding: 8px 12px !important; }
+        .select2-container--bootstrap-5 .select2-results__option--highlighted { background-color: var(--accent-color) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-results__option[aria-selected=true] { background-color: var(--accent-hover) !important; color: white !important; }
+        .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { background-color: var(--bg-tertiary) !important; border: 1px solid var(--border-color) !important; color: var(--text-primary) !important; border-radius: 4px !important; }
+        [data-theme="light"] .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { color: var(--text-primary) !important; background-color: var(--bg-tertiary) !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple { min-height: 41px !important; }
+
+        .hidden-file-input { display: none; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header remains the same -->
+        <div class="header">
+            <h1>Редактор Программ Обучения</h1>
+            <div class="header-actions">
+                <button class="action-button add-program-btn" id="add-program-btn"><i class="fas fa-plus"></i> Новая Программа</button>
+                <a href="/admin/dashboard" class="action-button back-button">Назад</a>
+                <div class="theme-toggle-button" id="theme-toggle">
+                    <div class="theme-toggle-icon sun"></div>
+                    <div class="theme-toggle-icon moon"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Program Category Toggle -->
+        <div class="category-toggle-container" id="program-category-toggle">
+             <span class="toggle-label">Стажеры</span>
+             <label class="toggle-switch">
+                 <input type="checkbox" id="program-category-toggle-checkbox">
+                 <span class="toggle-slider"></span>
+             </label>
+             <span class="toggle-label">Агенты</span>
+        </div>
+
+        <!-- Program Selection Area -->
+        <div class="program-selection-area">
+            <label for="program-select">Текущая программа:</label>
+            <select id="program-select" class="program-select"></select>
+            <div class="program-controls">
+                <button class="action-button program-action-button" id="edit-program-btn" title="Редактировать программу"><i class="fas fa-edit"></i></button>
+                <button class="action-button program-action-button" id="manage-users-btn" title="Назначить пользователей"><i class="fas fa-user-cog"></i></button>
+                <button class="action-button program-action-button delete-program-btn" id="delete-program-btn" title="Удалить программу"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        </div>
+
+         <!-- Add Task Button Container -->
+         <div class="add-task-container">
+              <button class="action-button add-task-main-btn" id="add-task-btn"><i class="fas fa-plus-circle"></i> Добавить Задачу в Программу</button>
+         </div>
+
+        <!-- Task List Container -->
+        <div id="task-list-container">
+            <!-- Tasks rendered here by JS -->
+            <p style="text-align:center; color: var(--text-secondary); padding: 20px;" id="no-tasks-placeholder">Выберите категорию и программу для отображения задач.</p>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Program Modal -->
+    <div class="modal-overlay" id="add-program-modal"> <div class="modal"> <form id="add-program-form"> <div class="modal-header"> <div class="modal-title">Добавить Программу Обучения</div> <button type="button" class="close-button" data-modal-id="add-program-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="add-program-name">Название Программы:</label> <input type="text" id="add-program-name" class="form-input" required> </div> <!-- NEW: Category Selection --> <div class="form-group category-select-group"> <label for="add-program-category">Категория Программы:</label> <select id="add-program-category" class="form-select"> <option value="intern">Для стажеров</option> <option value="agent">Для агентов</option> </select> </div> <div class="form-group"> <label for="add-program-description">Описание (Опционально):</label> <textarea id="add-program-description" class="form-textarea" rows="3"></textarea> </div> </div> <div class="modal-footer"> <button type="button" class="action-button cancel-button" data-modal-id="add-program-modal">Отмена</button> <button type="submit" class="action-button submit-button">Создать Программу</button> </div> </form> </div> </div>
+    <!-- Edit Program Modal -->
+    <div class="modal-overlay" id="edit-program-modal"> <div class="modal"> <form id="edit-program-form"> <input type="hidden" id="edit-program-id"> <div class="modal-header"> <div class="modal-title">Редактировать Программу Обучения</div> <button type="button" class="close-button" data-modal-id="edit-program-modal">×</button> </div> <div class="modal-body"> <div class="form-group"> <label for="edit-program-name">Название Программы:</label> <input type="text" id="edit-program-name" class="form-input" required> </div> <!-- NEW: Category Selection (disabled for Adaptation) --> <div class="form-group category-select-group"> <label for="edit-program-category">Категория Программы:</label> <select id="edit-program-category" class="form-select"> <option value="intern">Для стажеров</option> <option value="agent">Для агентов</option> </select> </div> <div class="form-group"> <label for="edit-program-description">Описание:</label> <textarea id="edit-program-description" class="form-textarea" rows="3"></textarea> </div> </div> <div class="modal-footer"> <button type="button" class="action-button cancel-button" data-modal-id="edit-program-modal">Отмена</button> <button type="submit" class="action-button submit-button">Сохранить Изменения</button> </div> </form> </div> </div>
+    <!-- Assign Users Modal -->
+    <div class="modal-overlay" id="assign-users-modal"> <div class="modal"> <form id="assign-users-form" style="display: flex; flex-direction: column; height: 100%;"> <div class="modal-header"> <div class="modal-title">Назначить пользователей для "<span id="assign-program-name"></span>"</div> <button type="button" class="close-button" data-modal-id="assign-users-modal">×</button> </div> <div class="modal-body"> <div class="form-group" style="flex-grow: 1; display: flex; flex-direction: column;"> <!-- Label updated --> <label for="users-select">Выберите <span id="assign-user-category-label"></span>:</label> <select id="users-select" name="assigned_users" multiple="multiple" style="width: 100%; flex-grow: 1;"></select> </div> <p style="font-size: 12px; color: var(--text-secondary); margin-top: auto; flex-shrink: 0; padding-top: 10px;">Выбранные пользователи будут видеть эту программу обучения.</p> </div> <div class="modal-footer"> <button type="button" class="action-button cancel-button" data-modal-id="assign-users-modal">Отмена</button> <button type="submit" class="action-button submit-button" id="save-assignments-btn">Сохранить Назначения</button> </div> </form> </div> </div>
+    <!-- User Progress Modal -->
+    <div class="modal-overlay" id="user-progress-modal"> <div class="modal"> <div class="modal-header"> <div class="modal-title">Прогресс: <span id="modal-task-name"></span></div> <button class="close-button" data-modal-id="user-progress-modal">×</button> </div> <div class="modal-body"> <div class="modal-controls"> <input type="search" id="user-search-input" class="modal-search-box" placeholder="Поиск по ФИО..."> <select id="status-filter-select" class="modal-filter-select"> <option value="all">Все статусы</option> <option value="pending">В процессе</option> <option value="completed">На проверке</option> <option value="confirmed">Выполнена</option> </select> </div> <ul id="user-status-list"></ul> </div> <div class="modal-footer"> <button class="action-button cancel-button" data-modal-id="user-progress-modal">Закрыть</button> </div> </div> </div>
+    <!-- Hidden Input for DOCX Upload -->
+    <input type="file" class="hidden-file-input doc-upload-input" accept=".docx" style="display: none;">
+
+    <!-- JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const taskListContainer = document.getElementById('task-list-container');
+            const noTasksPlaceholder = document.getElementById('no-tasks-placeholder');
+            const addProgramBtn = document.getElementById('add-program-btn');
+            const editProgramBtn = document.getElementById('edit-program-btn');
+            const manageUsersBtn = document.getElementById('manage-users-btn');
+            const deleteProgramBtn = document.getElementById('delete-program-btn');
+            const programSelect = document.getElementById('program-select');
+            const addTaskBtn = document.getElementById('add-task-btn');
+            const programCategoryToggleCheckbox = document.getElementById('program-category-toggle-checkbox');
+            // Modals & Forms
+            const addProgramModal = document.getElementById('add-program-modal');
+            const addProgramForm = document.getElementById('add-program-form');
+            const addProgramNameInput = document.getElementById('add-program-name');
+            const addProgramCategorySelect = document.getElementById('add-program-category');
+            const addProgramDescriptionInput = document.getElementById('add-program-description');
+            const editProgramModal = document.getElementById('edit-program-modal');
+            const editProgramForm = document.getElementById('edit-program-form');
+            const editProgramIdInput = document.getElementById('edit-program-id');
+            const editProgramNameInput = document.getElementById('edit-program-name');
+            const editProgramCategorySelect = document.getElementById('edit-program-category');
+            const editProgramDescriptionInput = document.getElementById('edit-program-description');
+            const assignUsersModal = document.getElementById('assign-users-modal');
+            const assignUsersForm = document.getElementById('assign-users-form');
+            const assignProgramNameSpan = document.getElementById('assign-program-name');
+            const assignUserCategoryLabel = document.getElementById('assign-user-category-label');
+            const usersSelect = document.getElementById('users-select');
+            const userProgressModal = document.getElementById('user-progress-modal');
+            const userStatusList = document.getElementById('user-status-list');
+            const modalTaskName = document.getElementById('modal-task-name');
+            const userSearchInput = document.getElementById('user-search-input');
+            const statusFilterSelect = document.getElementById('status-filter-select');
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+
+            // --- Global State ---
+            let allPrograms = [];
+            let teamUsers = [];
+            let currentProgramCategoryView = 'intern';
+            let currentProgramId = null; // Store as number or null
+            let currentTasks = [];
+            let currentTaskStatuses = [];
+            let currentTaskIdForModal = null; // Store as number or null
+
+             // --- Theme Handling & Select2 Init ---
+             const savedTheme = localStorage.getItem('theme') || 'dark';
+             htmlElement.setAttribute('data-theme', savedTheme);
+             themeToggle.addEventListener('click', function() { const ct = htmlElement.getAttribute('data-theme'); const nt = ct === 'dark' ? 'light' : 'dark'; htmlElement.setAttribute('data-theme', nt); localStorage.setItem('theme', nt); $('.select2-dropdown').attr('data-theme', nt); });
+             $(usersSelect).select2({ theme: "bootstrap-5", placeholder: "Выберите пользователей", dropdownParent: $(assignUsersModal), closeOnSelect: false, width: '100%' });
+             $('.select2-dropdown').attr('data-theme', savedTheme);
+
+            // --- Rendering Functions ---
+
+            function populateProgramSelect() {
+                console.log('[populateProgramSelect] Called. Current Category:', currentProgramCategoryView, 'Current Program ID:', currentProgramId);
+                const selectedValueBefore = currentProgramId; // Store as is (number or null)
+                programSelect.innerHTML = '';
+                const programsToShow = allPrograms.filter(p => p.category === currentProgramCategoryView);
+                console.log('[populateProgramSelect] Programs to show for category:', programsToShow);
+
+
+                if (programsToShow.length === 0) {
+                    const categoryLabel = currentProgramCategoryView === 'intern' ? 'Стажеры' : 'Агенты';
+                    programSelect.innerHTML = `<option value="">Нет программ (${categoryLabel})</option>`;
+                    programSelect.disabled = true;
+                    disableProgramActionButtons(true);
+                    taskListContainer.innerHTML = '';
+                    noTasksPlaceholder.textContent = `Нет программ для категории '${categoryLabel}'. Создайте новую.`;
+                    noTasksPlaceholder.style.display = 'block';
+                    currentProgramId = null;
+                    currentTasks = [];
+                    console.log('[populateProgramSelect] No programs in category. UI updated.');
+                    return;
+                }
+
+                programSelect.disabled = false;
+                disableProgramActionButtons(false); // Enable buttons initially
+
+                programsToShow.sort((a, b) => {
+                    if (a.name.toLowerCase() === 'адаптация') return -1;
+                    if (b.name.toLowerCase() === 'адаптация') return 1;
+                    return a.name.localeCompare(b.name);
+                });
+
+                programsToShow.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.id; // value will be string here
+                    opt.textContent = escapeHtml(p.name);
+                    programSelect.appendChild(opt);
+                });
+
+                // Determine targetProgramId (as number)
+                let targetProgramIdAsNumber = programsToShow[0]?.id ? parseInt(programsToShow[0].id, 10) : null;
+                if (selectedValueBefore !== null && programsToShow.some(p => p.id == selectedValueBefore)) { // Compare with number
+                    targetProgramIdAsNumber = selectedValueBefore;
+                }
+                console.log('[populateProgramSelect] Target Program ID (as number) decided:', targetProgramIdAsNumber);
+
+
+                if (targetProgramIdAsNumber !== null) {
+                    programSelect.value = String(targetProgramIdAsNumber); // Set string value in select
+                    const selectedProgram = programsToShow.find(p => p.id == targetProgramIdAsNumber); // Compare with number
+                    deleteProgramBtn.disabled = selectedProgram?.name.toLowerCase() === 'адаптация';
+
+                    const currentTasksProgramId = currentTasks.length > 0 ? currentTasks[0].program_id : null;
+                    // Condition to fetch tasks:
+                    // 1. targetProgramIdAsNumber is different from currentProgramId (both numbers)
+                    // 2. currentTasks is empty
+                    // 3. currentTasks exist but are for a different program_id (both numbers)
+                    if (targetProgramIdAsNumber !== currentProgramId || currentTasks.length === 0 || (currentTasks.length > 0 && currentTasksProgramId !== targetProgramIdAsNumber)) {
+                        console.log(`[populateProgramSelect] Condition met. Fetching tasks for program ${targetProgramIdAsNumber}. CurrentProgID: ${currentProgramId}, CurrentTasks[0]?.program_id: ${currentTasksProgramId}`);
+                        currentProgramId = targetProgramIdAsNumber; // Store as number
+                        fetchAndRenderTasks(currentProgramId);
+                    } else {
+                        console.log(`[populateProgramSelect] Condition NOT met. Re-rendering existing tasks for program ${currentProgramId}.`);
+                        renderTaskList();
+                    }
+                } else {
+                    console.log('[populateProgramSelect] No target program ID could be selected. Clearing tasks.');
+                    currentProgramId = null;
+                    currentTasks = [];
+                    renderTaskList();
+                    disableProgramActionButtons(true);
+                }
+            }
+
+            function disableProgramActionButtons(disable = true) {
+                 editProgramBtn.disabled = disable;
+                 manageUsersBtn.disabled = disable;
+                 deleteProgramBtn.disabled = disable;
+                 addTaskBtn.disabled = disable;
+                 if (!disable && currentProgramId !== null) {
+                    const selectedProg = allPrograms.find(p => p.id == currentProgramId); // Compare with number
+                    if (selectedProg?.name.toLowerCase() === 'адаптация') {
+                        deleteProgramBtn.disabled = true;
+                    }
+                 }
+            }
+
+            function renderTaskList() {
+                 console.log('[renderTaskList] Called. Current Program ID:', currentProgramId, 'Tasks count:', currentTasks.length);
+                 taskListContainer.innerHTML = '';
+                 if (currentProgramId === null) {
+                    noTasksPlaceholder.textContent = `Выберите программу из категории '${currentProgramCategoryView === 'intern' ? 'Стажеры' : 'Агенты'}'.`;
+                    noTasksPlaceholder.style.display = 'block';
+                    console.log('[renderTaskList] No program selected. Placeholder shown.');
+                    return;
+                 }
+                 if (!currentTasks || currentTasks.length === 0) {
+                     noTasksPlaceholder.textContent = 'Задачи для этой программы еще не добавлены.';
+                     noTasksPlaceholder.style.display = 'block';
+                     console.log('[renderTaskList] No tasks for current program. Placeholder shown.');
+                     return;
+                 }
+                 noTasksPlaceholder.style.display = 'none';
+                 console.log('[renderTaskList] Rendering tasks:', currentTasks);
+
+                 currentTasks.sort((a, b) => a.order_number - b.order_number);
+                 currentTasks.forEach((task, index) => {
+                     const taskEl = createTaskElement(task);
+                     taskListContainer.appendChild(taskEl);
+                     if (index < currentTasks.length - 1) {
+                         const arrow = document.createElement('div');
+                         arrow.className = 'task-flow-arrow';
+                         arrow.innerHTML = '↓';
+                         taskListContainer.appendChild(arrow);
+                     }
+                 });
+             }
+
+            function createTaskElement(task) {
+                 const block = document.createElement('div'); block.className = 'task-block'; block.dataset.taskId = task.id; // task.id is number
+                 const isEditing = task.isEditing || false;
+                 const hasDesc = task.description && task.description.trim() !== '';
+                 const descActiveClass = ''; const toggleIcon = 'fa-chevron-down';
+
+                 block.innerHTML = `
+                     <div class="task-header">
+                         <input type="number" class="task-order-input" value="${task.order_number || ''}" ${!isEditing ? 'readonly' : ''} min="1">
+                         <input type="text" class="task-name-input" value="${escapeHtml(task.name || '')}" ${!isEditing ? 'readonly' : ''}>
+                         <div class="task-controls">
+                             <button class="control-button assign-users-btn" title="Прогресс пользователей"><i class="fas fa-users"></i></button>
+                             <input type="file" class="hidden-file-input doc-upload-input" accept=".docx" data-task-id="${task.id}">
+                             <button class="control-button upload-doc-btn" title="Загрузить Описание (.docx)" ${!isEditing ? 'disabled' : ''}><i class="fas fa-file-word"></i></button>
+                             <button class="control-button edit-save-task-btn" title="${isEditing ? 'Сохранить' : 'Редактировать'}"><i class="fas ${isEditing ? 'fa-save' : 'fa-pencil-alt'}"></i></button>
+                             <button class="control-button toggle-description-btn" title="Описание" ${!hasDesc ? 'style="display: none;"' : ''}><i class="fas ${toggleIcon}"></i></button>
+                             <button class="control-button delete-task-btn" title="Удалить Задачу"><i class="fas fa-trash-alt"></i></button>
+                         </div>
+                     </div>
+                     <div class="task-description ${descActiveClass}">
+                         <div class="description-content">
+                             ${task.description || '<p><i>Описание не загружено.</i></p>'}
+                         </div>
+                     </div>`;
+
+                 const descDiv = block.querySelector('.task-description');
+                 if (descDiv) { descDiv.style.maxHeight = '0'; descDiv.style.opacity = '0'; descDiv.style.paddingTop = '0'; descDiv.style.marginTop = '0'; descDiv.style.borderTopColor = 'transparent'; }
+                 return block;
+            }
+
+             function renderUserStatusList(users) {
+                userStatusList.innerHTML = '';
+                if (!users || users.length === 0) {
+                    userStatusList.innerHTML = '<li>Нет пользователей для отображения.</li>'; return;
+                }
+                users.sort((a, b) => (a.user_fio || '').localeCompare(b.user_fio || ''));
+                users.forEach(u => {
+                    const li = document.createElement('li'); li.className = 'user-status-item'; li.dataset.userId = u.user_id;
+                    let statusClass = '', statusText = '', confirmButtonHtml = '';
+                    switch (u.status) {
+                        case 'pending': statusClass = 'status-pending'; statusText = 'В процессе'; break;
+                        case 'completed': statusClass = 'status-completed'; statusText = 'На проверке'; confirmButtonHtml = `<button class="confirm-task-btn" data-user-id="${u.user_id}" title="Подтвердить"><i class="fas fa-check-circle"></i></button>`; break;
+                        case 'confirmed': statusClass = 'status-confirmed'; statusText = 'Выполнена'; break;
+                        default: statusClass = 'status-pending'; statusText = 'Неизвестно';
+                    }
+                    li.innerHTML = `<span>${escapeHtml(u.user_fio || 'Неизвестный пользователь')}</span><span class="${statusClass}">${statusText} ${confirmButtonHtml}</span>`;
+                    userStatusList.appendChild(li);
+                });
+            }
+
+            function filterAndRenderModalUsers() {
+                const searchTerm = userSearchInput.value.toLowerCase().trim();
+                const selectedStatus = statusFilterSelect.value;
+                const filteredUsers = currentTaskStatuses.filter(u =>
+                    (!searchTerm || (u.user_fio && u.user_fio.toLowerCase().includes(searchTerm))) &&
+                    (selectedStatus === 'all' || u.status === selectedStatus)
+                );
+                renderUserStatusList(filteredUsers);
+            }
+
+            // --- Data Fetching ---
+            async function fetchAndRenderTasks(programIdToFetch) { // programIdToFetch is number or null
+                console.log(`[fetchAndRenderTasks] Called for programIdToFetch: ${programIdToFetch}. Current tasks count: ${currentTasks.length}`);
+                if (programIdToFetch === null) {
+                    currentTasks = [];
+                    renderTaskList();
+                    addTaskBtn.disabled = true;
+                    console.log('[fetchAndRenderTasks] programIdToFetch is null. Cleared tasks.');
+                    return;
+                }
+                console.log(`[fetchAndRenderTasks] Fetching tasks for program ID: ${programIdToFetch}`);
+                taskListContainer.innerHTML = '';
+                noTasksPlaceholder.textContent = 'Загрузка задач...';
+                noTasksPlaceholder.style.display = 'block';
+                addTaskBtn.disabled = true;
+                try {
+                    const response = await fetch(`/admin/training_program/${programIdToFetch}/tasks`); // Use number ID
+                    const data = await handleResponse(response); // Expects data.tasks or data directly as array
+                    
+                    // Ensure data is an array. If response structure is {tasks: [...]}, use data.tasks
+                    // If response is directly [...], use data.
+                    // Based on your Python, it returns List[TaskResponse], so it's directly an array.
+                    const tasksFromServer = Array.isArray(data) ? data : (data.tasks || []);
+                    console.log('[fetchAndRenderTasks] Raw tasks from server:', tasksFromServer);
+
+                    currentTasks = tasksFromServer.map(task => ({
+                        ...task,
+                        program_id: parseInt(task.program_id, 10), // Ensure program_id is number
+                        id: parseInt(task.id, 10), // Ensure task id is number
+                        isEditing: false
+                    }));
+                    console.log('[fetchAndRenderTasks] Parsed and mapped tasks:', currentTasks);
+                    renderTaskList();
+                    addTaskBtn.disabled = false;
+                } catch (error) {
+                    handleError(error);
+                    currentTasks = [];
+                    renderTaskList();
+                    addTaskBtn.disabled = true;
+                    console.error('[fetchAndRenderTasks] Error fetching tasks:', error);
+                }
+            }
+
+
+            async function fetchAndShowUserAssignments(programId, programName) { // programId is number
+                assignProgramNameSpan.textContent = escapeHtml(programName);
+                $(usersSelect).val(null).trigger('change').empty();
+
+                try {
+                    const response = await fetch(`/admin/training_program/${programId}/assignments`); // Use number ID
+                    const data = await handleResponse(response);
+
+                    const programCategory = data.program_category;
+                    const assignedIds = data.assigned_user_ids || []; // These are numbers
+                    const allTeamUsers = data.team_users || []; // user.id is number
+
+                    const isInternProgram = programCategory === 'intern';
+                    const usersToShow = allTeamUsers.filter(user => user.is_intern === isInternProgram);
+
+                    const userOptsContainer = $(usersSelect);
+                    if (usersToShow.length > 0) {
+                        usersToShow.forEach(u => {
+                            userOptsContainer.append(new Option(escapeHtml(u.fio), String(u.id), false, false)); // value is string for Select2
+                        });
+                    } else {
+                         userOptsContainer.append('<option disabled>Нет подходящих пользователей</option>');
+                    }
+                    assignUserCategoryLabel.textContent = isInternProgram ? 'стажеров' : 'агентов';
+
+                    $(usersSelect).val(assignedIds.map(String)).trigger('change'); // Select2 expects string values
+                    openModal('assign-users-modal');
+                } catch (error) {
+                    handleError(error);
+                    alert('Не удалось загрузить данные назначений.');
+                }
+            }
+
+            // --- Event Handlers ---
+
+            programCategoryToggleCheckbox.addEventListener('change', (e) => {
+                currentProgramCategoryView = e.target.checked ? 'agent' : 'intern';
+                console.log(`[CategoryToggle] Switched category view to: ${currentProgramCategoryView}`);
+                currentProgramId = null; // Reset current program ID
+                currentTasks = []; // Reset tasks
+                populateProgramSelect(); // This will select the first program (if any) and fetch its tasks
+            });
+
+            programSelect.addEventListener('change', (e) => {
+                const newProgIdStr = e.target.value; // This is a string
+                const newProgId = newProgIdStr ? parseInt(newProgIdStr, 10) : null; // Convert to number or null
+
+                console.log(`[ProgramSelect Change] New Program ID (str): ${newProgIdStr}, (num): ${newProgId}. Current Program ID (num) before change: ${currentProgramId}`);
+
+                if (newProgId !== null) {
+                    const selectedProgramDetails = allPrograms.find(p => p.id == newProgId); // Compare number with number
+                    console.log('[ProgramSelect Change] Selected program object:', selectedProgramDetails);
+
+                    if (newProgId !== currentProgramId) { // Compare numbers
+                        console.log('[ProgramSelect Change] Program ID actually changed. Updating currentProgramId and fetching tasks.');
+                        currentProgramId = newProgId; // Store as number
+
+                        disableProgramActionButtons(false); // Enable controls
+                        if (selectedProgramDetails?.name.toLowerCase() === 'адаптация') {
+                            deleteProgramBtn.disabled = true;
+                        }
+                        fetchAndRenderTasks(currentProgramId); // Pass number
+                    } else {
+                        console.log('[ProgramSelect Change] Program ID did NOT change (or already fetched for this). No task fetch needed from select change.');
+                        // Optional: re-render if tasks are for this program but somehow not displayed
+                        // if (currentTasks.length > 0 && currentTasks[0]?.program_id === currentProgramId) {
+                        //      renderTaskList();
+                        // }
+                    }
+                } else {
+                    console.log('[ProgramSelect Change] No program selected (empty option). Clearing tasks.');
+                    currentProgramId = null;
+                    currentTasks = [];
+                    renderTaskList();
+                    disableProgramActionButtons(true);
+                }
+            });
+
+
+            addProgramBtn.addEventListener('click', () => {
+                addProgramForm.reset();
+                addProgramCategorySelect.value = currentProgramCategoryView;
+                addProgramNameInput.disabled = false;
+                addProgramCategorySelect.disabled = false;
+                openModal('add-program-modal');
+            });
+
+            editProgramBtn.addEventListener('click', () => {
+                if (currentProgramId === null) return;
+                const prog = allPrograms.find(p => p.id == currentProgramId); // Compare number with number
+                if (!prog) return;
+                editProgramIdInput.value = prog.id; // Store number
+                editProgramNameInput.value = prog.name;
+                editProgramDescriptionInput.value = prog.description || '';
+                editProgramCategorySelect.value = prog.category;
+                const isAdaptation = prog.name.toLowerCase() === 'адаптация';
+                editProgramNameInput.disabled = isAdaptation;
+                editProgramCategorySelect.disabled = isAdaptation;
+                openModal('edit-program-modal');
+            });
+
+            deleteProgramBtn.addEventListener('click', () => {
+                 if (currentProgramId === null) return;
+                 const prog = allPrograms.find(p => p.id == currentProgramId); // Compare number
+                 if (!prog) return;
+                 if (prog.name.toLowerCase() === 'адаптация') {
+                     alert('Программу "Адаптация" нельзя удалить.'); return;
+                 }
+                 if (confirm(`Вы уверены, что хотите удалить программу "${escapeHtml(prog.name)}"? Это действие необратимо.`)) {
+                    deleteProgramBtn.disabled = true;
+                     fetch(`/admin/training_program/${currentProgramId}`, { method: 'DELETE' }) // Use number ID
+                         .then(r => handleResponse(r, 204))
+                         .then(() => {
+                             alert(`Программа "${escapeHtml(prog.name)}" удалена.`);
+                             allPrograms = allPrograms.filter(p => p.id != currentProgramId); // Compare number
+                             currentProgramId = null; // Reset
+                             currentTasks = []; // Reset
+                             populateProgramSelect(); // Refresh list and load tasks for new selection
+                         })
+                         .catch(handleError)
+                         .finally(() => {
+                            // Re-enable button only if a program is selected and it's not "Адаптация"
+                            if (currentProgramId !== null) {
+                                const currentSelectedProg = allPrograms.find(p => p.id == currentProgramId);
+                                deleteProgramBtn.disabled = currentSelectedProg?.name.toLowerCase() === 'адаптация';
+                            } else {
+                                deleteProgramBtn.disabled = true;
+                            }
+                         });
+                 }
+             });
+
+            manageUsersBtn.addEventListener('click', () => {
+                if (currentProgramId === null) return;
+                const prog = allPrograms.find(p => p.id == currentProgramId); // Compare number
+                if (prog) fetchAndShowUserAssignments(currentProgramId, prog.name); // Pass number ID
+            });
+
+            addProgramForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = addProgramNameInput.value.trim();
+                const description = addProgramDescriptionInput.value.trim();
+                const category = addProgramCategorySelect.value;
+                if (!name || !category) { alert("Введите название и выберите категорию."); return; }
+                if (name.toLowerCase() === 'адаптация' && category !== 'intern') {
+                    alert('Программа "Адаптация" может быть создана только для категории "Стажеры".'); return;
+                }
+                const submitButton = addProgramForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true; submitButton.textContent = 'Создание...';
+
+                try {
+                    const resp = await fetch('/admin/training_program', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, description, category }) });
+                    const savedProg = await handleResponse(resp); // savedProg.id is number
+                    allPrograms.push(savedProg);
+                    currentProgramCategoryView = savedProg.category; // Update view based on new program
+                    programCategoryToggleCheckbox.checked = (currentProgramCategoryView === 'agent');
+                    currentProgramId = savedProg.id; // Set as current (number)
+                    populateProgramSelect(); // This will filter, select the new program, and fetch its tasks
+                    closeModal('add-program-modal');
+                    alert(`Программа "${escapeHtml(savedProg.name)}" создана.`);
+                } catch (error) { handleError(error); }
+                finally { submitButton.disabled = false; submitButton.textContent = 'Создать Программу'; }
+            });
+
+            editProgramForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const progId = parseInt(editProgramIdInput.value, 10); // Get number ID
+                const name = editProgramNameInput.value.trim();
+                const description = editProgramDescriptionInput.value.trim();
+                const category = editProgramCategorySelect.value;
+                const originalProg = allPrograms.find(p => p.id == progId); // Compare number
+                const isAdaptation = originalProg?.name.toLowerCase() === 'адаптация';
+
+                if (!progId || !name || !category) { alert("Заполните все поля."); return; }
+                if (isAdaptation && (name.toLowerCase() !== 'адаптация' || category !== 'intern')) {
+                    alert('Нельзя переименовать или изменить категорию программы "Адаптация".'); return;
+                }
+
+                const updatePayload = { description };
+                if (!isAdaptation) { updatePayload.name = name; updatePayload.category = category; }
+
+                const submitButton = editProgramForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true; submitButton.textContent = 'Сохранение...';
+
+                try {
+                    const resp = await fetch(`/admin/training_program/${progId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatePayload) }); // Use number ID
+                    const savedProg = await handleResponse(resp); // savedProg.id is number
+                    const index = allPrograms.findIndex(p => p.id == progId); // Compare number
+                    if (index > -1) allPrograms[index] = savedProg; else allPrograms.push(savedProg);
+
+                    // If category changed, update view and re-populate
+                    if (currentProgramCategoryView !== savedProg.category) {
+                        currentProgramCategoryView = savedProg.category;
+                        programCategoryToggleCheckbox.checked = (currentProgramCategoryView === 'agent');
+                    }
+                    currentProgramId = savedProg.id; // Set as current (number)
+                    populateProgramSelect(); // This re-populates and triggers task fetch if needed
+                    closeModal('edit-program-modal');
+                    alert(`Программа "${escapeHtml(savedProg.name)}" обновлена.`);
+                } catch (error) { handleError(error); }
+                 finally { submitButton.disabled = false; submitButton.textContent = 'Сохранить Изменения'; }
+            });
+
+            assignUsersForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (currentProgramId === null) return;
+                const selectedUserIds = $(usersSelect).val().map(idStr => parseInt(idStr, 10)); // Convert to numbers
+                const submitButton = assignUsersForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true; submitButton.textContent = 'Сохранение...';
+
+                try {
+                    const resp = await fetch(`/admin/training_program/${currentProgramId}/assignments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_ids: selectedUserIds }) }); // Use number ID
+                    await handleResponse(resp, 204);
+                    alert('Назначения успешно обновлены.');
+                    closeModal('assign-users-modal');
+                } catch(error) {
+                    alert(`Ошибка сохранения назначений: ${error.message}`);
+                } finally {
+                    submitButton.disabled = false; submitButton.textContent = 'Сохранить Назначения';
+                }
+            });
+
+            addTaskBtn.addEventListener('click', () => {
+                if (currentProgramId === null) { alert("Сначала выберите программу."); return; }
+                const order = currentTasks.reduce((max, t) => Math.max(max, t.order_number || 0), 0) + 1;
+                // currentProgramId is already a number
+                const newTaskData = { name: `Новая задача ${order}`, order_number: order, program_id: currentProgramId };
+                addTaskBtn.disabled = true;
+
+                fetch('/admin/training_task', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(newTaskData) })
+                .then(handleResponse)
+                .then(newTask => { // newTask.id and newTask.program_id should be numbers from server
+                    newTask.isEditing = false;
+                    newTask.id = parseInt(newTask.id, 10);
+                    newTask.program_id = parseInt(newTask.program_id, 10);
+                    currentTasks.push(newTask);
+                    renderTaskList();
+                })
+                .catch(handleError)
+                .finally(() => { addTaskBtn.disabled = false; });
+            });
+
+            // --- Task Action Delegation Setup ---
+            function addTaskListListeners() {
+                taskListContainer.addEventListener('click', (e) => {
+                    const target = e.target;
+                    const button = target.closest('.control-button');
+                    const header = target.closest('.task-header');
+
+                    if (button) {
+                        e.stopPropagation();
+                        if (button.disabled) return;
+                        if (button.classList.contains('edit-save-task-btn')) handleEditSaveTask(button);
+                        else if (button.classList.contains('upload-doc-btn')) handleUploadButtonClick(button);
+                        else if (button.classList.contains('toggle-description-btn')) handleToggleDescription(button);
+                        else if (button.classList.contains('assign-users-btn')) handleOpenUserProgress(button);
+                        else if (button.classList.contains('delete-task-btn')) handleDeleteTask(button);
+                    } else if (header && !target.closest('.task-controls') && !target.matches('input')) {
+                        const toggleButton = header.querySelector('.toggle-description-btn');
+                        if (toggleButton && !toggleButton.style.display.includes('none')) {
+                            handleToggleDescription(toggleButton);
+                        }
+                    }
+                });
+
+                taskListContainer.addEventListener('change', (e) => {
+                    if (e.target.classList.contains('doc-upload-input')) {
+                         handleFileInputChange(e.target);
+                    }
+                });
+            }
+
+            // --- Task Action Handlers (Implementations) ---
+
+            function handleEditSaveTask(button) {
+                const taskBlock = button.closest('.task-block');
+                const taskId = parseInt(taskBlock.dataset.taskId, 10); // Get number ID
+                const taskIndex = currentTasks.findIndex(t => t.id == taskId); // Compare number
+                if (taskIndex === -1) return;
+
+                const orderInput = taskBlock.querySelector('.task-order-input');
+                const nameInput = taskBlock.querySelector('.task-name-input');
+                const uploadBtn = taskBlock.querySelector('.upload-doc-btn');
+                const icon = button.querySelector('i');
+                const isCurrentlyEditing = currentTasks[taskIndex].isEditing || false;
+
+                if (isCurrentlyEditing) { // --- SAVE ---
+                    const updatedData = {
+                        order_number: parseInt(orderInput.value, 10) || currentTasks[taskIndex].order_number,
+                        name: nameInput.value.trim() || currentTasks[taskIndex].name
+                    };
+                    orderInput.readOnly = true; nameInput.readOnly = true; uploadBtn.disabled = true; button.disabled = true; icon.className = 'fas fa-spinner fa-spin';
+
+                    fetch(`/admin/training_task/${taskId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(updatedData) }) // Use number ID
+                    .then(handleResponse).then(updatedTaskFromServer => { // updatedTaskFromServer.id should be number
+                        const updatedTask = {
+                            ...currentTasks[taskIndex],
+                            ...updatedTaskFromServer,
+                            id: parseInt(updatedTaskFromServer.id, 10),
+                            program_id: parseInt(updatedTaskFromServer.program_id, 10),
+                            isEditing: false
+                        };
+                        currentTasks[taskIndex] = updatedTask;
+                        orderInput.value = updatedTask.order_number;
+                        nameInput.value = escapeHtml(updatedTask.name);
+                        icon.className = 'fas fa-pencil-alt';
+                        button.title = 'Редактировать';
+                    }).catch(err => {
+                        handleError(err);
+                        orderInput.value = currentTasks[taskIndex].order_number;
+                        nameInput.value = escapeHtml(currentTasks[taskIndex].name);
+                        orderInput.readOnly = false; nameInput.readOnly = false; uploadBtn.disabled = false;
+                        icon.className = 'fas fa-save'; button.title = 'Сохранить';
+                    }).finally(() => {
+                         button.disabled = false;
+                         const finalIsEditing = currentTasks[taskIndex].isEditing;
+                         orderInput.readOnly = !finalIsEditing;
+                         nameInput.readOnly = !finalIsEditing;
+                         uploadBtn.disabled = !finalIsEditing;
+                    });
+                } else { // --- ENTER EDIT MODE ---
+                    currentTasks[taskIndex].isEditing = true;
+                    orderInput.readOnly = false;
+                    nameInput.readOnly = false;
+                    uploadBtn.disabled = false;
+                    icon.className = 'fas fa-save';
+                    button.title = 'Сохранить';
+                    nameInput.focus();
+                    nameInput.select();
+                }
+            }
+
+            function handleUploadButtonClick(button) {
+                const fileInput = button.closest('.task-controls').querySelector('.doc-upload-input');
+                if(fileInput) fileInput.click();
+            }
+
+            function handleFileInputChange(inputElement) {
+                const file = inputElement.files[0];
+                const taskId = parseInt(inputElement.dataset.taskId, 10); // Get number ID
+                const taskBlock = inputElement.closest('.task-block');
+                if (!file || !taskId || !taskBlock) { console.error("Missing elements for file change."); inputElement.value = ''; return; }
+
+                const descriptionDiv = taskBlock.querySelector('.description-content');
+                const descContainer = taskBlock.querySelector('.task-description');
+                const toggleBtn = taskBlock.querySelector('.toggle-description-btn');
+                if (!descriptionDiv || !descContainer || !toggleBtn) { alert('Ошибка: Не удалось найти элементы описания.'); inputElement.value = ''; return; }
+                if (!file.name.toLowerCase().endsWith('.docx')) { alert('Пожалуйста, выберите файл формата .docx'); inputElement.value = ''; return; }
+
+                const formData = new FormData(); formData.append('file', file);
+                descriptionDiv.innerHTML = '<p><i>Загрузка и конвертация... <i class="fas fa-spinner fa-spin"></i></i></p>';
+                 if (!descContainer.classList.contains('active')) { handleToggleDescription(toggleBtn); }
+
+                fetch(`/admin/training_task/${taskId}/description`, { method: 'POST', body: formData }) // Use number ID
+                .then(handleResponse).then(data => {
+                    if (data.success && data.html_content) {
+                         descriptionDiv.innerHTML = data.html_content;
+                         const taskIndex = currentTasks.findIndex(t => t.id == taskId); // Compare number
+                         if (taskIndex > -1) { currentTasks[taskIndex].description = data.html_content; }
+                         toggleBtn.style.display = '';
+                         if (descContainer.classList.contains('active')) { requestAnimationFrame(() => { descContainer.style.maxHeight = descContainer.scrollHeight + "px"; }); }
+                    } else { throw new Error(data.message || 'Не удалось загрузить описание.'); }
+                }).catch(err => {
+                    handleError(err);
+                    descriptionDiv.innerHTML = `<p style="color: var(--danger-color);"><i>Ошибка загрузки: ${escapeHtml(err.message)}.</i></p>`;
+                })
+                .finally(() => { inputElement.value = ''; });
+            }
+
+            function handleToggleDescription(button) {
+                const taskBlock = button.closest('.task-block'); const descDiv = taskBlock.querySelector('.task-description'); const icon = button.querySelector('i'); if (!descDiv || !icon) return;
+                const isActive = descDiv.classList.toggle('active');
+                icon.classList.toggle('fa-chevron-down', !isActive); icon.classList.toggle('fa-chevron-up', isActive);
+                if (isActive) {
+                    descDiv.style.borderTopColor = 'var(--border-color)';
+                    descDiv.style.marginTop = '15px';
+                    descDiv.style.paddingTop = '15px';
+                    descDiv.style.opacity = '1';
+                     requestAnimationFrame(() => {
+                         descDiv.style.maxHeight = descDiv.scrollHeight + "px";
+                     });
+                } else {
+                    descDiv.style.maxHeight = '0';
+                    descDiv.style.opacity = '0';
+                    setTimeout(() => {
+                        if (!descDiv.classList.contains('active')) {
+                            descDiv.style.paddingTop = '0';
+                            descDiv.style.marginTop = '0';
+                            descDiv.style.borderTopColor = 'transparent';
+                        }
+                    }, 500);
+                }
+            }
+
+            function handleDeleteTask(button) {
+                const taskBlock = button.closest('.task-block');
+                const taskId = parseInt(taskBlock.dataset.taskId, 10); // Get number ID
+                const taskIndex = currentTasks.findIndex(t => t.id == taskId); // Compare number
+                if (taskIndex === -1) { console.error(`Task with ID ${taskId} not found.`); return; }
+
+                const taskName = currentTasks[taskIndex].name || `ID ${taskId}`;
+                if (!confirm(`Вы уверены, что хотите удалить задачу "${escapeHtml(taskName)}"?`)) return;
+
+                button.disabled = true; const icon = button.querySelector('i'); if (icon) icon.className = 'fas fa-spinner fa-spin';
+
+                fetch(`/admin/training_task/${taskId}`, { method: 'DELETE' }) // Use number ID
+                .then(r => handleResponse(r, 204))
+                .then(() => {
+                    currentTasks.splice(taskIndex, 1);
+                    const nextEl = taskBlock.nextElementSibling;
+                    if (nextEl && nextEl.classList.contains('task-flow-arrow')) { nextEl.remove(); }
+                    taskBlock.remove();
+                    alert('Задача удалена.');
+                    if (currentTasks.length === 0) { renderTaskList(); }
+                })
+                .catch(err => {
+                    handleError(err);
+                    button.disabled = false; if (icon) icon.className = 'fas fa-trash-alt';
+                });
+            }
+
+            function handleOpenUserProgress(button) {
+                const taskBlock = button.closest('.task-block');
+                currentTaskIdForModal = parseInt(taskBlock.dataset.taskId, 10); // Store number ID
+                const task = currentTasks.find(t => t.id == currentTaskIdForModal); // Compare number
+                modalTaskName.textContent = task ? escapeHtml(task.name) : 'Неизвестная задача';
+                userStatusList.innerHTML = '<li><i>Загрузка прогресса...</i></li>';
+                userSearchInput.value = ''; statusFilterSelect.value = 'all';
+
+                fetch(`/admin/training_task/${currentTaskIdForModal}/user_statuses`) // Use number ID
+                .then(handleResponse).then(data => {
+                    currentTaskStatuses = data.statuses || [];
+                    filterAndRenderModalUsers();
+                    openModal('user-progress-modal');
+                }).catch(err => {
+                    handleError(err);
+                    userStatusList.innerHTML = `<li><i style="color: var(--danger-color)">Ошибка: ${escapeHtml(err.message)}</i></li>`;
+                    openModal('user-progress-modal');
+                });
+            }
+
+            function handleConfirmTask(button) {
+                 const userId = parseInt(button.dataset.userId, 10); // Get number ID
+                 const taskId = currentTaskIdForModal; // Already a number
+                 if (!userId || !taskId) { console.error("Missing user/task ID"); return; }
+                 button.disabled = true; const icon = button.querySelector('i'); if (icon) icon.className = 'fas fa-spinner fa-spin';
+
+                 fetch('/admin/confirm_task_completion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user_id: userId, task_id: taskId }) }) // Send numbers
+                 .then(r => handleResponse(r, 204))
+                 .then(() => {
+                     const userIndex = currentTaskStatuses.findIndex(u => u.user_id == userId); // Compare numbers
+                     if (userIndex > -1) { currentTaskStatuses[userIndex].status = 'confirmed'; }
+                     const li = userStatusList.querySelector(`li[data-user-id="${userId}"]`); // Attribute selector is string
+                     if (li) { const statusSpan = li.querySelector('span:last-child'); if (statusSpan) { statusSpan.className = 'status-confirmed'; statusSpan.textContent = 'Выполнена'; } }
+                 })
+                 .catch(err => {
+                     handleError(err);
+                     button.disabled = false; if (icon) icon.className = 'fas fa-check-circle';
+                 });
+             }
+
+            // --- Utility Functions ---
+            function openModal(modalId) { document.getElementById(modalId)?.classList.add('active'); }
+            function closeModal(modalId) { document.getElementById(modalId)?.classList.remove('active'); }
+            async function handleResponse(response, expectedStatusCode = 200) { if (response.status === 204 && (expectedStatusCode === 204 || expectedStatusCode === 200)) { return { success: true }; } if (!response.ok) { let errorDetail = `Ошибка ${response.status}`; try { const errorData = await response.json(); console.error("Backend Error:", errorData); errorDetail = errorData.detail || errorDetail; } catch { /* Ignore */ } throw new Error(errorDetail); } try { const contentType = response.headers.get("content-type"); if (contentType?.includes("application/json")) { return await response.json(); } else { return { success: true, status: response.status }; } } catch (e) { console.error("Error parsing response:", e); throw new Error("Ошибка обработки ответа."); } }
+            function handleError(error) { console.error('Error:', error); alert(`Произошла ошибка: ${error.message}`); }
+            function escapeHtml(unsafe) { return unsafe?.toString().replace(/&/g, "&").replace(/</g, "<").replace(/>/g, ">").replace(/"/g, "").replace(/'/g, "'") || ""; }
+
+
+            // --- Event Listeners Setup ---
+            userSearchInput.addEventListener('input', filterAndRenderModalUsers);
+            statusFilterSelect.addEventListener('change', filterAndRenderModalUsers);
+            userStatusList.addEventListener('click', (e) => { const button = e.target.closest('.confirm-task-btn'); if (button && !button.disabled) handleConfirmTask(button); });
+            document.querySelectorAll('.close-button, .cancel-button').forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal-overlay').id)));
+            window.addEventListener('click', (e) => { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); });
+            window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { const activeModal = document.querySelector('.modal-overlay.active'); if (activeModal) closeModal(activeModal.id); } });
+
+
+            // --- Initial Load ---
+            function initializePage() {
+                try {
+                    console.log('[initializePage] Initializing...');
+                    // Parse initial data passed from the template
+                    // Ensure IDs from server are numbers
+                    const rawPrograms = JSON.parse('{{ programs | tojson | safe }}' || '[]');
+                    allPrograms = rawPrograms.map(p => ({...p, id: parseInt(p.id, 10) }));
+                    console.log('[initializePage] Parsed allPrograms:', allPrograms);
+
+                    const rawTeamUsers = JSON.parse('{{ team_users | tojson | safe }}' || '[]');
+                    teamUsers = rawTeamUsers.map(u => ({...u, id: parseInt(u.id, 10) }));
+                    console.log('[initializePage] Parsed teamUsers:', teamUsers);
+
+                    // Attempt to get initial program ID from template data if available
+                    const initialProgramIdFromTemplate = parseInt('{{ current_program_id | default("null", true) }}', 10);
+                    if (!isNaN(initialProgramIdFromTemplate) && initialProgramIdFromTemplate !== null) {
+                        currentProgramId = initialProgramIdFromTemplate;
+                         console.log('[initializePage] Initial currentProgramId from template:', currentProgramId);
+                         // Determine initial category from this program if possible
+                         const initialProg = allPrograms.find(p => p.id === currentProgramId);
+                         if (initialProg) {
+                            currentProgramCategoryView = initialProg.category;
+                            programCategoryToggleCheckbox.checked = (currentProgramCategoryView === 'agent');
+                            console.log('[initializePage] Initial category view set from initial program:', currentProgramCategoryView);
+                         } else {
+                            // Fallback if initial program not found in list (should not happen)
+                            currentProgramCategoryView = programCategoryToggleCheckbox.checked ? 'agent' : 'intern';
+                            console.log('[initializePage] Initial program not found, category from toggle:', currentProgramCategoryView);
+                         }
+                    } else {
+                        currentProgramCategoryView = programCategoryToggleCheckbox.checked ? 'agent' : 'intern';
+                        console.log('[initializePage] No initial program ID from template. Category from toggle:', currentProgramCategoryView);
+                    }
+
+
+                } catch (e) {
+                    console.error("[initializePage] Error parsing initial data:", e);
+                    alert("Ошибка загрузки начальных данных. Пожалуйста, обновите страницу.");
+                    allPrograms = []; teamUsers = [];
+                    disableProgramActionButtons(true); addProgramBtn.disabled = true; addTaskBtn.disabled = true;
+                    return;
+                }
+
+                addTaskListListeners();
+                populateProgramSelect(); // This will select the first program and fetch tasks
+
+                // Final check for button states after populateProgramSelect
+                if (currentProgramId === null) {
+                    disableProgramActionButtons(true);
+                } else {
+                    disableProgramActionButtons(false);
+                     const selectedProg = allPrograms.find(p => p.id == currentProgramId);
+                     if (selectedProg?.name.toLowerCase() === 'адаптация') {
+                         deleteProgramBtn.disabled = true;
+                     }
+                }
+                console.log('[initializePage] Initialization complete. CurrentProgramID:', currentProgramId, 'CategoryView:', currentProgramCategoryView);
+            }
+
+            initializePage();
+
+        }); // End DOMContentLoaded
+    </script>
+
+</body>
+</html>

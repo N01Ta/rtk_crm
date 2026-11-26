@@ -1,0 +1,62 @@
+version: "3.9"
+services:
+# psql.exe -h localhost -p 5432 -U RTK_ADMIN -d RTK_BASE
+# psql -h localhost -p 5432 -U RTK_ADMIN -d RTK_BASE
+# psql -h localhost -p 5432 -U user_rtk -d rtk_db_test
+
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-rtk}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-rtk_dev_password}
+      - POSTGRES_DB=${POSTGRES_DB:-rtk_crm}
+
+    ports:
+      - "5432:5432"
+    networks:
+      - postgres
+
+
+#  backend:
+#    build:
+#      context: ./src
+#      dockerfile: backend/Dockerfile
+#    container_name: backend
+#    ports:
+#      - "1488:1488"
+#    depends_on:
+#      - postgres
+#    networks:
+#      - postgres
+#    restart: always
+
+
+
+  frontend:
+    build:
+      context: ./src
+      dockerfile: frontend/Dockerfile
+    container_name: frontend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-rtk}:${POSTGRES_PASSWORD:-rtk_dev_password}@postgres:5432/${POSTGRES_DB:-rtk_crm}
+      - SECRET_KEY=${SECRET_KEY:-dev-only-change-me}
+      - CREATOR_USERNAME=${CREATOR_USERNAME:-creator}
+      - CREATOR_PASSWORD=${CREATOR_PASSWORD:-}
+    networks:
+      - postgres
+    restart: always
+
+
+
+
+
+
+networks:
+  postgres:
+    name: "postgres"
+    driver: bridge

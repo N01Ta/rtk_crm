@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тариф: {{ tariff_name }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        :root {
+            --bg-primary: #1a1a1d;
+            --bg-secondary: #2c2c31;
+            --bg-tertiary: rgba(60, 60, 65, 0.6);
+            --text-primary: #e1e1e1;
+            --text-secondary: #9fa8da;
+            --text-placeholder: #6a6a72;
+            --accent-color: #6777ef;
+            --accent-hover: #5062d3;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.2);
+            --accent-glow: rgba(103, 119, 239, 0.3);
+            --danger-color: #fc544b;
+            --success-color: #63ed7a;
+            --table-header-bg: rgba(103, 119, 239, 0.15);
+            --table-row-hover-bg: rgba(103, 119, 239, 0.08);
+            --table-row-even-bg: rgba(255, 255, 255, 0.03);
+        }
+        [data-theme="light"] {
+            --bg-primary: #f9f9f9;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f0f2f5;
+            --text-primary: #333333;
+            --text-secondary: #5a5c69;
+            --text-placeholder: #a0a0a0;
+            --accent-color: #4e73df;
+            --accent-hover: #3b5bd6;
+            --border-color: #e3e6f0;
+            --border-focus-color: var(--accent-color);
+            --shadow-color: rgba(0, 0, 0, 0.08);
+            --accent-glow: rgba(78, 115, 223, 0.2);
+            --danger-color: #e74a3b;
+            --success-color: #1cc88a;
+            --table-header-bg: rgba(78, 115, 223, 0.1);
+            --table-row-hover-bg: rgba(78, 115, 223, 0.05);
+            --table-row-even-bg: rgba(0, 0, 0, 0.02);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 15px; }
+        .container { max-width: 95%; margin: 20px auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 20px;}
+        .header h1 { font-size: 26px; color: var(--text-primary); font-weight: 600; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 9px 18px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .action-button i { font-size: 1em; line-height: 1; }
+        .action-button:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 10px var(--accent-glow); }
+        .back-button { background-color: #6c757d; }
+        .back-button:hover { background-color: #5a6268; }
+
+        /* Theme Toggle */
+        .theme-toggle { position: fixed; top: 20px; right: 20px; z-index: 1011; /* Above zoom controls */ }
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* Main Content Area */
+        .main-content { margin-top: 20px; background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 6px 15px var(--shadow-color); padding: 25px 30px; transition: all 0.3s ease; animation: fadeIn 0.5s ease-in-out; overflow-x: auto; }
+        [data-theme="light"] .main-content { box-shadow: 0 6px 15px var(--shadow-color); }
+        .main-content:hover { box-shadow: 0 8px 25px var(--shadow-color); }
+
+        /* Table Styles */
+        .tariff-content { line-height: 1.6; }
+        .zoomable-table-container {
+            overflow: auto; /* IMPORTANT: Keep scrollbars on the container */
+            width: 100%;
+        }
+
+        .zoomable-table-container > table {
+             width: 100%;
+             border-collapse: collapse;
+             margin: 0;
+             font-size: 14px;
+             border: 1px solid var(--border-color);
+             box-shadow: 0 2px 5px var(--shadow-color);
+             transform-origin: top left; /* Scale table from top left */
+             transition: transform 0.2s ease-in-out; /* Smooth scaling */
+             cursor: grab; /* Default cursor for draggable table */
+        }
+        .zoomable-table-container > table.grabbing {
+            cursor: grabbing; /* Cursor when dragging */
+        }
+
+        .zoomable-table-container > table thead th {
+            background-color: var(--table-header-bg);
+            color: var(--text-primary);
+            font-weight: 600;
+            border-color: var(--border-color);
+            border-bottom-width: 2px;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding: 10px 14px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        [data-theme="light"] .zoomable-table-container > table thead th {
+             border-color: var(--border-color);
+             background-color: rgba(78, 115, 223, 0.1);
+             color: var(--text-primary);
+        }
+        .zoomable-table-container > table td {
+             padding: 10px 14px;
+             border: 1px solid var(--border-color);
+             text-align: left;
+             vertical-align: middle;
+             white-space: pre-wrap;
+        }
+        .zoomable-table-container > table tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        .zoomable-table-container > table tbody tr:nth-child(even) {
+            background-color: var(--table-row-even-bg);
+        }
+        .zoomable-table-container > table tbody tr:hover {
+            background-color: var(--table-row-hover-bg);
+        }
+
+        /* Zoom Controls */
+        .zoom-controls.fixed-controls {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: rgba(44, 44, 49, 0.85);
+            padding: 10px 12px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            z-index: 1010;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        [data-theme="light"] .zoom-controls.fixed-controls {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-color: rgba(0, 0, 0, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+        .zoom-button {
+            background-color: var(--bg-tertiary); color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 6px; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 16px;
+        }
+        .zoom-button:hover:not(:disabled) { background-color: var(--accent-color); border-color: var(--accent-color); color: white; transform: scale(1.05); }
+        .zoom-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .zoom-level-indicator { font-size: 13px; font-weight: 500; color: var(--text-secondary); min-width: 45px; text-align: center; background-color: rgba(0,0,0,0.1); padding: 4px 6px; border-radius: 4px; }
+        [data-theme="light"] .zoom-level-indicator { background-color: rgba(0,0,0,0.05); color: var(--text-primary); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Responsive adjustments for mobile */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container {
+                max-width: 100%;
+                width: 100%;
+                margin: 10px 0;
+                padding: 0; /* Remove container's padding to maximize space */
+            }
+            .header {
+                padding: 15px 10px; /* Add padding directly to header as container padding is 0 */
+                margin-bottom: 15px;
+                border-radius: 8px;
+            }
+            .header h1 { font-size: 20px; }
+            .action-button { padding: 8px 12px; font-size: 13px; }
+
+            .main-content {
+                padding: 15px; /* Padding for the content box itself */
+                margin: 0;
+                border-radius: 8px;
+            }
+
+            .zoom-controls.fixed-controls {
+                bottom: 10px;
+                right: 10px;
+                padding: 6px 8px;
+            }
+            .zoom-button {
+                width: 30px;
+                height: 30px;
+                font-size: 13px;
+            }
+            .zoom-level-indicator {
+                font-size: 11px;
+                min-width: 35px;
+                padding: 2px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="theme-toggle">
+        <div class="theme-toggle-button" id="theme-toggle">
+            <div class="theme-toggle-icon sun"></div>
+            <div class="theme-toggle-icon moon"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Тариф: {{ tariff_name }}</h1>
+            <div class="header-actions">
+                <a href="/dashboard" class="action-button">Панель пользователя</a>
+                <a href="/tariffs" class="action-button back-button">Назад</a>
+            </div>
+        </div>
+
+        <div class="main-content">
+             <div class="tariff-content">
+                 <div class="zoomable-table-container">
+                    {{ content | safe }} {# Renders the HTML table from Pandas/xlsx2html #}
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="zoom-controls fixed-controls">
+        <button class="zoom-button" id="zoom-out-btn" title="Уменьшить"><i class="fas fa-search-minus"></i></button>
+        <span class="zoom-level-indicator" id="zoom-level">100%</span>
+        <button class="zoom-button" id="zoom-in-btn" title="Увеличить"><i class="fas fa-search-plus"></i></button>
+        <button class="zoom-button" id="zoom-reset-btn" title="Сбросить масштаб"><i class="fas fa-undo"></i></button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Theme toggle ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            htmlElement.setAttribute('data-theme', savedTheme);
+            if (themeToggle) {
+              themeToggle.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+              });
+            }
+
+            const tableContainer = document.querySelector('.zoomable-table-container');
+            const tableElement = tableContainer?.querySelector('table');
+
+            // --- Table Drag-to-Scroll Functionality (for PC/Mouse) ---
+            if (tableElement && tableContainer) {
+                let isDragging = false;
+                let startX, startY;
+                let scrollLeftStart, scrollTopStart;
+
+                const isTouchDevice = () => 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+                tableElement.addEventListener('mousedown', (e) => {
+                    if (isTouchDevice() || e.button !== 0) { // Only for non-touch and left mouse button
+                        return;
+                    }
+
+                    isDragging = true;
+                    tableElement.classList.add('grabbing');
+                    tableElement.style.userSelect = 'none'; // Prevent text selection during drag
+
+                    startX = e.pageX;
+                    startY = e.pageY;
+                    scrollLeftStart = tableContainer.scrollLeft;
+                    scrollTopStart = tableContainer.scrollTop;
+
+                    e.preventDefault(); // Prevent default drag behaviors (like image drag) and text selection
+                });
+
+                const handleMouseMove = (e) => {
+                    if (!isDragging) return;
+                    // No need to check isTouchDevice here as isDragging would be false
+
+                    const deltaX = e.pageX - startX;
+                    const deltaY = e.pageY - startY;
+
+                    tableContainer.scrollLeft = scrollLeftStart - deltaX;
+                    tableContainer.scrollTop = scrollTopStart - deltaY;
+                };
+
+                const stopDragging = () => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    tableElement.classList.remove('grabbing');
+                    tableElement.style.userSelect = ''; // Re-enable text selection
+                };
+
+                // Attach mousemove and mouseup to document for robust drag handling
+                document.addEventListener('mousemove', handleMouseMove);
+                document.addEventListener('mouseup', stopDragging);
+                // Stop dragging if mouse leaves the window
+                document.addEventListener('mouseleave', (e) => {
+                    if (e.target.nodeName === 'HTML' || e.relatedTarget === null) { // Mouse left document
+                        stopDragging();
+                    }
+                });
+                 // Stop dragging if window loses focus
+                window.addEventListener('blur', stopDragging);
+
+
+            } else {
+                if (!tableContainer) console.error("Table container '.zoomable-table-container' not found.");
+                if (tableContainer && !tableElement) console.error("Table to drag/zoom not found inside '.zoomable-table-container'.");
+            }
+
+            // --- Table Zoom Functionality ---
+            const zoomOutBtn = document.getElementById('zoom-out-btn');
+            const zoomInBtn = document.getElementById('zoom-in-btn');
+            const zoomResetBtn = document.getElementById('zoom-reset-btn');
+            const zoomLevelIndicator = document.getElementById('zoom-level');
+
+            const ZOOM_STEP_TABLE = 0.1;
+            const MIN_ZOOM_TABLE = 0.5;
+            const MAX_ZOOM_TABLE = 2.0;
+            const DEFAULT_ZOOM_TABLE = 1.0;
+
+            let currentGlobalScale = tableElement ? parseFloat(tableElement.dataset.zoom || DEFAULT_ZOOM_TABLE.toString()) : DEFAULT_ZOOM_TABLE;
+
+            function updateTableZoom(newScale) {
+                if (!tableElement) {
+                    console.error("Zoom target table not found.");
+                    return;
+                }
+                newScale = parseFloat(newScale);
+                if (isNaN(newScale)) {
+                    newScale = DEFAULT_ZOOM_TABLE;
+                }
+
+                const clampedScale = Math.max(MIN_ZOOM_TABLE, Math.min(MAX_ZOOM_TABLE, newScale));
+                currentGlobalScale = clampedScale;
+
+                tableElement.style.transform = `scale(${clampedScale})`;
+                tableElement.dataset.zoom = clampedScale.toString();
+
+                if (zoomLevelIndicator) zoomLevelIndicator.textContent = `${Math.round(clampedScale * 100)}%`;
+                if (zoomOutBtn) zoomOutBtn.disabled = clampedScale <= MIN_ZOOM_TABLE;
+                if (zoomInBtn) zoomInBtn.disabled = clampedScale >= MAX_ZOOM_TABLE;
+                if (zoomResetBtn) zoomResetBtn.disabled = clampedScale === DEFAULT_ZOOM_TABLE;
+            }
+
+            if (zoomInBtn) zoomInBtn.addEventListener('click', () => { updateTableZoom(currentGlobalScale + ZOOM_STEP_TABLE); });
+            if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => { updateTableZoom(currentGlobalScale - ZOOM_STEP_TABLE); });
+            if (zoomResetBtn) zoomResetBtn.addEventListener('click', () => { updateTableZoom(DEFAULT_ZOOM_TABLE); });
+
+            if (tableElement) { // Initial zoom state update on load
+                updateTableZoom(currentGlobalScale);
+            }
+        });
+    </script>
+</body>
+</html>

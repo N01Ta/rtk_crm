@@ -1,0 +1,770 @@
+<!-- START OF FILE templates/admin_acc_multi_management.html -->
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Управление IP / Учетными Записями</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- Base Styles (Adapted from admin_today_panel) --- */
+        :root { /* Dark Theme Variables */
+            --bg-primary: #212529; --bg-secondary: #343a40; --bg-tertiary: #495057;
+            --text-primary: #f8f9fa; --text-secondary: #adb5bd; --text-placeholder: #6c757d;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #495057;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.3); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.3); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.3); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.3); --muted-color: #6c757d;
+            --card-header-bg: rgba(73, 80, 87, 0.5); --card-hover-bg: rgba(73, 80, 87, 0.3);
+            --modal-footer-bg: var(--bg-tertiary);
+            --status-free-bg: rgba(25, 135, 84, 0.15); --status-free-text: var(--success-color); --status-free-border: var(--success-color);
+            --status-occupied-bg: rgba(255, 193, 7, 0.15); --status-occupied-text: var(--warning-color); --status-occupied-border: var(--warning-color);
+            --reassign-color: #17a2b8; --reassign-hover: #138496; --reassign-glow: rgba(23, 162, 184, 0.3);
+        }
+        [data-theme="light"] { /* Light Theme Variables */
+            --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #e9ecef;
+            --text-primary: #212529; --text-secondary: #6c757d; --text-placeholder: #adb5bd;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #dee2e6;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.2); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.2); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.2); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.2); --muted-color: #6c757d;
+            --card-header-bg: rgba(233, 236, 239, 0.7); --card-hover-bg: rgba(233, 236, 239, 0.4);
+            --modal-footer-bg: #f1f3f5;
+            --status-free-bg: rgba(25, 135, 84, 0.1); --status-free-text: var(--success-color); --status-free-border: var(--success-color);
+            --status-occupied-bg: rgba(255, 193, 7, 0.1); --status-occupied-text: var(--warning-color); --status-occupied-border: var(--warning-color);
+            --reassign-color: #17a2b8; --reassign-hover: #138496; --reassign-glow: rgba(23, 162, 184, 0.2);
+        }
+        /* --- Base Element Styling --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 90vw; margin: 20px auto; padding: 0 15px; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; margin-right: 6px;}
+        h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+
+        /* --- Header & Actions --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 22px; margin: 0; flex-shrink: 0;}
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); text-decoration: none; }
+        .action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 3px 8px var(--accent-glow); }
+        .action-button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+        .back-btn { background: var(--muted-color); } .back-btn:hover { background: #5a6268; }
+        .create-btn { background: var(--success-color); } .create-btn:hover:not(:disabled) { background: var(--success-hover); box-shadow: 0 3px 8px var(--success-glow); }
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* --- Controls & Tabs --- */
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--bg-secondary); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 15px; }
+        .tabs { display: flex; gap: 8px; align-items: center; }
+        .tab-button { padding: 7px 14px; font-size: 14px; font-weight: 500; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--text-secondary); transition: all 0.2s ease; }
+        .tab-button:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+        .tab-button.active { background: var(--accent-color); color: white; border-color: var(--accent-color); box-shadow: 0 2px 6px var(--accent-glow); }
+        .tab-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        /* --- Resource Container & Cards --- */
+        #resource-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .resource-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 2px 5px var(--shadow-color); transition: all 0.3s ease; overflow: hidden; display: flex; flex-direction: column; }
+        .resource-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--shadow-color); border-color: var(--accent-color); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: var(--card-header-bg); border-bottom: 1px solid var(--border-color); }
+        .card-title { font-weight: 600; color: var(--text-primary); font-size: 15px; word-break: break-all; margin-right: 10px;}
+        .card-status-badge { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 12px; white-space: nowrap; border: 1px solid; flex-shrink: 0; }
+        .status-free { background-color: var(--status-free-bg); color: var(--status-free-text); border-color: var(--status-free-border); }
+        .status-occupied { background-color: var(--status-occupied-bg); color: var(--status-occupied-text); border-color: var(--status-occupied-border); }
+        .card-body { padding: 15px; flex-grow: 1; }
+        .card-body p { margin-bottom: 8px; font-size: 13px; color: var(--text-secondary); word-wrap: break-word; }
+        .card-body p strong { color: var(--text-primary); font-weight: 500; margin-right: 5px; min-width: 90px; display: inline-block; }
+        .card-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 15px; border-top: 1px solid var(--border-color); background: var(--bg-tertiary); }
+        [data-theme="light"] .card-footer { background: var(--modal-footer-bg); }
+        .card-action-btn { color: white; border: none; border-radius: 5px; padding: 6px 12px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+        .card-action-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+        .edit-btn { background: var(--warning-color); color: #333; } .edit-btn:hover { background: var(--warning-hover); box-shadow: 0 2px 6px var(--warning-glow); }
+        .delete-btn { background: var(--danger-color); } .delete-btn:hover { background: var(--danger-hover); box-shadow: 0 2px 6px var(--danger-glow); }
+        .reassign-btn { background: var(--reassign-color); } .reassign-btn:hover { background: var(--reassign-hover); box-shadow: 0 2px 6px var(--reassign-glow); }
+        .loading-state, .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-secondary); font-style: italic; }
+        .loading-state i, .empty-state i { margin-right: 8px; }
+        .loading-state i { animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* --- Modal Styles (Adapted from admin_today_panel) --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { width: 100%; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color); transform: scale(0.98); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; position: relative; display: flex; flex-direction: column; max-height: 90vh; overflow: hidden; }
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .modal-title { font-size: 16px; font-weight: 600; margin: 0;}
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); }
+        .modal-body { padding: 20px; flex-grow: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted-color) var(--bg-tertiary); }
+        .modal-body::-webkit-scrollbar { width: 8px; } .modal-body::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: 4px;} .modal-body::-webkit-scrollbar-thumb { background-color: var(--muted-color); border-radius: 4px; border: 2px solid var(--bg-tertiary); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--border-color); background: var(--modal-footer-bg); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; flex-shrink: 0; }
+        .form-group { margin-bottom: 15px; } .form-group:last-child { margin-bottom: 0; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 13px; font-weight: 500;}
+        .form-group label .required-star { color: var(--danger-color); margin-left: 2px;}
+        .form-input, .form-select, .form-textarea { width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .modal-action-button { padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; }
+        .modal-submit-button { background: var(--accent-color); color: white; } .modal-submit-button:hover:not(:disabled) { background: var(--accent-hover); }
+        .modal-cancel-button { background: var(--muted-color); color: white;} .modal-cancel-button:hover:not(:disabled) { background: #5a6268; }
+        .confirm-delete-btn { background: var(--danger-color); } .confirm-delete-btn:hover { background: var(--danger-hover); }
+        .modal-reassign-submit-button { background: var(--reassign-color); color: white; } .modal-reassign-submit-button:hover:not(:disabled) { background: var(--reassign-hover); }
+
+
+        /* Specific Modal Sizes */
+        #ip-modal .modal, #delete-confirm-modal .modal, #reassign-modal .modal { max-width: 500px; }
+        #account-modal .modal { max-width: 550px; }
+
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .header-actions { margin-left: 0; justify-content: flex-end; width: 100%; margin-top: 10px; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .tabs { width: 100%; justify-content: space-around; margin-bottom: 10px; }
+            .create-btn { width: 100%; }
+            #resource-container { grid-template-columns: 1fr; }
+            .modal { max-width: 95vw !important; }
+            .card-action-btn { padding: 5px 10px; font-size: 11px;}
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Управление IP / Учетными Записями</h1>
+            <div class="header-actions">
+                 <a href="/admin/dashboard" class="action-button back-btn"><i class="fas fa-arrow-left"></i> Назад</a>
+                 <div class="theme-toggle-button" id="theme-toggle">
+                     <div class="theme-toggle-icon sun"></div>
+                     <div class="theme-toggle-icon moon"></div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- Controls: Tabs & Create Button -->
+        <div class="controls">
+            <div class="tabs">
+                <button class="tab-button active" data-type="ip"><i class="fas fa-network-wired"></i> IP Адреса</button>
+                <button class="tab-button" data-type="checkpoint"><i class="fas fa-shield-alt"></i> Checkpoint</button>
+                <button class="tab-button" data-type="justcall"><i class="fas fa-phone-alt"></i> JustCall</button>
+            </div>
+            <button class="action-button create-btn" id="create-resource-btn">
+                <i class="fas fa-plus"></i> Создать IP
+            </button>
+        </div>
+
+        <!-- Resource Container -->
+        <div id="resource-container">
+             <div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</div>
+            <!-- Resource cards will be loaded here by JS -->
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create/Edit IP Modal -->
+    <div class="modal-overlay" id="ip-modal">
+        <div class="modal">
+            <form id="ip-form">
+                <input type="hidden" id="ip-resource-id">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="ip-modal-title">Добавить IP Адрес</h3>
+                    <button type="button" class="close-button" data-modal-id="ip-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="ip_address">IP Адрес <span class="required-star">*</span></label>
+                        <input type="text" id="ip_address" name="ip_address" class="form-input" required placeholder="Например, 192.168.1.100">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-button modal-cancel-button" data-modal-id="ip-modal">Отмена</button>
+                    <button type="submit" class="action-button modal-submit-button">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create/Edit Account Modal (Checkpoint/JustCall) -->
+    <div class="modal-overlay" id="account-modal">
+        <div class="modal">
+            <form id="account-form">
+                 <input type="hidden" id="account-resource-id">
+                 <input type="hidden" id="account-type"> <!-- 'checkpoint' or 'justcall' -->
+                 <div class="modal-header">
+                     <h3 class="modal-title" id="account-modal-title">Добавить Учетную Запись</h3>
+                     <button type="button" class="close-button" data-modal-id="account-modal">×</button>
+                 </div>
+                 <div class="modal-body">
+                     <div class="form-group">
+                         <label for="account_login">Логин <span class="required-star">*</span></label>
+                         <input type="text" id="account_login" name="login" class="form-input" required placeholder="Введите логин">
+                     </div>
+                     <div class="form-group">
+                         <label for="account_password">Пароль <span id="password-required-star" class="required-star">*</span></label>
+                         <input type="text" id="account_password" name="password" class="form-input" placeholder="Введите пароль">
+                     </div>
+                     <div class="form-group">
+                         <label for="account_password_confirm">Подтвердите Пароль <span id="password-confirm-required-star" class="required-star">*</span></label>
+                         <input type="text" id="account_password_confirm" class="form-input" placeholder="Повторите пароль">
+                     </div>
+                     <small id="password-help-text" style="color: var(--text-secondary); font-size: 12px; margin-top: -10px; display: block;">При редактировании оставьте поля пароля пустыми, чтобы не изменять его.</small>
+                 </div>
+                 <div class="modal-footer">
+                     <button type="button" class="action-button modal-cancel-button" data-modal-id="account-modal">Отмена</button>
+                     <button type="submit" class="action-button modal-submit-button">Сохранить</button>
+                 </div>
+             </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-confirm-modal">
+         <div class="modal">
+             <input type="hidden" id="delete-resource-id">
+             <input type="hidden" id="delete-resource-type">
+             <div class="modal-header">
+                 <h3 class="modal-title">Подтверждение Удаления</h3>
+                 <button type="button" class="close-button" data-modal-id="delete-confirm-modal">×</button>
+             </div>
+             <div class="modal-body" style="text-align: center;">
+                 <p style="font-size: 16px;">Вы уверены, что хотите удалить <strong id="delete-resource-name"></strong>?</p>
+                 <p style="font-size: 13px; color: var(--warning-color); margin-top: 10px;"> <i class="fas fa-exclamation-triangle"></i> Это действие необратимо. </p>
+             </div>
+             <div class="modal-footer" style="justify-content: center;">
+                 <button type="button" class="action-button modal-cancel-button" data-modal-id="delete-confirm-modal">Отмена</button>
+                 <button type="button" class="action-button confirm-delete-btn" id="delete-confirm-button">Удалить</button>
+             </div>
+         </div>
+     </div>
+
+    <!-- Reassign Modal -->
+    <div class="modal-overlay" id="reassign-modal">
+        <div class="modal">
+            <form id="reassign-form">
+                <input type="hidden" id="reassign-current-resource-id">
+                <input type="hidden" id="reassign-current-resource-type-fixed"> <!-- Store the fixed type of resource being reassigned -->
+                <input type="hidden" id="reassign-user-id">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="reassign-modal-title">Переназначить Ресурс</h3>
+                    <button type="button" class="close-button" data-modal-id="reassign-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <p id="reassign-user-info" style="margin-bottom:15px; font-size: 14px;">Переназначение ресурса для пользователя: <strong></strong></p>
+                    <p id="reassign-resource-type-display" style="margin-bottom:15px; font-size: 14px;">Тип нового ресурса: <strong></strong></p>
+                    <!-- The reassign-new-resource-type select is removed as per new logic -->
+                    <div class="form-group">
+                        <label for="reassign-new-resource-id">Новый ресурс (свободные) <span class="required-star">*</span></label>
+                        <select id="reassign-new-resource-id" class="form-select" required>
+                            <option value="">-- Загрузка свободных ресурсов... --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="action-button modal-cancel-button" data-modal-id="reassign-modal">Отмена</button>
+                    <button type="submit" class="action-button modal-reassign-submit-button">Переназначить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Theme Toggle ---
+            try {
+                const themeToggle = document.getElementById('theme-toggle');
+                const htmlElement = document.documentElement;
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                htmlElement.setAttribute('data-theme', savedTheme);
+                themeToggle.addEventListener('click', () => {
+                    const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    htmlElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            } catch (e) { console.error("Theme toggle error:", e); }
+
+            // --- DOM Elements ---
+            const tabsContainer = document.querySelector('.tabs');
+            const resourceContainer = document.getElementById('resource-container');
+            const createResourceBtn = document.getElementById('create-resource-btn');
+
+            const ipModal = document.getElementById('ip-modal');
+            const ipForm = document.getElementById('ip-form');
+            const ipModalTitle = document.getElementById('ip-modal-title');
+            const ipResourceIdInput = document.getElementById('ip-resource-id');
+            const ipAddressInput = document.getElementById('ip_address');
+
+            const accountModal = document.getElementById('account-modal');
+            const accountForm = document.getElementById('account-form');
+            const accountModalTitle = document.getElementById('account-modal-title');
+            const accountResourceIdInput = document.getElementById('account-resource-id');
+            const accountTypeInput = document.getElementById('account-type');
+            const accountLoginInput = document.getElementById('account_login');
+            const accountPasswordInput = document.getElementById('account_password');
+            const accountPasswordConfirmInput = document.getElementById('account_password_confirm');
+            const passwordRequiredStar = document.getElementById('password-required-star');
+            const passwordConfirmRequiredStar = document.getElementById('password-confirm-required-star');
+            const passwordHelpText = document.getElementById('password-help-text');
+
+            const deleteConfirmModal = document.getElementById('delete-confirm-modal');
+            const deleteResourceIdInput = document.getElementById('delete-resource-id');
+            const deleteResourceTypeInput = document.getElementById('delete-resource-type');
+            const deleteResourceNameSpan = document.getElementById('delete-resource-name');
+            const deleteConfirmButton = document.getElementById('delete-confirm-button');
+
+            const reassignModal = document.getElementById('reassign-modal');
+            const reassignForm = document.getElementById('reassign-form');
+            const reassignModalTitle = document.getElementById('reassign-modal-title');
+            const reassignCurrentResourceIdInput = document.getElementById('reassign-current-resource-id');
+            const reassignCurrentResourceTypeFixedInput = document.getElementById('reassign-current-resource-type-fixed');
+            const reassignUserIdInput = document.getElementById('reassign-user-id');
+            const reassignUserInfoP = document.getElementById('reassign-user-info').querySelector('strong');
+            const reassignResourceTypeDisplayP = document.getElementById('reassign-resource-type-display').querySelector('strong');
+            const reassignNewResourceIdSelect = document.getElementById('reassign-new-resource-id');
+
+
+            // --- State ---
+            let currentViewType = 'ip';
+            let resourceData = { ip: [], checkpoint: [], justcall: [] };
+            let unoccupiedResourcesCache = [];
+            let isLoading = false;
+
+            // --- Utility Functions ---
+            const openModal = (modalId) => document.getElementById(modalId)?.classList.add('active');
+            const closeModal = (modalId) => document.getElementById(modalId)?.classList.remove('active');
+            const showToast = (message, isError = false) => {
+                 console.log(`Toast (${isError ? 'Error' : 'Success'}): ${message}`);
+                 alert(message);
+            };
+            const escapeHTML = (str) => {
+                if (typeof str !== 'string') return '';
+                const d=document.createElement('div');
+                d.textContent=str;
+                return d.innerHTML;
+            };
+            const getResourceTypeName = (typeKey) => {
+                if (typeKey === 'ip') return 'IP Адрес';
+                if (typeKey === 'checkpoint') return 'Checkpoint УЗ';
+                if (typeKey === 'justcall') return 'JustCall УЗ';
+                return typeKey.toUpperCase();
+            };
+
+            // --- API Helper ---
+             async function apiRequest(url, method = 'GET', body = null) {
+                 const options = { method, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' } };
+                 if (body && method !== 'GET' && method !== 'DELETE') { options.body = JSON.stringify(body); }
+                 console.log(`API Request: ${method} ${url}`, body);
+                 try {
+                     const response = await fetch(url, options);
+                     const contentType = response.headers.get("content-type");
+                     let data;
+
+                     if (response.status === 204 && (method === 'DELETE' || method === 'PUT')) {
+                         console.log(`API Response (204 No Content): ${method} ${url} -> Status ${response.status}`);
+                         return { success: true };
+                     }
+
+                     if (contentType?.includes("application/json")) {
+                         data = await response.json();
+                     } else {
+                         const textResponse = await response.text();
+                         if (!response.ok) throw new Error(textResponse || `Server returned status ${response.status}`);
+                         console.log(`API Response (Non-JSON): ${method} ${url} -> Status ${response.status}`, textResponse);
+                         return { success: true, message: textResponse };
+                     }
+
+                     console.log(`API Response: ${method} ${url} -> Status ${response.status}`, data);
+                     if (!response.ok) {
+                         const errorDetail = data.detail || (Array.isArray(data) && data.length > 0 && data[0].msg ? data[0].msg : JSON.stringify(data));
+                         throw new Error(errorDetail || `Ошибка ${response.status}`);
+                     }
+                     return data;
+                 } catch (error) {
+                     console.error(`API Error (${method} ${url}):`, error);
+                     showToast(`Ошибка сети или сервера: ${error.message}`, true);
+                     throw error;
+                 }
+             }
+
+            // --- Rendering ---
+            function renderResources(resources, type) {
+                 resourceContainer.innerHTML = '';
+                 if (!resources || resources.length === 0) {
+                     resourceContainer.innerHTML = `<div class="empty-state"><i class="fas fa-box-open"></i> Нет ${getResourceTypeName(type)} в этой команде.</div>`;
+                     return;
+                 }
+                 resources.forEach(res => {
+                     const card = document.createElement('div');
+                     card.className = 'resource-card';
+                     card.dataset.id = res.id;
+                     card.dataset.type = type;
+
+                     const isOccupied = res.is_occupied;
+                     const statusClass = isOccupied ? 'status-occupied' : 'status-free';
+                     const statusText = isOccupied ? 'Занят' : 'Свободен';
+                     const assignedUserText = isOccupied && res.assigned_user ? `<strong>Кем занят:</strong> ${escapeHTML(res.assigned_user.fio)} (ID: ${res.assigned_user.id})` : '<strong>Кем занят:</strong> ---';
+                     const title = escapeHTML(res.value);
+                     const passwordField = type !== 'ip' ? `<p><strong>Пароль:</strong> ${escapeHTML(res.password || '???')}</p>` : '';
+
+                     let footerButtons = `
+                         <button class="card-action-btn edit-btn" data-id="${res.id}" data-type="${type}" title="Редактировать"><i class="fas fa-pencil-alt"></i> Ред.</button>
+                         <button class="card-action-btn delete-btn" data-id="${res.id}" data-type="${type}" data-name="${title}" title="Удалить"><i class="fas fa-trash-alt"></i> Удалить</button>
+                     `;
+
+                     if (isOccupied && res.assigned_user) {
+                         footerButtons += `<button class="card-action-btn reassign-btn" data-id="${res.id}" data-type="${type}" data-user-id="${res.assigned_user.id}" data-user-fio="${escapeHTML(res.assigned_user.fio)}" data-current-value="${title}" title="Переназначить"><i class="fas fa-random"></i> Переназначить</button>`;
+                     }
+
+                     card.innerHTML = `
+                         <div class="card-header">
+                             <span class="card-title">${title}</span>
+                             <span class="card-status-badge ${statusClass}">${statusText}</span>
+                         </div>
+                         <div class="card-body">
+                             <p>${assignedUserText}</p>
+                             ${passwordField}
+                             <p style="font-size: 0.8em; color: var(--text-placeholder);">ID: ${res.id}</p>
+                         </div>
+                         <div class="card-footer">
+                             ${footerButtons}
+                         </div>
+                     `;
+                     resourceContainer.appendChild(card);
+                 });
+
+                 resourceContainer.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', handleEditClick));
+                 resourceContainer.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', handleDeleteClick));
+                 resourceContainer.querySelectorAll('.reassign-btn').forEach(btn => btn.addEventListener('click', handleReassignClick));
+             }
+
+            // --- Data Fetching ---
+            async function fetchResources(type) {
+                if (isLoading) return;
+                isLoading = true;
+                resourceContainer.innerHTML = `<div class="loading-state"><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</div>`;
+                try {
+                    const data = await apiRequest(`/api/admin/acc_management/resources?type=${type}`);
+                    resourceData[type] = data;
+                    renderResources(resourceData[type], type);
+                } catch (error) {
+                    resourceContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Ошибка загрузки данных.</div>`;
+                } finally {
+                    isLoading = false;
+                }
+            }
+
+            async function fetchUnoccupiedResourcesForReassign(typeToFetch) {
+                try {
+                    // Always fetch fresh list for the specific type
+                    unoccupiedResourcesCache = await apiRequest(`/api/admin/acc_management/unoccupied_resources?type=${typeToFetch}`);
+                } catch (error) {
+                    unoccupiedResourcesCache = []; // Clear cache on error
+                    showToast(`Не удалось загрузить список свободных ресурсов типа ${getResourceTypeName(typeToFetch)}.`, true);
+                }
+            }
+
+
+            // --- Tab Switching Logic ---
+            function handleTabClick(event) {
+                 const clickedTab = event.target.closest('.tab-button');
+                 if (!clickedTab || clickedTab.classList.contains('active') || isLoading) return;
+                 tabsContainer.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                 clickedTab.classList.add('active');
+                 currentViewType = clickedTab.dataset.type;
+                 updateCreateButtonText();
+                 fetchResources(currentViewType);
+             }
+             function updateCreateButtonText() {
+                createResourceBtn.innerHTML = `<i class="fas fa-plus"></i> Создать ${getResourceTypeName(currentViewType)}`;
+            }
+
+            // --- Modal Handling ---
+            function openCreateModal() {
+                if (currentViewType === 'ip') {
+                    ipForm.reset();
+                    ipResourceIdInput.value = '';
+                    ipModalTitle.textContent = `Добавить ${getResourceTypeName('ip')}`;
+                    openModal('ip-modal');
+                } else {
+                    accountForm.reset();
+                    accountResourceIdInput.value = '';
+                    accountTypeInput.value = currentViewType;
+                    accountModalTitle.textContent = `Добавить ${getResourceTypeName(currentViewType)}`;
+                    passwordRequiredStar.style.display = '';
+                    passwordConfirmRequiredStar.style.display = '';
+                    passwordHelpText.style.display = 'none';
+                    accountPasswordInput.required = true;
+                    accountPasswordConfirmInput.required = true;
+                    openModal('account-modal');
+                }
+            }
+
+             async function openEditModal(id, type) {
+                 const resource = resourceData[type]?.find(r => r.id == id);
+                 if (!resource) {
+                     showToast(`Данные для ${getResourceTypeName(type)} ID ${id} не найдены. Попробуйте обновить список.`, true);
+                     return;
+                 }
+
+                 if (type === 'ip') {
+                     ipForm.reset();
+                     ipResourceIdInput.value = id;
+                     ipAddressInput.value = resource.value || '';
+                     ipModalTitle.textContent = `Редактировать ${getResourceTypeName('ip')}`;
+                     openModal('ip-modal');
+                 } else {
+                     accountForm.reset();
+                     accountResourceIdInput.value = id;
+                     accountTypeInput.value = type;
+                     accountLoginInput.value = resource.value || '';
+                     accountPasswordInput.value = '';
+                     accountPasswordConfirmInput.value = '';
+                     accountModalTitle.textContent = `Редактировать ${getResourceTypeName(type)}`;
+                     passwordRequiredStar.style.display = 'none';
+                     passwordConfirmRequiredStar.style.display = 'none';
+                     passwordHelpText.style.display = 'block';
+                     accountPasswordInput.required = false;
+                     accountPasswordConfirmInput.required = false;
+                     openModal('account-modal');
+                 }
+             }
+
+            function openDeleteModal(id, type, name) {
+                 deleteResourceIdInput.value = id;
+                 deleteResourceTypeInput.value = type;
+                 deleteResourceNameSpan.textContent = `${getResourceTypeName(type)} "${escapeHTML(name)}"`;
+                 openModal('delete-confirm-modal');
+            }
+
+            // --- Event Handlers ---
+            function handleEditClick(event) {
+                 const button = event.currentTarget;
+                 openEditModal(button.dataset.id, button.dataset.type);
+            }
+
+            function handleDeleteClick(event) {
+                 const button = event.currentTarget;
+                 openDeleteModal(button.dataset.id, button.dataset.type, button.dataset.name);
+            }
+
+             async function handleIpFormSubmit(event) {
+                 event.preventDefault();
+                 const id = ipResourceIdInput.value;
+                 const ip = ipAddressInput.value.trim();
+                 if (!ip) { showToast("Введите IP адрес.", true); return; }
+
+                 const url = id ? `/api/admin/acc_management/resources/${id}?type=ip` : `/api/admin/acc_management/resources?type=ip`;
+                 const method = id ? 'PUT' : 'POST';
+                 const body = { ip_address: ip };
+                 const submitButton = ipForm.querySelector('button[type="submit"]');
+                 submitButton.disabled = true; submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+
+                 try {
+                     await apiRequest(url, method, body);
+                     showToast(id ? 'IP адрес обновлен.' : 'IP адрес создан.');
+                     closeModal('ip-modal');
+                     await fetchResources(currentViewType);
+                 } finally {
+                     submitButton.disabled = false; submitButton.innerHTML = 'Сохранить';
+                 }
+             }
+
+             async function handleAccountFormSubmit(event) {
+                 event.preventDefault();
+                 const id = accountResourceIdInput.value;
+                 const type = accountTypeInput.value;
+                 const login = accountLoginInput.value.trim();
+                 const password = accountPasswordInput.value;
+                 const passwordConfirm = accountPasswordConfirmInput.value;
+
+                 if (!login) { showToast("Введите логин.", true); return; }
+
+                 const isCreating = !id;
+                 let body = { login: login };
+
+                 if (password || isCreating) {
+                     if (password !== passwordConfirm) {
+                         showToast("Пароли не совпадают.", true); return;
+                     }
+                     if (!password && isCreating) {
+                        showToast("Пароль обязателен при создании.", true); return;
+                     }
+                     if(password) {
+                        body.password = password;
+                     }
+                 }
+
+                 const url = id ? `/api/admin/acc_management/resources/${id}?type=${type}` : `/api/admin/acc_management/resources?type=${type}`;
+                 const method = id ? 'PUT' : 'POST';
+                 const submitButton = accountForm.querySelector('button[type="submit"]');
+                 submitButton.disabled = true; submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Сохранение...';
+
+                 try {
+                     await apiRequest(url, method, body);
+                     showToast(id ? 'Учетная запись обновлена.' : 'Учетная запись создана.');
+                     closeModal('account-modal');
+                     await fetchResources(currentViewType);
+                 } finally {
+                     submitButton.disabled = false; submitButton.innerHTML = 'Сохранить';
+                 }
+             }
+
+            async function handleDeleteConfirm() {
+                 const id = deleteResourceIdInput.value;
+                 const type = deleteResourceTypeInput.value;
+                 if (!id || !type) return;
+
+                 const url = `/api/admin/acc_management/resources/${id}?type=${type}`;
+                 deleteConfirmButton.disabled = true; deleteConfirmButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Удаление...';
+
+                 try {
+                     await apiRequest(url, 'DELETE');
+                     showToast(`${getResourceTypeName(type)} успешно удален(а).`);
+                     closeModal('delete-confirm-modal');
+                     resourceData[type] = resourceData[type].filter(r => r.id != id);
+                     renderResources(resourceData[type], type);
+                 } finally {
+                     deleteConfirmButton.disabled = false; deleteConfirmButton.innerHTML = 'Удалить';
+                 }
+             }
+
+            // Reassign Logic
+            function populateReassignNewResourceOptions(typeToPopulate) {
+                reassignNewResourceIdSelect.innerHTML = '<option value="">-- Выберите ресурс --</option>';
+
+                if (unoccupiedResourcesCache.length === 0) {
+                    reassignNewResourceIdSelect.innerHTML = `<option value="">-- Нет свободных ${getResourceTypeName(typeToPopulate)} --</option>`;
+                    return;
+                }
+
+                const currentResIdToExclude = parseInt(reassignCurrentResourceIdInput.value);
+                // Cache already filtered by type in fetchUnoccupiedResourcesForReassign
+
+                const filtered = unoccupiedResourcesCache.filter(res =>
+                    // Ensure it's not the same resource we are reassigning from
+                    !(res.id === currentResIdToExclude && res.type === typeToPopulate)
+                );
+
+
+                if (filtered.length === 0) {
+                    reassignNewResourceIdSelect.innerHTML = `<option value="">-- Нет других свободных ${getResourceTypeName(typeToPopulate)} --</option>`;
+                } else {
+                    filtered.forEach(res => {
+                        const option = document.createElement('option');
+                        option.value = res.id;
+                        option.textContent = `${getResourceTypeName(res.type)}: ${escapeHTML(res.value)}`;
+                        reassignNewResourceIdSelect.appendChild(option);
+                    });
+                }
+            }
+
+            async function handleReassignClick(event) {
+                const button = event.currentTarget;
+                const currentResourceId = button.dataset.id;
+                const resourceTypeToReassign = button.dataset.type; // This is the fixed type
+                const userId = button.dataset.userId;
+                const userFio = button.dataset.userFio;
+                const currentValue = button.dataset.currentValue;
+
+                reassignForm.reset();
+                reassignCurrentResourceIdInput.value = currentResourceId;
+                reassignCurrentResourceTypeFixedInput.value = resourceTypeToReassign; // Store the fixed type
+                reassignUserIdInput.value = userId;
+                reassignUserInfoP.textContent = escapeHTML(userFio);
+                reassignModalTitle.textContent = `Переназначить ${getResourceTypeName(resourceTypeToReassign)}: ${escapeHTML(currentValue)}`;
+                reassignResourceTypeDisplayP.textContent = getResourceTypeName(resourceTypeToReassign);
+
+
+                reassignNewResourceIdSelect.innerHTML = '<option value="">-- Загрузка свободных ресурсов... --</option>';
+                await fetchUnoccupiedResourcesForReassign(resourceTypeToReassign);
+                populateReassignNewResourceOptions(resourceTypeToReassign);
+                openModal('reassign-modal');
+            }
+
+
+            async function handleReassignFormSubmit(event) {
+                event.preventDefault();
+                const payload = {
+                    user_id: parseInt(reassignUserIdInput.value),
+                    current_resource_id: parseInt(reassignCurrentResourceIdInput.value),
+                    current_resource_type: reassignCurrentResourceTypeFixedInput.value, // Use the fixed type
+                    new_resource_id: parseInt(reassignNewResourceIdSelect.value),
+                    // new_resource_type is removed from payload, derived in backend
+                };
+
+                if (!payload.new_resource_id) { // new_resource_type is implicitly same as current
+                    showToast("Пожалуйста, выберите новый ресурс.", true);
+                    return;
+                }
+                 if (payload.current_resource_id === payload.new_resource_id) {
+                    showToast("Нельзя переназначить ресурс на самого себя.", true);
+                    return;
+                }
+
+                const submitButton = reassignForm.querySelector('button[type="submit"]');
+                submitButton.disabled = true; submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Переназначение...';
+
+                try {
+                    const result = await apiRequest('/api/admin/acc_management/reassign_resource', 'POST', payload);
+                    showToast(result.message || 'Ресурс успешно переназначен!');
+                    closeModal('reassign-modal');
+                    await fetchResources(currentViewType);
+                } finally {
+                    submitButton.disabled = false; submitButton.innerHTML = 'Переназначить';
+                }
+            }
+
+
+            // --- Initial Setup & Event Listeners ---
+            function initialize() {
+                tabsContainer.querySelectorAll('.tab-button').forEach(btn => btn.addEventListener('click', handleTabClick));
+                createResourceBtn.addEventListener('click', openCreateModal);
+                ipForm.addEventListener('submit', handleIpFormSubmit);
+                accountForm.addEventListener('submit', handleAccountFormSubmit);
+                deleteConfirmButton.addEventListener('click', handleDeleteConfirm);
+                reassignForm.addEventListener('submit', handleReassignFormSubmit);
+
+
+                 document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => {
+                     const modalOverlay = btn.closest('.modal-overlay');
+                     const modalId = modalOverlay?.id || btn.dataset.modalId;
+                     if (modalId) {
+                         btn.addEventListener('click', () => closeModal(modalId));
+                     }
+                 });
+                 document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                     overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+                 });
+                 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id)); } });
+
+                 updateCreateButtonText();
+                 fetchResources(currentViewType);
+             }
+
+            try {
+                 initialize();
+            } catch (initError) {
+                 console.error("Initialization failed:", initError);
+                 resourceContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Ошибка инициализации страницы.</div>`;
+            }
+        });
+    </script>
+
+</body>
+</html>
+<!-- END OF FILE templates/admin_acc_multi_management.html -->

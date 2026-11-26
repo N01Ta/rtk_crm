@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тарифы</title>
+    <style>
+        /* --- Base styles --- */
+        :root {
+            --bg-primary: #1e1e1e; --bg-secondary: rgba(30, 30, 30, 0.7);
+            --text-primary: #d4d4d4; --text-secondary: #9cdcfe;
+            --accent-color: #007acc; --accent-hover: #569cd6;
+            --border-color: rgba(255, 255, 255, 0.1); --shadow-color: rgba(0, 0, 0, 0.3);
+            --accent-glow: rgba(0, 122, 204, 0.3); --gradient-1: rgba(0, 122, 204, 0.15);
+            --gradient-2: rgba(0, 122, 204, 0.1);
+            --border-focus-color: var(--accent-color); /* Added for theme toggle consistency */
+        }
+        [data-theme="light"] {
+            --bg-primary: #f5f5f5; --bg-secondary: rgba(255, 255, 255, 0.7);
+            --text-primary: #333333; --text-secondary: #0066b3;
+            --accent-color: #0078d4; --accent-hover: #106ebe;
+            --border-color: rgba(0, 0, 0, 0.1); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(0, 120, 212, 0.2); --gradient-1: rgba(0, 120, 212, 0.1);
+            --gradient-2: rgba(0, 120, 212, 0.05);
+            --border-focus-color: var(--accent-color); /* Added for theme toggle consistency */
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-primary); background-image: radial-gradient(circle at 80% 20%, var(--gradient-1) 0%, transparent 25%), radial-gradient(circle at 20% 80%, var(--gradient-2) 0%, transparent 25%); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: all 0.3s ease; }
+        .container { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; min-height: calc(100vh - 40px); }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 20px; background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); transition: all 0.3s ease; }
+        .header:hover { box-shadow: 0 8px 32px var(--accent-glow); border: 1px solid rgba(0, 122, 204, 0.2); }
+        .header h1 { color: var(--text-primary); font-size: 28px; font-weight: 600; text-shadow: 0 0 10px var(--accent-glow); }
+        .header-actions { display: flex; gap: 15px; }
+        .nav-button { background: rgba(0, 122, 204, 0.7); color: white; border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .nav-button:hover { background: rgba(0, 122, 204, 0.9); box-shadow: 0 4px 12px rgba(0, 122, 204, 0.3); transform: translateY(-2px); }
+        .main-content { display: flex; flex-grow: 1; gap: 20px; }
+        .sidebar { width: 320px; background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); padding: 20px; transition: all 0.3s ease; height: fit-content; overflow-y: auto; max-height: calc(100vh - 150px); flex-shrink: 0; }
+        .sidebar:hover { box-shadow: 0 8px 32px var(--accent-glow); border: 1px solid rgba(0, 122, 204, 0.2); }
+        .sidebar h2 { color: var(--text-primary); font-size: 20px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+        .category-list { list-style: none; }
+        .category-list li { margin-bottom: 8px; transition: all 0.3s ease; transform-origin: left; }
+        .category-list li:hover { transform: translateX(5px); }
+        .category-list a { display: block; text-decoration: none; color: var(--text-secondary); padding: 10px 15px; border-radius: 8px; background: rgba(60, 60, 60, 0.5); transition: all 0.3s ease; border: 1px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        [data-theme="light"] .category-list a { background: rgba(240, 240, 240, 0.5); }
+        .category-list a:hover { background: rgba(0, 122, 204, 0.2); border: 1px solid rgba(0, 122, 204, 0.3); color: var(--text-primary); box-shadow: 0 4px 12px rgba(0, 122, 204, 0.2); }
+        .content { flex-grow: 1; background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); padding: 30px; transition: all 0.3s ease; animation: fadeIn 0.5s ease-in-out; }
+        .content:hover { box-shadow: 0 8px 32px var(--accent-glow); border: 1px solid rgba(0, 122, 204, 0.2); }
+        .content h1 { color: var(--text-primary); font-size: 24px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); text-shadow: 0 0 10px var(--accent-glow); }
+        .welcome-message { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 300px; text-align: center; }
+        .welcome-message p { font-size: 18px; color: var(--text-secondary); margin-top: 20px; max-width: 600px; line-height: 1.6; }
+        .kb-icon-large { width: 60px; height: 60px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; }
+        .kb-icon-large i { font-size: 48px; color: var(--accent-color); } /* Using FontAwesome */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Theme Toggle Styles (copied from tariff_content.html for consistency) */
+        .theme-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; }
+        .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; max-height: 300px; margin-bottom: 20px; }
+            .header { flex-direction: column; gap: 10px; align-items: flex-start;}
+            .header h1 { font-size: 24px; }
+            .header-actions { width: 100%; justify-content: flex-start; }
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
+</head>
+<body>
+    <div class="theme-toggle">
+        <div class="theme-toggle-button" id="theme-toggle">
+            <div class="theme-toggle-icon sun"></div>
+            <div class="theme-toggle-icon moon"></div>
+        </div>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h1>Тарифы</h1>
+            <div class="header-actions">
+                <a href="/dashboard" class="nav-button">Назад</a>
+                <!-- Add other relevant links if needed -->
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <h2>Доступные тарифы</h2>
+                {% if tariff_names %}
+                <ul class="category-list">
+                    {% for name in tariff_names %}
+                    <li><a href="/tariffs/{{ name }}">{{ name }}</a></li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p style="color: var(--text-secondary); font-style: italic;">Файлы тарифов не найдены.</p>
+                {% endif %}
+            </div>
+
+            <div class="content">
+                <h1>Обзор тарифов</h1>
+                <div class="welcome-message">
+                    <div class="kb-icon-large"><i class="fas fa-file-excel"></i></div>
+                    <p>Выберите нужный тарифный план из списка слева для просмотра деталей.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlElement = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+            htmlElement.setAttribute('data-theme', savedTheme);
+
+            if (themeToggle) { // Check if element exists
+                themeToggle.addEventListener('click', function() {
+                    const currentTheme = htmlElement.getAttribute('data-theme');
+                    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    htmlElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

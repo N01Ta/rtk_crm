@@ -1,0 +1,951 @@
+
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель Сегодняшний День</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet"/>
+    <style>
+        /* --- Base Styles (Combined & Refined) --- */
+        :root { /* Dark Theme Variables */
+            --bg-primary: #212529; --bg-secondary: #343a40; --bg-tertiary: #495057;
+            --text-primary: #f8f9fa; --text-secondary: #adb5bd; --text-placeholder: #6c757d;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #495057;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.2);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.3); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.3); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.3); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.3); --purple-color: #6f42c1; --purple-hover: #5a32a1; --purple-glow: rgba(111, 66, 193, 0.3);
+            --muted-color: #6c757d; --table-header-bg: rgba(73, 80, 87, 0.5);
+            --row-hover-bg: rgba(73, 80, 87, 0.3);
+            /* Status Colors - LOWERCASE */
+            --status-scheduled-bg: rgba(13, 202, 240, 0.15); --status-scheduled-text: #0dcaf0; --status-scheduled-border: #0dcaf0;
+            --status-active_naumen-bg: rgba(25, 135, 84, 0.15); --status-active_naumen-text: #198754; --status-active_naumen-border: #198754;
+            --status-active_justcall-bg: rgba(25, 135, 84, 0.15); --status-active_justcall-text: #198754; --status-active_justcall-border: #198754;
+            --status-active_resources-bg: rgba(25, 135, 84, 0.15); --status-active_resources-text: #198754; --status-active_resources-border: #198754;
+            --status-day_off-bg: rgba(108, 117, 125, 0.15); --status-day_off-text: #6c757d; --status-day_off-border: #6c757d;
+            --status-sick_leave-bg: rgba(255, 193, 7, 0.15); --status-sick_leave-text: #ffc107; --status-sick_leave-border: #ffc107;
+            --status-absent-bg: rgba(220, 53, 69, 0.15); --status-absent-text: #dc3545; --status-absent-border: #dc3545;
+            --status-worked-bg: rgba(108, 117, 125, 0.25); --status-worked-text: #adb5bd; --status-worked-border: #adb5bd;
+            /* Work Mode Colors - LOWERCASE for consistency in CSS var names, but values might be UPPERCASE in JS/HTML classes if needed */
+            --mode-autodistribution-color: var(--info-color);
+            --mode-naumen-color: var(--success-color);
+            --mode-justcall-color: var(--success-hover);
+            --mode-resources-color: var(--warning-color);
+        }
+        [data-theme="light"] { /* Light Theme Variables */
+            --bg-primary: #f8f9fa; --bg-secondary: #ffffff; --bg-tertiary: #e9ecef;
+            --text-primary: #212529; --text-secondary: #6c757d; --text-placeholder: #adb5bd;
+            --accent-color: #0d6efd; --accent-hover: #0b5ed7; --border-color: #dee2e6;
+            --border-focus-color: var(--accent-color); --shadow-color: rgba(0, 0, 0, 0.1);
+            --accent-glow: rgba(13, 110, 253, 0.2); --danger-color: #dc3545; --danger-hover: #c82333;
+            --danger-glow: rgba(220, 53, 69, 0.2); --success-color: #198754; --success-hover: #157347;
+            --success-glow: rgba(25, 135, 84, 0.2); --warning-color: #ffc107; --warning-hover: #e0a800;
+            --warning-glow: rgba(255, 193, 7, 0.2); --info-color: #0dcaf0; --info-hover: #0a9fb9;
+            --info-glow: rgba(13, 202, 240, 0.2); --purple-color: #6f42c1; --purple-hover: #5a32a1; --purple-glow: rgba(111, 66, 193, 0.2);
+            --muted-color: #6c757d; --table-header-bg: rgba(233, 236, 239, 0.7);
+            --row-hover-bg: rgba(233, 236, 239, 0.4);
+            /* Status Colors Light - LOWERCASE */
+            --status-scheduled-bg: rgba(13, 202, 240, 0.1); --status-scheduled-text: #0a9eb8; --status-scheduled-border: #0dcaf0;
+            --status-active_naumen-bg: rgba(25, 135, 84, 0.1); --status-active_naumen-text: #146c43; --status-active_naumen-border: #198754;
+            --status-active_justcall-bg: rgba(25, 135, 84, 0.1); --status-active_justcall-text: #146c43; --status-active_justcall-border: #198754;
+            --status-active_resources-bg: rgba(25, 135, 84, 0.1); --status-active_resources-text: #146c43; --status-active_resources-border: #198754;
+            --status-day_off-bg: rgba(108, 117, 125, 0.1); --status-day_off-text: #5a6268; --status-day_off-border: #6c757d;
+            --status-sick_leave-bg: rgba(255, 193, 7, 0.1); --status-sick_leave-text: #d9a800; --status-sick_leave-border: #ffc107;
+            --status-absent-bg: rgba(220, 53, 69, 0.1); --status-absent-text: #c82333; --status-absent-border: #dc3545;
+            --status-worked-bg: rgba(108, 117, 125, 0.2); --status-worked-text: #5a6268; --status-worked-border: #adb5bd;
+             /* Work Mode Colors Light - LOWERCASE for consistency */
+             --mode-autodistribution-color: #0a9fb9;
+             --mode-naumen-color: #146c43;
+             --mode-justcall-color: #115a38;
+             --mode-resources-color: #d9a800;
+        }
+        /* --- Base Element Styling --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding: 20px; transition: background-color 0.3s ease, color 0.3s ease; font-size: 14px; }
+        .container { max-width: 1600px; margin: 20px auto; padding: 0 15px; }
+        button, input, select, textarea { font-family: inherit; font-size: inherit; border: none; background: none; color: inherit; }
+        button { cursor: pointer; }
+        i { line-height: 1; vertical-align: middle; margin-right: 5px;}
+        h1, h2, h3 { font-weight: 600; color: var(--text-primary); }
+
+        /* --- Header & Actions --- */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); flex-wrap: wrap; gap: 15px; }
+        .header h1 { font-size: 22px; margin: 0; flex-shrink: 0;}
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+        .action-button { background: var(--accent-color); color: white; border: none; border-radius: 6px; padding: 8px 15px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.2); text-decoration: none; }
+        .action-button:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 3px 8px var(--accent-glow); }
+        .action-button:disabled { background-color: #555; cursor: not-allowed; opacity: 0.6; transform: none; box-shadow: none; }
+        .back-btn { background: var(--muted-color); } .back-btn:hover { background: #5a6268; }
+        .settings-btn { background: var(--info-color); } .settings-btn:hover { background: var(--info-hover); box-shadow: 0 3px 8px var(--info-glow);}
+        .bulk-action-btn { background: var(--warning-color); color: #333; } .bulk-action-btn:hover { background: var(--warning-hover); box-shadow: 0 3px 8px var(--warning-glow);}
+        .schedule-requests-btn { background: var(--purple-color); } .schedule-requests-btn:hover { background: var(--purple-hover); box-shadow: 0 3px 8px var(--purple-glow); }
+
+        /* Theme Toggle */
+        .theme-toggle-button { width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+        .theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+        .theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+        .theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+        [data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+        /* Filters Section */
+        .filters { display: flex; gap: 15px; flex-wrap: wrap; align-items: center; margin-bottom: 20px; background: var(--bg-secondary); padding: 12px 15px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .filter-group { display: flex; align-items: center; gap: 5px; }
+        .filter-group label { font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+        .filter-input, .filter-select { padding: 7px 10px; font-size: 14px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 5px; color: var(--text-primary); outline: none; transition: all 0.2s; height: 36px; }
+        .filter-input:focus, .filter-select:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .filter-input { min-width: 180px; }
+        .filter-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 10px; padding-right: 25px; min-width: 180px; cursor: pointer;}
+        [data-theme="light"] .filter-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .refresh-btn { background: var(--info-color); padding: 8px 12px; }
+        .refresh-btn:hover:not(:disabled) { background: var(--info-hover); box-shadow: 0 2px 6px var(--info-glow); }
+        .refresh-btn i.fa-spin { animation: spin 1.5s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Table Styles */
+        .table-container { overflow-x: auto; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-secondary); box-shadow: 0 4px 10px var(--shadow-color); }
+        table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-color); white-space: nowrap; font-size: 13px; vertical-align: middle; }
+        thead { position: sticky; top: 0; z-index: 10; }
+        th { background: var(--table-header-bg); color: var(--text-primary); font-weight: 600; }
+        tbody tr { transition: background-color 0.2s ease; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background-color: var(--row-hover-bg); }
+        td.fio-cell { font-weight: 500; }
+        td.schedule-cell { font-size: 12px; color: var(--text-secondary); }
+        .status-badge { font-size: 11px; font-weight: 500; padding: 4px 10px; border-radius: 12px; white-space: nowrap; border: 1px solid; display: inline-flex; align-items: center; gap: 5px; line-height: 1.2; }
+        /* LOWERCASE status classes */
+        .status-scheduled { background-color: var(--status-scheduled-bg); color: var(--status-scheduled-text); border-color: var(--status-scheduled-border); }
+        .status-active_naumen, .status-active_justcall, .status-active_resources { background-color: var(--status-active_naumen-bg); color: var(--status-active_naumen-text); border-color: var(--status-active_naumen-border); }
+        .status-day_off { background-color: var(--status-day_off-bg); color: var(--status-day_off-text); border-color: var(--status-day_off-border); opacity: 0.7; }
+        .status-sick_leave { background-color: var(--status-sick_leave-bg); color: var(--status-sick_leave-text); border-color: var(--status-sick_leave-border); }
+        .status-absent { background-color: var(--status-absent-bg); color: var(--status-absent-text); border-color: var(--status-absent-border); }
+        .status-worked { background-color: var(--status-worked-bg); color: var(--status-worked-text); border-color: var(--status-worked-border); }
+
+        /* Work Mode Select in Table - LOWERCASE for class names */
+        .work-mode-select { padding: 4px 8px; font-size: 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 5px; color: var(--text-primary); outline: none; transition: all 0.2s; height: 30px; min-width: 170px; appearance: none; -webkit-appearance: none; -moz-appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; background-size: 8px; padding-right: 20px; }
+        .work-mode-select:disabled { opacity: 0.6; cursor: not-allowed; }
+        [data-theme="light"] .work-mode-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .work-mode-select:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .work-mode-select.mode-autodistribution { border-left: 3px solid var(--mode-autodistribution-color); }
+        .work-mode-select.mode-naumen { border-left: 3px solid var(--mode-naumen-color); }
+        .work-mode-select.mode-justcall { border-left: 3px solid var(--mode-justcall-color); }
+        .work-mode-select.mode-resources { border-left: 3px solid var(--mode-resources-color); }
+        .loading-row td { text-align: center; padding: 30px; color: var(--text-secondary); font-style: italic; }
+
+        /* --- Modal Styles (Corrected & Complete) --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.7); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 1050; opacity: 0; transition: opacity 0.3s ease; padding: 15px; }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal { width: 100%; background: var(--bg-secondary); border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 10px 40px var(--shadow-color); transform: scale(0.98); opacity: 0; transition: transform 0.25s ease-out, opacity 0.25s ease-out; position: relative; display: flex; flex-direction: column; max-height: 90vh; overflow: hidden; /* Prevent modal scroll */ }
+        .modal-overlay.active .modal { transform: scale(1); opacity: 1; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+        .modal-title { font-size: 16px; font-weight: 600; margin: 0;}
+        .close-button { background: none; border: none; color: var(--text-secondary); font-size: 24px; cursor: pointer; transition: color 0.2s; line-height: 1; padding: 0 5px;}
+        .close-button:hover { color: var(--text-primary); }
+        .modal-body { padding: 20px; flex-grow: 1; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--muted-color) var(--bg-tertiary); }
+        .modal-body::-webkit-scrollbar { width: 8px; } .modal-body::-webkit-scrollbar-track { background: var(--bg-tertiary); border-radius: 4px;} .modal-body::-webkit-scrollbar-thumb { background-color: var(--muted-color); border-radius: 4px; border: 2px solid var(--bg-tertiary); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 15px 20px; border-top: 1px solid var(--border-color); background: var(--bg-tertiary); border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; flex-shrink: 0; }
+        [data-theme="light"] .modal-footer { background: #f1f3f5; }
+        .form-group { margin-bottom: 15px; } .form-group:last-child { margin-bottom: 0; }
+        .form-group label { display: block; margin-bottom: 5px; color: var(--text-secondary); font-size: 13px; font-weight: 500;}
+        .form-select, .form-input, .form-range, .form-textarea { width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 4px; font-size: 14px; color: var(--text-primary); outline: none; transition: all 0.2s; }
+        .form-textarea { min-height: 60px; resize: vertical; }
+        .form-select:focus, .form-input:focus, .form-range:focus, .form-textarea:focus { border-color: var(--border-focus-color); box-shadow: 0 0 0 2px var(--accent-glow); }
+        .form-select { appearance: none; -webkit-appearance: none; -moz-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23adb5bd' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 10px; padding-right: 30px; }
+        [data-theme="light"] .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%235a5c69' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E"); }
+        .form-range { height: 5px; padding: 0; cursor: pointer; }
+        .range-value { display: inline-block; margin-left: 10px; font-weight: 500; color: var(--text-primary); min-width: 30px; text-align: right;}
+        .modal-action-button { padding: 8px 16px; font-size: 14px; font-weight: 500; border-radius: 6px; }
+        .modal-submit-button { background: var(--accent-color); color: white; } .modal-submit-button:hover:not(:disabled) { background: var(--accent-hover); }
+        .modal-cancel-button { background: var(--muted-color); color: white;} .modal-cancel-button:hover:not(:disabled) { background: #5a6268; }
+
+        /* --- Schedule Requests Modal Styles --- */
+        #schedule-requests-modal .modal { max-width: 950px; }
+        .schedule-request-list { list-style: none; padding: 0; margin: 0; }
+        .schedule-request-item { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 15px; padding: 15px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; transition: all 0.3s ease; }
+        .request-info { flex: 1 1 300px; }
+        .request-info p { margin-bottom: 5px; font-size: 13px; line-height: 1.4; word-break: break-word; }
+        .request-info strong { font-weight: 500; color: var(--text-secondary); min-width: 100px; display: inline-block;}
+        .request-reason { flex: 1 1 100%; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-color); }
+        .request-reason strong { display: block; margin-bottom: 3px;}
+        .request-reason span { font-size: 13px; white-space: pre-wrap; }
+        .request-actions { flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; margin-left: auto; }
+        .request-actions .action-button { padding: 6px 12px; font-size: 12px; width: 100px; justify-content: center; }
+        .approve-request-btn { background-color: var(--success-color); } .approve-request-btn:hover:not(:disabled) { background-color: var(--success-hover); box-shadow: 0 2px 6px var(--success-glow); }
+        .reject-request-btn { background-color: var(--danger-color); } .reject-request-btn:hover:not(:disabled) { background-color: var(--danger-hover); box-shadow: 0 2px 6px var(--danger-glow); }
+        .no-requests-message { text-align: center; color: var(--text-secondary); padding: 30px; }
+
+        /* Confirmation Sub-Modal/Section Styles */
+        .process-confirmation { margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.1); border-radius: 6px; border: 1px solid var(--border-color); }
+        [data-theme="light"] .process-confirmation { background: rgba(0,0,0,0.03); }
+        .process-confirmation p { margin-bottom: 10px; font-size: 14px; }
+        .process-confirmation p strong { color: var(--accent-color); }
+        .process-confirmation .form-group label { font-size: 12px; }
+        .process-confirmation .form-textarea { min-height: 50px; font-size: 13px; }
+        .checkbox-label { display: flex; align-items: center; font-size: 13px; color: var(--text-secondary); cursor: pointer; margin-top: 10px; }
+        .checkbox-label input { width: 14px; height: 14px; margin-right: 8px; accent-color: var(--accent-color); flex-shrink: 0;}
+        .confirmation-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+        .confirm-process-btn { /* Use base .action-button */ }
+        .cancel-process-btn { background: var(--muted-color); }
+
+        /* Specific Modal Sizes */
+        #settings-modal .modal { max-width: 550px; }
+        #bulk-action-modal .modal { max-width: 500px; }
+        #schedule-requests-modal .modal { max-width: 950px; }
+        #tomorrow-schedule-modal .modal { max-width: 800px; } /* New Modal Size */
+
+        /* Toast Notifications */
+        .toast-notification { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background-color: var(--success-color); color: white; padding: 12px 20px; border-radius: 6px; z-index: 1100; font-size: 14px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); opacity: 0; transition: opacity 0.3s ease, bottom 0.3s ease; white-space: pre-wrap; text-align: center; max-width: 90%; }
+        .toast-notification.error { background-color: var(--danger-color); }
+        .toast-notification.success { background-color: var(--success-color); }
+        .toast-notification.show { opacity: 1; bottom: 30px; }
+
+        /* Responsive */
+        @media (max-width: 1200px) { .container { max-width: 100%; } }
+        @media (max-width: 992px) {
+            .header { flex-direction: column; align-items: stretch; }
+            .header-actions { width: 100%; justify-content: space-between; margin-top: 15px; margin-left: 0; }
+            .filters { flex-direction: column; align-items: stretch; }
+            .filter-input, .filter-select { width: 100%; min-width: 0; }
+            .refresh-btn, #show-tomorrow-schedule-btn { margin-left: 0; margin-top: 10px; width: 100%; justify-content: center;}
+            .table-container { margin-top: 15px;}
+        }
+        @media (max-width: 576px) {
+            body { padding: 10px; }
+            .container { padding: 0 10px;}
+            .header h1 { font-size: 18px; text-align: center; margin-bottom: 10px;}
+            .header-actions { flex-direction: column; gap: 8px; align-items: stretch;}
+            .action-button { width: 100%; text-align: center; justify-content: center;}
+            th, td { padding: 8px 6px; font-size: 12px; }
+            .status-badge { padding: 3px 8px; font-size: 10px; }
+            .work-mode-select { height: 28px; font-size: 11px; min-width: 150px;}
+            .modal { max-width: 95vw !important; }
+            .schedule-request-item { flex-direction: column; align-items: stretch; }
+            .request-actions { margin-left: 0; margin-top: 10px; flex-direction: row; justify-content: flex-end; }
+            .request-actions .action-button { width: auto; }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-sun"></i>Сегодняшний День</h1>
+            <div class="header-actions">
+                 <button class="action-button schedule-requests-btn" id="open-schedule-requests-btn"><i class="fas fa-calendar-alt"></i> Заявки на график</button>
+                 <button class="action-button settings-btn" id="open-settings-modal-btn"><i class="fas fa-cog"></i> Настройки Автораспределения</button>
+                 <button class="action-button bulk-action-btn" id="open-bulk-action-modal-btn"><i class="fas fa-users-cog"></i> Задать Режим Всем</button>
+                 <a href="/admin/dashboard" class="action-button back-btn"><i class="fas fa-arrow-left"></i> Назад</a>
+                 <div class="theme-toggle-button" id="theme-toggle">
+                     <div class="theme-toggle-icon sun"></div>
+                     <div class="theme-toggle-icon moon"></div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group"><label for="filter-fio"><i class="fas fa-user"></i> ФИО:</label><input type="search" id="filter-fio" class="filter-input" placeholder="Поиск..."></div>
+            <div class="filter-group"><label for="filter-status"><i class="fas fa-tasks"></i> Статус:</label><select id="filter-status" class="filter-select"><option value="">Все статусы</option>{% for option in status_enum_options %}<option value="{{ option.value }}">{{ option.text }}</option>{% endfor %}</select></div>
+            <div class="filter-group"><label for="filter-work-mode"><i class="fas fa-laptop-code"></i> Режим:</label><select id="filter-work-mode" class="filter-select"><option value="">Все режимы</option>{% for option in work_mode_enum_options %}<option value="{{ option.value }}">{{ option.text }}</option>{% endfor %}</select></div>
+            <div class="filter-group"><label for="sort-select"><i class="fas fa-sort-amount-down"></i> Сортировка:</label><select id="sort-select" class="filter-select">{% for option in sort_options %}<option value="{{ option.value }}" {% if option.value == 'fio_asc' %}selected{% endif %}>{{ option.text }}</option>{% endfor %}</select></div>
+            <button class="action-button refresh-btn" id="refresh-data-btn"><i class="fas fa-sync-alt"></i> Обновить</button>
+            <button class="action-button" id="show-tomorrow-schedule-btn" style="background-color: var(--purple-color);"><i class="fas fa-calendar-day"></i> График на Завтра</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table id="users-table">
+                <thead>
+                    <tr>
+                        <th>ФИО</th>
+                        <th>Команда</th>
+                        <th>График сегодня</th>
+                        <th>Часы(отр)/Рейтинг</th>
+                        <th>Текущий статус</th>
+                        <th>Режим работы</th>
+                        <th>Назначенная УЗ</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <!-- Данные будут загружены JS -->
+                    <tr class="loading-row"><td colspan="7"><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal">
+            <form id="settings-form">
+                 <div class="modal-header"><h3 class="modal-title"><i class="fas fa-cogs"></i> Настройки Автораспределения</h3><button type="button" class="close-button" data-modal-id="settings-modal">×</button></div>
+                 <div class="modal-body">
+                     <div class="form-group"><label for="setting-priority">Приоритетная система для "топчиков":</label><select id="setting-priority" class="form-select" required>{% for option in autodistribution_priority_options %}<option value="{{ option.value }}">{{ option.text }}</option>{% endfor %}</select><small style="display: block; margin-top: 4px; color: var(--text-secondary);">Эта система будет предлагаться в первую очередь пользователям из % топчиков.</small></div>
+                     <div class="form-group"><label for="setting-top-percent">Процент "топчиков": <span class="range-value" id="top-percent-value"></span>%</label><input type="range" id="setting-top-percent" class="form-range" min="0" max="100" step="1" required><small style="display: block; margin-top: 4px; color: var(--text-secondary);">Какой % лучших пользователей (по полю "Топ" из ЛК) считать топчиками.</small></div>
+                 </div>
+                 <div class="modal-footer"><button type="button" class="action-button modal-cancel-button" data-modal-id="settings-modal">Отмена</button><button type="submit" class="action-button modal-submit-button">Сохранить Настройки</button></div>
+             </form>
+        </div>
+    </div>
+
+    <!-- Bulk Action Modal -->
+    <div class="modal-overlay" id="bulk-action-modal">
+        <div class="modal">
+             <form id="bulk-action-form">
+                 <div class="modal-header"><h3 class="modal-title"><i class="fas fa-users-cog"></i> Задать Режим Работы Всем</h3><button type="button" class="close-button" data-modal-id="bulk-action-modal">×</button></div>
+                 <div class="modal-body">
+                      <p>Выберите режим работы, который будет применен ко <strong>всем агентам</strong> вашей команды.</p>
+                      <div class="form-group"><label for="bulk-work-mode">Новый режим работы:</label><select id="bulk-work-mode" class="form-select" required>{% for option in work_mode_enum_options %}<option value="{{ option.value }}">{{ option.text }}</option>{% endfor %}</select></div>
+                 </div>
+                 <div class="modal-footer"><button type="button" class="action-button modal-cancel-button" data-modal-id="bulk-action-modal">Отмена</button><button type="submit" class="action-button modal-submit-button" style="background-color: var(--warning-color); color: #333;">Применить ко Всем</button></div>
+             </form>
+        </div>
+    </div>
+
+    <!-- Schedule Requests Modal -->
+    <div class="modal-overlay" id="schedule-requests-modal">
+         <div class="modal">
+               <div class="modal-header">
+                   <h3 class="modal-title"><i class="fas fa-calendar-check"></i> Заявки на Изменение Графика (На завтра)</h3>
+                   <button type="button" class="close-button" data-modal-id="schedule-requests-modal">×</button>
+               </div>
+               <div class="modal-body">
+                   <div id="schedule-requests-list">
+                       <p class="no-requests-message"><i class="fas fa-spinner fa-spin"></i> Загрузка заявок...</p>
+                   </div>
+                   <div id="process-request-confirmation" class="process-confirmation" style="display: none;">
+                       <h4>Подтверждение обработки</h4>
+                       <p>Обработка заявки для <strong><span id="confirm-user-fio"></span></strong> на <strong id="confirm-request-date"></strong>.</p>
+                       <input type="hidden" id="confirm-request-id">
+                       <input type="hidden" id="confirm-decision">
+                       <!-- Hidden fields for request type and times, to pass to processing -->
+                       <input type="hidden" id="confirm-request-type-internal"> <!-- e.g. time_change, day_off, sick_leave -->
+                       <input type="hidden" id="confirm-request-start-time-internal">
+                       <input type="hidden" id="confirm-request-end-time-internal">
+
+
+                       <div class="form-group">
+                           <label for="confirm-admin-notes">Комментарий администратора (необязательно):</label>
+                           <textarea id="confirm-admin-notes" class="form-textarea" rows="2" placeholder="Ваш комментарий..."></textarea>
+                       </div>
+                       <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="confirm-block-resubmit">
+                                Запретить пользователю подавать новые заявки на эту дату?
+                            </label>
+                       </div>
+                       <div class="confirmation-buttons">
+                           <button type="button" class="action-button cancel-process-btn modal-action-button" id="cancel-process-action">Отмена</button>
+                           <button type="button" class="action-button confirm-process-btn modal-action-button" id="confirm-process-action">Подтвердить</button>
+                       </div>
+                   </div>
+               </div>
+               <div class="modal-footer">
+                   <button type="button" class="action-button modal-cancel-button" data-modal-id="schedule-requests-modal">Закрыть</button>
+               </div>
+           </div>
+    </div>
+
+    <!-- Tomorrow's Schedule Modal -->
+    <div class="modal-overlay" id="tomorrow-schedule-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fas fa-calendar-day"></i> График на Завтра (<span id="tomorrow-date-span"></span>)</h3>
+                <button type="button" class="close-button" data-modal-id="tomorrow-schedule-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container" style="max-height: 60vh; overflow-y: auto;">
+                    <table id="tomorrow-schedule-table" style="min-width: auto;">
+                        <thead>
+                            <tr>
+                                <th>ФИО</th>
+                                <th>График на завтра</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tomorrow-schedule-tbody">
+                            <tr><td colspan="2" style="text-align: center; padding: 20px; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Загрузка...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="action-button modal-cancel-button" data-modal-id="tomorrow-schedule-modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Theme Toggle ---
+            try {
+                const themeToggle = document.getElementById('theme-toggle');
+                const htmlElement = document.documentElement;
+                const savedTheme = localStorage.getItem('theme') || 'dark';
+                htmlElement.setAttribute('data-theme', savedTheme);
+                themeToggle.addEventListener('click', () => {
+                    const newTheme = htmlElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    htmlElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            } catch (e) { console.error("Error initializing theme toggle:", e); }
+
+            // --- Initial Data ---
+            let usersData = [];
+
+            const teamSettings = {{ team_settings | default({}) | tojson | safe }};
+            const workModeEnumOptions = {{ work_mode_enum_options | default([]) | tojson | safe }};
+            const statusEnumOptions = {{ status_enum_options | default([]) | tojson | safe }};
+            const sortOptions = {{ sort_options | default([]) | tojson | safe }};
+            const userDailyStatusDisplayMap = {{ USER_DAILY_STATUS_DISPLAY_MAP_RU_JSON | safe }};
+
+            // --- DOM Elements ---
+            const usersTbody = document.getElementById('users-tbody');
+            const filterFioInput = document.getElementById('filter-fio');
+            const filterStatusSelect = document.getElementById('filter-status');
+            const filterWorkModeSelect = document.getElementById('filter-work-mode');
+            const sortSelect = document.getElementById('sort-select');
+            const refreshDataBtn = document.getElementById('refresh-data-btn');
+            const openSettingsModalBtn = document.getElementById('open-settings-modal-btn');
+            const openBulkActionModalBtn = document.getElementById('open-bulk-action-modal-btn');
+            const openScheduleRequestsBtn = document.getElementById('open-schedule-requests-btn');
+            const settingsModal = document.getElementById('settings-modal');
+            const settingsForm = document.getElementById('settings-form');
+            const settingPrioritySelect = document.getElementById('setting-priority');
+            const settingTopPercentRange = document.getElementById('setting-top-percent');
+            const topPercentValueSpan = document.getElementById('top-percent-value');
+            const bulkActionModal = document.getElementById('bulk-action-modal');
+            const bulkActionForm = document.getElementById('bulk-action-form');
+            const bulkWorkModeSelect = document.getElementById('bulk-work-mode');
+            const scheduleRequestsModal = document.getElementById('schedule-requests-modal');
+            const scheduleRequestsListDiv = document.getElementById('schedule-requests-list');
+            const processConfirmationDiv = document.getElementById('process-request-confirmation');
+            const confirmUserFioSpan = document.getElementById('confirm-user-fio');
+            const confirmRequestDateSpan = document.getElementById('confirm-request-date');
+            const confirmRequestIdInput = document.getElementById('confirm-request-id');
+            const confirmDecisionInput = document.getElementById('confirm-decision');
+            const confirmAdminNotesTextarea = document.getElementById('confirm-admin-notes');
+            const confirmBlockResubmitCheckbox = document.getElementById('confirm-block-resubmit');
+            const confirmProcessBtn = document.getElementById('confirm-process-action');
+            const cancelProcessBtn = document.getElementById('cancel-process-action');
+            const confirmRequestTypeInternal = document.getElementById('confirm-request-type-internal');
+            const confirmRequestStartTimeInternal = document.getElementById('confirm-request-start-time-internal');
+            const confirmRequestEndTimeInternal = document.getElementById('confirm-request-end-time-internal');
+
+
+            // New elements for Tomorrow's Schedule
+            const showTomorrowScheduleBtn = document.getElementById('show-tomorrow-schedule-btn');
+            const tomorrowScheduleModal = document.getElementById('tomorrow-schedule-modal');
+            const tomorrowDateSpan = document.getElementById('tomorrow-date-span');
+            const tomorrowScheduleTbody = document.getElementById('tomorrow-schedule-tbody');
+
+
+            // --- State ---
+            let currentFilters = { fio: '', status: '', work_mode: '' };
+            let currentSort = sortSelect ? sortSelect.value : 'fio_asc';
+            let isRefreshing = false;
+            let isFetchingTomorrowSchedule = false;
+            let scheduleRequestsCache = [];
+
+            // --- Utility Functions ---
+            const openModal = (modalId) => { const el = document.getElementById(modalId); if(el) el.classList.add('active'); };
+            const closeModal = (modalId) => {
+                const el = document.getElementById(modalId);
+                if(el) el.classList.remove('active');
+                if (modalId === 'schedule-requests-modal' && processConfirmationDiv) {
+                    processConfirmationDiv.style.display = 'none';
+                }
+            };
+            const showToast = (message, isError = false) => {
+                 const toastId = `toast-${Date.now()}`;
+                 const toastElement = document.createElement('div');
+                 toastElement.id = toastId;
+                 toastElement.className = `toast-notification ${isError ? 'error' : 'success'}`;
+                 toastElement.innerHTML = message.replace(/\n/g, '<br>');
+                 document.body.appendChild(toastElement);
+                 requestAnimationFrame(() => { toastElement.classList.add('show'); });
+                 setTimeout(() => {
+                     toastElement.classList.remove('show');
+                     setTimeout(() => { if (toastElement.parentNode) toastElement.parentNode.removeChild(toastElement); }, 300);
+                 }, isError ? 5000 : 3000);
+            };
+            const escapeHTML = (str) => { const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; };
+            const formatDateLocale = (dateStr) => {
+                 if (!dateStr) return 'N/A';
+                 try { return new Date(dateStr).toLocaleDateString('ru-RU'); }
+                 catch { return dateStr; }
+            };
+
+            // --- API Helper ---
+             async function apiRequest(url, method = 'GET', body = null) {
+                 const options = { method, headers: { 'Content-Type': 'application/json' } };
+                 if (body && method !== 'GET') { options.body = JSON.stringify(body); }
+                 try {
+                     const response = await fetch(url, options);
+                     const contentType = response.headers.get("content-type");
+                     let data;
+                     if (contentType && contentType.indexOf("application/json") !== -1) { data = await response.json(); }
+                     else {
+                         const textData = await response.text();
+                         if (!response.ok) throw new Error(textData || `Server returned status ${response.status}`);
+                         return { success: true, message: textData };
+                     }
+                     if (!response.ok) { throw new Error(data.detail || JSON.stringify(data) || `Ошибка ${response.status}`); }
+                     return data;
+                 } catch (error) { console.error(`API Error (${method} ${url}):`, error); showToast(`Ошибка сети: ${error.message}`, true); throw error; }
+             }
+
+             // --- Rendering Functions ---
+             function renderUserTable(users) {
+                 if (!usersTbody) { console.error("usersTbody not found!"); return; }
+                 usersTbody.innerHTML = '';
+                 if (!users || users.length === 0) {
+                     usersTbody.innerHTML = `<tr class="loading-row"><td colspan="7">Агенты не найдены по заданным фильтрам.</td></tr>`;
+                     return;
+                 }
+                 const fragment = document.createDocumentFragment();
+                 users.forEach(user => {
+                     try {
+                         const row = document.createElement('tr'); row.dataset.userId = user.id;
+
+                         let scheduleText = '---';
+                         if (user.today_schedule_start && user.today_schedule_end && user.today_schedule_total) {
+                             scheduleText = `${user.today_schedule_start} - ${user.today_schedule_end} (${user.today_schedule_total}ч)`;
+                         } else if (user.today_schedule_start) { // Если есть только начало (может быть "ВЫХ", "БОЛ")
+                             scheduleText = user.today_schedule_start;
+                         } else if (user.current_status === 'day_off' || user.current_status === 'sick_leave' || user.current_status === 'absent') {
+                             scheduleText = userDailyStatusDisplayMap[user.current_status] || user.current_status;
+                         }
+
+
+                         const statusValueFromAPI = user.current_status;
+                         const statusDisplayText = userDailyStatusDisplayMap[statusValueFromAPI] || statusValueFromAPI || '?';
+                         const statusClassValue = String(statusValueFromAPI).toLowerCase();
+
+                         const accountText = user.assigned_account_login ? `${escapeHTML(user.assigned_account_login)} (${user.assigned_account_type === 'naumen' ? 'N' : 'J'})` : '---';
+                         const hoursRateText = `${user.now_hours || '0'}ч / ${user.rate || '0'}`;
+
+                         const workModeSelect = document.createElement('select');
+                         workModeSelect.className = `work-mode-select mode-${String(user.work_mode_override).toLowerCase()}`;
+                         workModeSelect.dataset.userId = user.id;
+                         workModeEnumOptions.forEach(opt => {
+                             const option = new Option(opt.text, opt.value);
+                             if (opt.value === user.work_mode_override) { option.selected = true; }
+                             workModeSelect.appendChild(option);
+                         });
+                         workModeSelect.addEventListener('change', handleWorkModeChange);
+
+                         row.innerHTML = `
+                             <td class="fio-cell">${escapeHTML(user.fio)}</td>
+                             <td>${escapeHTML(user.team_name)}</td>
+                             <td class="schedule-cell">${scheduleText}</td>
+                             <td>${hoursRateText}</td>
+                             <td><span class="status-badge status-${statusClassValue}">${statusDisplayText}</span></td>
+                             <td></td>
+                             <td>${accountText}</td>
+                         `;
+                         row.children[5].appendChild(workModeSelect);
+                         fragment.appendChild(row);
+                     } catch(rowError) { console.error("Error rendering row for user:", user, rowError); }
+                 });
+                 usersTbody.appendChild(fragment);
+             }
+
+            function renderScheduleRequests(requests) {
+                if (!scheduleRequestsListDiv || !processConfirmationDiv) return;
+                scheduleRequestsListDiv.innerHTML = ''; processConfirmationDiv.style.display = 'none';
+                if (!requests || requests.length === 0) { scheduleRequestsListDiv.innerHTML = '<p class="no-requests-message">Нет ожидающих заявок на завтра.</p>'; return; }
+
+                const list = document.createElement('div'); list.className = 'schedule-request-list';
+                requests.forEach(req => {
+                    const item = document.createElement('div'); item.className = 'schedule-request-item';
+                    item.dataset.requestId = req.id;
+                    item.dataset.userFio = req.user_fio;
+                    item.dataset.requestDate = req.request_date;
+                    // Сохраняем время и тип для передачи в обработчик
+                    item.dataset.requestedStartTime = req.requested_start_time || "";
+                    item.dataset.requestedEndTime = req.requested_end_time || "";
+
+                    let requestedTimeText = "Запрос на изменение (см. причину)";
+                    if (req.requested_start_time && req.requested_end_time) {
+                        requestedTimeText = `Запрошенное время: ${escapeHTML(req.requested_start_time)} - ${escapeHTML(req.requested_end_time)}`;
+                    } else if (req.reason && req.reason.toLowerCase().includes('[day_off]')) {
+                        requestedTimeText = "Запрос: Выходной";
+                        item.dataset.requestTypeInternal = 'day_off';
+                    } else if (req.reason && req.reason.toLowerCase().includes('[sick_leave]')) {
+                        requestedTimeText = "Запрос: Больничный";
+                        item.dataset.requestTypeInternal = 'sick_leave';
+                    } else {
+                        // Если время не указано, но и тип не ясен из причины, оставляем общее
+                        item.dataset.requestTypeInternal = 'unknown'; // Или time_change если это дефолт
+                    }
+                    if (!item.dataset.requestTypeInternal && req.requested_start_time && req.requested_end_time) {
+                         item.dataset.requestTypeInternal = 'time_change';
+                    }
+
+
+                    item.innerHTML = `
+                        <div class="request-info">
+                            <p><strong>Пользователь:</strong> ${escapeHTML(req.user_fio)}</p>
+                            <p><strong>Дата:</strong> ${formatDateLocale(req.request_date)} (Завтра)</p>
+                            <p><strong>${requestedTimeText}</strong></p>
+                            <p><strong>Подано:</strong> ${new Date(req.created_at).toLocaleString('ru-RU')}</p>
+                        </div>
+                        <div class="request-actions">
+                            <button class="action-button approve-request-btn" data-decision="APPROVED">Принять</button>
+                            <button class="action-button reject-request-btn" data-decision="REJECTED">Отклонить</button>
+                        </div>
+                        <div class="request-reason">
+                            <strong>Причина:</strong> <span>${escapeHTML(req.reason.replace(/\[DAY_OFF\]\s*|\[SICK_LEAVE\]\s*/i, ''))}</span>
+                        </div>
+                    `;
+                    list.appendChild(item);
+                });
+                scheduleRequestsListDiv.appendChild(list);
+                list.querySelectorAll('.approve-request-btn, .reject-request-btn').forEach(button => button.addEventListener('click', handleProcessRequestClick));
+            }
+
+
+            function renderTomorrowScheduleTable(scheduleData) {
+                if (!tomorrowScheduleTbody) return;
+                tomorrowScheduleTbody.innerHTML = '';
+                if (!scheduleData || scheduleData.length === 0) {
+                    tomorrowScheduleTbody.innerHTML = `<tr><td colspan="2" style="text-align: center; padding: 20px; color: var(--text-secondary);">Нет запланированных смен на завтра.</td></tr>`;
+                    return;
+                }
+                const fragment = document.createDocumentFragment();
+                scheduleData.forEach(item => {
+                    const row = document.createElement('tr');
+                    let scheduleText = '---';
+                    if (item.tomorrow_schedule_start && item.tomorrow_schedule_end && item.tomorrow_schedule_total) {
+                        scheduleText = `${item.tomorrow_schedule_start} - ${item.tomorrow_schedule_end} (${item.tomorrow_schedule_total}ч)`;
+                    } else if (item.tomorrow_schedule_start) { // Если есть только начало (может быть "ВЫХ", "БОЛ")
+                        scheduleText = item.tomorrow_schedule_start; // API должен вернуть "ВЫХ" или "БОЛ" в start, если это так
+                    }
+                    row.innerHTML = `
+                        <td>${escapeHTML(item.fio)}</td>
+                        <td>${scheduleText}</td>
+                    `;
+                    fragment.appendChild(row);
+                });
+                tomorrowScheduleTbody.appendChild(fragment);
+            }
+
+
+            // --- Event Handlers ---
+            async function fetchDataAndRender() {
+                if (isRefreshing || !refreshDataBtn || !usersTbody) return;
+                isRefreshing = true;
+                refreshDataBtn.disabled = true;
+                refreshDataBtn.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Обновление...';
+                usersTbody.innerHTML = `<tr class="loading-row"><td colspan="7"><i class="fas fa-spinner fa-spin"></i> Загрузка данных...</td></tr>`;
+
+                const params = new URLSearchParams();
+                if (currentFilters.fio) params.append('fio', currentFilters.fio);
+                if (currentFilters.status) params.append('status', currentFilters.status);
+                if (currentFilters.work_mode) params.append('work_mode', currentFilters.work_mode);
+                params.append('sort', currentSort);
+
+                try {
+                    const fetchedUsers = await apiRequest(`/api/admin/today/statuses?${params.toString()}`);
+                    usersData = fetchedUsers;
+                    renderUserTable(usersData);
+                }
+                catch (error) {
+                    usersTbody.innerHTML = `<tr class="loading-row"><td colspan="7">Ошибка загрузки данных. Попробуйте обновить.</td></tr>`;
+                }
+                finally {
+                    isRefreshing = false;
+                    refreshDataBtn.disabled = false;
+                    refreshDataBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Обновить';
+                }
+            }
+
+            function handleFilterChange() {
+                if(filterFioInput) currentFilters.fio = filterFioInput.value.trim();
+                if(filterStatusSelect) currentFilters.status = filterStatusSelect.value;
+                if(filterWorkModeSelect) currentFilters.work_mode = filterWorkModeSelect.value;
+                if(sortSelect) currentSort = sortSelect.value;
+                fetchDataAndRender();
+            }
+
+            async function handleWorkModeChange(event) {
+                const selectElement = event.target;
+                const userId = selectElement.dataset.userId;
+                const newMode = selectElement.value;
+                const userInData = usersData.find(u => u.id == userId);
+                const originalMode = userInData ? userInData.work_mode_override : null;
+
+                selectElement.className = `work-mode-select mode-${String(newMode).toLowerCase()}`;
+
+                if (!userId || !newMode || newMode === originalMode) { return; }
+                selectElement.disabled = true;
+                try {
+                    const result = await apiRequest(`/api/admin/today/user/${userId}/work_mode`, 'PUT', { work_mode_override: newMode });
+                    showToast(result.message || `Режим для пользователя ${userId} обновлен.`);
+                    if(userInData){ userInData.work_mode_override = newMode; }
+                }
+                catch (error) {
+                    selectElement.value = originalMode || '';
+                    selectElement.className = `work-mode-select mode-${(originalMode || 'UNKNOWN').toLowerCase()}`;
+                }
+                finally { selectElement.disabled = false; }
+            }
+
+            function openSettings() {
+                if(!settingPrioritySelect || !settingTopPercentRange || !topPercentValueSpan) return;
+                settingPrioritySelect.value = teamSettings.autodistribution_priority || workModeEnumOptions[0]?.value;
+                settingTopPercentRange.value = teamSettings.autodistribution_top_percent || 10;
+                topPercentValueSpan.textContent = settingTopPercentRange.value;
+                openModal('settings-modal');
+            }
+            async function handleSaveSettings(event) {
+                event.preventDefault();
+                if(!settingsForm || !settingPrioritySelect || !settingTopPercentRange) return;
+                const newSettings = {
+                    autodistribution_priority: settingPrioritySelect.value,
+                    autodistribution_top_percent: parseInt(settingTopPercentRange.value, 10)
+                };
+                const btn = settingsForm.querySelector('button[type="submit"]'); if(!btn) return;
+                btn.disabled = true; btn.textContent = "Сохранение...";
+                try {
+                    const result = await apiRequest('/api/admin/today/team/autodistribution_settings', 'PUT', newSettings);
+                    teamSettings.autodistribution_priority = newSettings.autodistribution_priority;
+                    teamSettings.autodistribution_top_percent = newSettings.autodistribution_top_percent;
+                    showToast(result.message || "Настройки сохранены.");
+                    closeModal('settings-modal');
+                } catch (error) { /* Handled by apiRequest */ }
+                finally { btn.disabled = false; btn.textContent = "Сохранить Настройки"; }
+            }
+            function openBulkAction() {
+                if(!bulkWorkModeSelect || !workModeEnumOptions) return;
+                bulkWorkModeSelect.value = workModeEnumOptions.find(o => o.value === 'AUTODISTRIBUTION')?.value || workModeEnumOptions[0]?.value;
+                openModal('bulk-action-modal');
+            }
+            async function handleBulkAction(event) {
+                event.preventDefault();
+                if(!bulkActionForm || !bulkWorkModeSelect || !workModeEnumOptions) return;
+                const newMode = bulkWorkModeSelect.value;
+                if (!newMode) { showToast("Выберите режим работы.", true); return; }
+                const modeText = workModeEnumOptions.find(o=>o.value===newMode)?.text || newMode;
+                if (!confirm(`Вы уверены, что хотите установить режим "${modeText}" для ВСЕХ агентов этой команды?`)) return;
+                const btn = bulkActionForm.querySelector('button[type="submit"]'); if(!btn) return;
+                btn.disabled = true; btn.textContent = "Применение...";
+                try {
+                    const result = await apiRequest('/api/admin/today/team/bulk_work_mode', 'PUT', { work_mode_override: newMode });
+                    showToast(result.message || "Режим работы обновлен для команды.");
+                    closeModal('bulk-action-modal');
+                    fetchDataAndRender();
+                } catch (error) { /* Handled by apiRequest */ }
+                finally { btn.disabled = false; btn.textContent = "Применить ко Всем"; }
+            }
+
+            // --- Schedule Request Handlers ---
+             async function loadAndShowScheduleRequests() {
+                 if (!scheduleRequestsListDiv || !processConfirmationDiv) return;
+                 scheduleRequestsListDiv.innerHTML = '<p class="no-requests-message"><i class="fas fa-spinner fa-spin"></i> Загрузка заявок...</p>';
+                 processConfirmationDiv.style.display = 'none';
+                 openModal('schedule-requests-modal');
+                 try {
+                     const requests = await apiRequest('/api/admin/schedule_change_requests?status=pending');
+                     scheduleRequestsCache = requests; // assuming API returns an array
+                     renderScheduleRequests(requests);
+                 }
+                 catch (error) {
+                     scheduleRequestsListDiv.innerHTML = '<p class="no-requests-message" style="color: var(--danger-color);">Ошибка загрузки заявок.</p>';
+                 }
+             }
+            function handleProcessRequestClick(event) {
+                const button = event.currentTarget;
+                const itemDiv = button.closest('.schedule-request-item'); if (!itemDiv) return;
+                const requestId = itemDiv.dataset.requestId;
+                const decision = button.dataset.decision;
+                const userFio = itemDiv.dataset.userFio;
+                const requestDate = itemDiv.dataset.requestDate;
+
+                // Получаем сохраненные данные из data-атрибутов элемента списка
+                const requestType = itemDiv.dataset.requestTypeInternal || 'unknown'; // 'time_change', 'day_off', 'sick_leave'
+                const requestedStartTime = itemDiv.dataset.requestedStartTime || null;
+                const requestedEndTime = itemDiv.dataset.requestedEndTime || null;
+
+                if (!requestId || !decision || !userFio || !requestDate) {
+                    console.error("Missing data on request item:", itemDiv.dataset); return;
+                }
+                openProcessConfirmationModal(requestId, decision, userFio, requestDate, requestType, requestedStartTime, requestedEndTime);
+            }
+            function openProcessConfirmationModal(requestId, decision, userFio, requestDate, requestType, startTime, endTime) {
+                if (!confirmUserFioSpan || !confirmRequestDateSpan || !confirmRequestIdInput || !confirmDecisionInput ||
+                    !confirmAdminNotesTextarea || !confirmBlockResubmitCheckbox || !confirmProcessBtn || !processConfirmationDiv ||
+                    !confirmRequestTypeInternal || !confirmRequestStartTimeInternal || !confirmRequestEndTimeInternal) return;
+
+                confirmUserFioSpan.textContent = escapeHTML(userFio);
+                confirmRequestDateSpan.textContent = formatDateLocale(requestDate);
+                confirmRequestIdInput.value = requestId;
+                confirmDecisionInput.value = decision; // 'APPROVED' or 'REJECTED'
+
+                // Сохраняем детали запроса для отправки на бэкенд
+                confirmRequestTypeInternal.value = requestType;
+                confirmRequestStartTimeInternal.value = startTime || ""; // Ensure string for hidden input
+                confirmRequestEndTimeInternal.value = endTime || "";   // Ensure string for hidden input
+
+                confirmAdminNotesTextarea.value = '';
+                confirmBlockResubmitCheckbox.checked = false;
+                confirmProcessBtn.textContent = decision === 'APPROVED' ? 'Подтвердить Принятие' : 'Подтвердить Отклонение';
+                confirmProcessBtn.style.backgroundColor = decision === 'APPROVED' ? 'var(--success-color)' : 'var(--danger-color)';
+                processConfirmationDiv.style.display = 'block';
+                processConfirmationDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            function closeProcessConfirmationModal() {
+                if (processConfirmationDiv) processConfirmationDiv.style.display = 'none';
+            }
+            async function handleConfirmProcessAction() {
+                if (!confirmRequestIdInput || !confirmDecisionInput || !confirmAdminNotesTextarea ||
+                    !confirmBlockResubmitCheckbox || !confirmProcessBtn || !cancelProcessBtn ||
+                    !confirmRequestTypeInternal || !confirmRequestStartTimeInternal || !confirmRequestEndTimeInternal
+                ) return;
+
+                const requestId = confirmRequestIdInput.value;
+                const decision = confirmDecisionInput.value.toLowerCase(); // 'approved' or 'rejected'
+                const adminNotes = confirmAdminNotesTextarea.value.trim() || null;
+                const blockResubmit = confirmBlockResubmitCheckbox.checked;
+
+                // Получаем детали для передачи на бэк
+                const requestType = confirmRequestTypeInternal.value;
+                const requestedStartTime = confirmRequestStartTimeInternal.value || null;
+                const requestedEndTime = confirmRequestEndTimeInternal.value || null;
+
+                if (!requestId || !decision) return;
+
+                const payload = {
+                    decision: decision,
+                    admin_notes: adminNotes,
+                    block_resubmit: blockResubmit,
+                    // Добавляем детали запроса в payload
+                    request_type: requestType,
+                    requested_start_time: requestedStartTime,
+                    requested_end_time: requestedEndTime
+                };
+
+                confirmProcessBtn.disabled = true;
+                confirmProcessBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Обработка...';
+                cancelProcessBtn.disabled = true;
+                try {
+                    const result = await apiRequest(`/api/admin/schedule_change_requests/${requestId}/process`, 'PUT', payload);
+                    showToast(result.message || `Заявка ${requestId} обработана.`);
+                    closeProcessConfirmationModal();
+                    // Remove item from list visually
+                    const processedItem = scheduleRequestsListDiv?.querySelector(`.schedule-request-item[data-request-id="${requestId}"]`);
+                    if (processedItem) {
+                        processedItem.style.transition = 'opacity 0.3s ease, height 0.3s ease, margin 0.3s ease, padding 0.3s ease, border 0.3s ease';
+                        processedItem.style.opacity = '0'; processedItem.style.height = '0'; processedItem.style.padding = '0';
+                        processedItem.style.margin = '0'; processedItem.style.border = 'none';
+                        setTimeout(() => {
+                            processedItem.remove();
+                            if (scheduleRequestsListDiv && !scheduleRequestsListDiv.querySelector('.schedule-request-item')) {
+                                scheduleRequestsListDiv.innerHTML = '<p class="no-requests-message">Нет ожидающих заявок на завтра.</p>';
+                            }
+                        }, 310);
+                    }
+                } catch(error) { /* Handled by apiRequest */ }
+                finally {
+                    confirmProcessBtn.disabled = false;
+                    const originalDecision = confirmDecisionInput.value; // APPROVED or REJECTED
+                    confirmProcessBtn.textContent = originalDecision === 'APPROVED' ? 'Подтвердить Принятие' : 'Подтвердить Отклонение';
+                    confirmProcessBtn.style.backgroundColor = originalDecision === 'APPROVED' ? 'var(--success-color)' : 'var(--danger-color)';
+                    cancelProcessBtn.disabled = false;
+                }
+            }
+
+            // --- Tomorrow's Schedule Handlers ---
+            async function fetchAndRenderTomorrowSchedule() {
+                if (isFetchingTomorrowSchedule || !showTomorrowScheduleBtn || !tomorrowScheduleTbody || !tomorrowDateSpan) return;
+                isFetchingTomorrowSchedule = true;
+                showTomorrowScheduleBtn.disabled = true;
+                showTomorrowScheduleBtn.innerHTML = '<i class="fas fa-calendar-day fa-spin"></i> Загрузка...';
+                tomorrowScheduleTbody.innerHTML = `<tr><td colspan="2" style="text-align: center; padding: 20px; color: var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Загрузка графика на завтра...</td></tr>`;
+
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrowDateSpan.textContent = tomorrow.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                openModal('tomorrow-schedule-modal');
+
+                try {
+                    const scheduleData = await apiRequest('/api/admin/tomorrow/schedule');
+                    renderTomorrowScheduleTable(scheduleData); // renderTomorrowScheduleTable is already updated
+                } catch (error) {
+                    tomorrowScheduleTbody.innerHTML = `<tr><td colspan="2" style="text-align: center; padding: 20px; color: var(--danger-color);">Ошибка загрузки графика на завтра.</td></tr>`;
+                } finally {
+                    isFetchingTomorrowSchedule = false;
+                    showTomorrowScheduleBtn.disabled = false;
+                    showTomorrowScheduleBtn.innerHTML = '<i class="fas fa-calendar-day"></i> График на Завтра';
+                }
+            }
+
+            // --- Initial Setup & Event Listeners ---
+            function initialize() {
+                console.log("Initializing panel...");
+                const essentialElements = [
+                    usersTbody, filterFioInput, filterStatusSelect, filterWorkModeSelect, sortSelect, refreshDataBtn,
+                    openSettingsModalBtn, openBulkActionModalBtn, openScheduleRequestsBtn, settingsModal, settingsForm,
+                    settingPrioritySelect, settingTopPercentRange, topPercentValueSpan, bulkActionModal, bulkActionForm,
+                    bulkWorkModeSelect, scheduleRequestsModal, scheduleRequestsListDiv, processConfirmationDiv,
+                    confirmProcessBtn, cancelProcessBtn,
+                    showTomorrowScheduleBtn, tomorrowScheduleModal, tomorrowDateSpan, tomorrowScheduleTbody,
+                    confirmRequestTypeInternal, confirmRequestStartTimeInternal, confirmRequestEndTimeInternal // new hidden fields
+                ];
+                if (essentialElements.some(el => !el)) {
+                    console.error("One or more essential DOM elements are missing. Initialization aborted.");
+                    if(usersTbody) usersTbody.innerHTML = `<tr class="loading-row"><td colspan="7">Ошибка инициализации страницы: не найдены элементы DOM.</td></tr>`;
+                    return;
+                }
+
+                fetchDataAndRender();
+
+                filterFioInput.addEventListener('input', handleFilterChange);
+                filterStatusSelect.addEventListener('change', handleFilterChange);
+                filterWorkModeSelect.addEventListener('change', handleFilterChange);
+                sortSelect.addEventListener('change', handleFilterChange);
+                refreshDataBtn.addEventListener('click', fetchDataAndRender);
+
+                openSettingsModalBtn.addEventListener('click', openSettings);
+                settingTopPercentRange.addEventListener('input', (e) => { if(topPercentValueSpan) topPercentValueSpan.textContent = e.target.value; });
+                settingsForm.addEventListener('submit', handleSaveSettings);
+
+                openBulkActionModalBtn.addEventListener('click', openBulkAction);
+                bulkActionForm.addEventListener('submit', handleBulkAction);
+
+                openScheduleRequestsBtn.addEventListener('click', loadAndShowScheduleRequests);
+                confirmProcessBtn.addEventListener('click', handleConfirmProcessAction);
+                cancelProcessBtn.addEventListener('click', closeProcessConfirmationModal);
+
+                showTomorrowScheduleBtn.addEventListener('click', fetchAndRenderTomorrowSchedule);
+
+                document.querySelectorAll('.close-button, .modal-cancel-button').forEach(btn => {
+                    const modalId = btn.closest('.modal-overlay')?.id;
+                    if(modalId && !btn.classList.contains('cancel-process-btn')) {
+                        btn.addEventListener('click', () => closeModal(modalId));
+                    }
+                });
+                document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+                });
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        document.querySelectorAll('.modal-overlay.active').forEach(m => closeModal(m.id));
+                    }
+                });
+                console.log("Panel Initialized.");
+            }
+            try { initialize(); }
+            catch (initError) { console.error("Initialization failed:", initError); if(usersTbody) usersTbody.innerHTML = `<tr class="loading-row"><td colspan="7">Ошибка инициализации страницы. Проверьте консоль.</td></tr>`; }
+        });
+    </script>
+
+</body>
+</html>
+<!-- END OF FILE templates/admin_today_panel.html -->

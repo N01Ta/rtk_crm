@@ -1,0 +1,216 @@
+<!-- START OF FILE templates/admin_dashboard.html -->
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Панель администратора</title>
+<style>
+:root {
+--bg-primary: #1e1e1e; --bg-secondary: rgba(30, 30, 30, 0.7);
+--text-primary: #d4d4d4; --text-secondary: #9cdcfe;
+--accent-color: #007acc; --accent-hover: #569cd6;
+--border-color: rgba(255, 255, 255, 0.1); --shadow-color: rgba(0, 0, 0, 0.3);
+--accent-glow: rgba(0, 122, 204, 0.3); --gradient-1: rgba(0, 122, 204, 0.15);
+--gradient-2: rgba(0, 122, 204, 0.1); --danger-color: rgba(204, 51, 51, 0.7);
+--danger-hover: rgba(204, 51, 51, 0.9); --danger-glow: rgba(204, 51, 51, 0.3);
+--info-color: rgba(23, 162, 184, 0.7); /* Teal color for the AI button */
+--info-hover: rgba(23, 162, 184, 0.9);
+--info-glow: rgba(23, 162, 184, 0.3);
+--kb-color: rgba(147, 112, 219, 0.7); /* Medium Purple */
+--kb-hover: rgba(147, 112, 219, 0.9);
+--kb-glow: rgba(147, 112, 219, 0.3);
+--interview-color: rgba(30, 144, 255, 0.7); /* Dodger Blue */
+--interview-hover: rgba(30, 144, 255, 0.9);
+--interview-glow: rgba(30, 144, 255, 0.3);
+--accounts-color: rgba(240, 128, 128, 0.7); /* LightCoral */
+--accounts-hover: rgba(240, 128, 128, 0.9);
+--accounts-glow: rgba(240, 128, 128, 0.3);
+--meetings-color: rgba(60, 179, 113, 0.7); /* MediumSeaGreen */
+--meetings-hover: rgba(60, 179, 113, 0.9);
+--meetings-glow: rgba(60, 179, 113, 0.3);
+/* NEW: Color for Chat button */
+--chat-color: #ff9800; /* Orange */
+--chat-hover: #fb8c00; /* Darker Orange */
+--chat-glow: rgba(255, 152, 0, 0.4);
+}
+[data-theme="light"] {
+--bg-primary: #f5f5f5; --bg-secondary: rgba(255, 255, 255, 0.7);
+--text-primary: #333333; --text-secondary: #0066b3;
+--accent-color: #0078d4; --accent-hover: #106ebe;
+--border-color: rgba(0, 0, 0, 0.1); --shadow-color: rgba(0, 0, 0, 0.1);
+--accent-glow: rgba(0, 120, 212, 0.2); --gradient-1: rgba(0, 120, 212, 0.1);
+--gradient-2: rgba(0, 120, 212, 0.05); --danger-color: rgba(204, 51, 51, 0.6);
+--danger-hover: rgba(204, 51, 51, 0.8); --danger-glow: rgba(204, 51, 51, 0.2);
+--info-color: rgba(23, 162, 184, 0.6);
+--info-hover: rgba(23, 162, 184, 0.8);
+--info-glow: rgba(23, 162, 184, 0.2);
+--kb-color: rgba(147, 112, 219, 0.6);
+--kb-hover: rgba(147, 112, 219, 0.8);
+--kb-glow: rgba(147, 112, 219, 0.2);
+--interview-color: rgba(30, 144, 255, 0.6);
+--interview-hover: rgba(30, 144, 255, 0.8);
+--interview-glow: rgba(30, 144, 255, 0.2);
+--accounts-color: rgba(240, 128, 128, 0.6);
+--accounts-hover: rgba(240, 128, 128, 0.8);
+--accounts-glow: rgba(240, 128, 128, 0.2);
+--meetings-color: rgba(60, 179, 113, 0.6);
+--meetings-hover: rgba(60, 179, 113, 0.8);
+--meetings-glow: rgba(60, 179, 113, 0.2);
+/* NEW: Color for Chat button - light */
+--chat-color: #f57c00; /* Darker Orange for light theme */
+--chat-hover: #ef6c00; /* Even Darker Orange */
+--chat-glow: rgba(245, 124, 0, 0.3);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: var(--bg-primary); background-image: radial-gradient(circle at 90% 10%, var(--gradient-1) 0%, transparent 20%), radial-gradient(circle at 10% 90%, var(--gradient-2) 0%, transparent 20%); color: var(--text-primary); display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; transition: all 0.3s ease; }
+.main-content-wrapper { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 800px; /* Ensure alignment */ }
+.glass-card { background: var(--bg-secondary); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: 0 8px 32px var(--shadow-color); width: 100%; padding: 30px 40px; transition: all 0.3s ease; margin-bottom: 20px; text-align: center; }
+.glass-card:hover { box-shadow: 0 8px 32px var(--accent-glow); border: 1px solid rgba(0, 122, 204, 0.2); }
+.admin-info-card h2 { font-size: 22px; font-weight: 600; margin-bottom: 15px; color: var(--text-primary); }
+.admin-info-card p { font-size: 18px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
+.admin-info-card p strong { color: var(--text-primary); font-weight: 500; }
+
+/* Navigation Grid */
+.navigation-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; padding: 25px; }
+.nav-button { background: rgba(0, 122, 204, 0.7); color: white; border: none; border-radius: 12px; padding: 20px 15px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); box-shadow: 0 4px 12px rgba(0, 122, 204, 0.2); text-decoration: none; display: flex; align-items: center; justify-content: center; min-height: 80px; text-align: center; }
+.nav-button:hover { background: rgba(0, 122, 204, 0.9); box-shadow: 0 6px 16px rgba(0, 122, 204, 0.4); transform: translateY(-3px) scale(1.02); }
+.nav-button:active { transform: translateY(0) scale(1); }
+
+/* Assigning unique styles for buttons */
+.nav-button.kb-button { background-color: var(--kb-color); box-shadow: 0 4px 12px var(--kb-glow); }
+.nav-button.kb-button:hover { background-color: var(--kb-hover); box-shadow: 0 6px 16px var(--kb-glow); }
+.nav-button.interview-button { background-color: var(--interview-color); box-shadow: 0 4px 12px var(--interview-glow); }
+.nav-button.interview-button:hover { background-color: var(--interview-hover); box-shadow: 0 6px 16px var(--interview-glow); }
+.nav-button.accounts-button { background-color: var(--accounts-color); box-shadow: 0 4px 12px var(--accounts-glow); }
+.nav-button.accounts-button:hover { background-color: var(--accounts-hover); box-shadow: 0 6px 16px var(--accounts-glow); }
+.nav-button.meetings-button { background-color: var(--meetings-color); box-shadow: 0 4px 12px var(--meetings-glow); }
+.nav-button.meetings-button:hover { background-color: var(--meetings-hover); box-shadow: 0 6px 16px var(--meetings-glow); }
+
+/* Chat Button Container & Style */
+.chat-button-container { width: 100%; margin-top: 10px; /* Adjusted space */ margin-bottom: 20px; /* Space below chat button */ }
+.chat-nav-button { /* Inherits from nav-button but overrides for prominence */ display: block; /* Make it block to take full width */ width: 100%; padding: 22px 20px; /* Larger padding */ font-size: 18px; /* Larger font */ background: var(--chat-color); box-shadow: 0 4px 12px var(--chat-glow); font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+.chat-nav-button:hover { background: var(--chat-hover); box-shadow: 0 6px 20px var(--chat-glow); transform: translateY(-2px) scale(1.01); }
+
+/* Logout Button & Creator Link Styles */
+.logout-container { width: 100%; margin-top: 0; display: flex; justify-content: center; margin-bottom: 10px; /* Space before creator link */ }
+.action-button { /* General style for buttons like logout */ background: var(--accent-color); color: white; border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; white-space: nowrap; text-decoration: none; }
+.action-button:hover { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 16px var(--accent-glow); }
+.logout-button { background: var(--danger-color); width: auto; min-width: 150px; padding: 12px 25px; }
+.logout-button:hover { background: var(--danger-hover); box-shadow: 0 6px 16px var(--danger-glow); }
+.creator-link { font-size: 12px; color: var(--text-secondary); text-align: center; margin-top: 5px; /* Space after logout */ }
+.creator-link a { color: var(--accent-color); text-decoration: none; transition: color 0.2s ease, text-shadow 0.2s ease; }
+.creator-link a:hover { color: var(--accent-hover); text-shadow: 0 0 5px var(--accent-glow); }
+
+/* Theme Toggle */
+.theme-toggle-button { position: fixed; top: 20px; right: 20px; z-index: 1000; width: 38px; height: 38px; border-radius: 50%; background: var(--bg-secondary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 1px 3px var(--shadow-color); padding: 0;}
+.theme-toggle-button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px var(--accent-glow); border-color: var(--border-focus-color);}
+.theme-toggle-icon { width: 18px; height: 18px; position: relative; }
+.theme-toggle-icon.sun { display: none; } .theme-toggle-icon.sun::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffd700; border-radius: 50%; top: 2px; left: 2px; } .theme-toggle-icon.sun::after { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; top: 0; left: 0; box-shadow: 0 0 4px 2px rgba(255, 215, 0, 0.6); border: none; } .theme-toggle-icon.moon { display: block; } .theme-toggle-icon.moon::before { content: ''; position: absolute; width: 14px; height: 14px; background: #ffffff; border-radius: 50%; top: 2px; left: 2px; box-shadow: inset -3px -2px 0 0px #e0e0e0;} .theme-toggle-icon.moon::after { content: ''; }
+[data-theme="light"] .theme-toggle-icon.sun { display: block; } [data-theme="light"] .theme-toggle-icon.moon { display: none; } [data-theme="light"] .theme-toggle-icon.moon::before { background: #5a5c69; box-shadow: inset -3px -2px 0 0px #858796;}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navigation-card { grid-template-columns: repeat(2, 1fr); }
+    .glass-card, .logout-container, .chat-button-container { max-width: 95%; padding: 20px; }
+    .nav-button { font-size: 14px; padding: 18px 10px; min-height: 70px; }
+    .chat-nav-button { font-size: 16px; padding: 20px 15px; }
+    .admin-info-card h2 { font-size: 20px; }
+    .admin-info-card p { font-size: 16px; }
+}
+ @media (max-width: 500px) {
+     .navigation-card { grid-template-columns: 1fr; }
+ }
+</style>
+
+</head>
+<body>
+<div class="theme-toggle-button" id="theme-toggle">
+<div class="theme-toggle-icon sun"></div>
+<div class="theme-toggle-icon moon"></div>
+</div>
+<div class="main-content-wrapper">
+    <div class="glass-card admin-info-card">
+        <h2>Панель администратора</h2>
+        <p>Добро пожаловать, <strong>{{ admin_name }}</strong>!</p>
+        <!-- <p>Уровень доступа: <strong>{{ permission_level }}</strong></p> -->
+        <!-- <p>ID Команды: <strong>{{ team_id }}</strong></p> --> <!-- Для отладки -->
+    </div>
+
+    <div class="glass-card navigation-card">
+        <a href="/admin/interviews_panel" class="nav-button interview-button">Собеседования</a>
+        <a href="/admin/panel" class="nav-button">Редактировать пользователей</a>
+        <a href="/admin/resource_dashboard" class="nav-button">Выдача ресурса</a>
+
+        <a href="/admin/connection_requests_panel" class="nav-button interview-button">Редактировать заявки</a>
+        <a href="/admin/meetings" class="nav-button meetings-button">Мероприятия</a>
+        <a href="/admin/training_panel" class="nav-button kb-button">Редактировать программу обучения</a>
+
+        <a href="/admin/today_panel" class="nav-button accounts-button">Cегодняшний день</a>
+        <a href="/admin/acc_multi_management" class="nav-button accounts-button">Редактировать IP/Учетки</a>
+        <a href="/admin/kb_management" class="nav-button kb-button">Редактировать базу знаний</a>
+    </div>
+
+    <!-- NEW Chat Button Container -->
+    <div class="chat-button-container">
+        <!-- ИСПРАВЛЕНО: Ссылка теперь ведет на правильный URL -->
+        <a href="/admin/chat/page" id="chat-link" class="nav-button chat-nav-button">ЧАТ</a>
+    </div>
+
+    <!-- Logout Button Container -->
+    <div class="logout-container">
+        <button class="action-button logout-button" id="logout-button">Выйти из аккаунта</button>
+    </div>
+
+    <!-- Creator Link -->
+    <p class="creator-link">Связь с создателем: <a href="https://t.me/N01Ta" target="_blank" rel="noopener noreferrer">Телеграмм</a></p>
+</div>
+
+
+<script>
+    // Theme toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const themeToggle = document.getElementById('theme-toggle');
+        const htmlElement = document.documentElement;
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        htmlElement.setAttribute('data-theme', savedTheme);
+
+        if(themeToggle) { // Добавляем проверку на существование элемента
+            themeToggle.addEventListener('click', function() {
+                const currentTheme = htmlElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                htmlElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        }
+
+        // Logout button functionality
+        const logoutButton = document.getElementById('logout-button');
+        if (logoutButton) {
+            logoutButton.addEventListener('click', () => {
+                if (confirm('Вы уверены, что хотите выйти из аккаунта?')) {
+                    document.cookie = "access_token_admin=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; // Используем access_token_admin
+                    window.location.href = '/admin'; // Redirect to admin login
+                }
+            });
+        }
+
+        // --- Chat link functionality (ИСПРАВЛЕНО) ---
+        const chatLink = document.getElementById('chat-link');
+        if (chatLink) {
+            // Ссылка теперь жестко задана в HTML как "/admin/chat/page",
+            // так как team_id больше не нужен для формирования URL,
+            // он будет определяться на бэкенде из данных текущего админа.
+            // Дополнительный JS для этой ссылки не требуется.
+            // Убрана предыдущая логика с проверкой team_id в JS.
+             console.log("Chat link points to: ", chatLink.href);
+        } else {
+             console.error("Chat link element not found!");
+        }
+
+    });
+</script>
+
+</body>
+</html>
+<!-- END OF FILE templates/admin_dashboard.html -->
